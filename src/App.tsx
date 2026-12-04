@@ -192,25 +192,25 @@ export const App: React.FC = () => {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-72 min-w-0 flex flex-col">
+      <div className="flex-1 lg:pl-64 min-w-0 flex flex-col">
         {/* Mobile top bar */}
-        <header className="lg:hidden sticky top-0 z-30 bg-[#263D1A] text-white px-4 py-3 flex items-center justify-between shadow-sm">
+        <header className="lg:hidden sticky top-0 z-30 bg-[#293E1D] text-[#FAF6EC] px-4 py-3 flex items-center justify-between shadow-sm">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             className="p-2 rounded-xl hover:bg-white/10 cursor-pointer"
             aria-label="Abrir menu"
           >
-            <Menu className="w-5 h-5 text-[#C5F04A]" />
+            <Menu className="w-5 h-5 text-[#D2DF98]" />
           </button>
           <div className="flex items-center gap-2">
-            <MonsteraPenIcon className="w-5 h-6 text-[#A4B05B]" />
+            <MonsteraPenIcon className="w-5 h-6 text-[#BCC97D]" />
             <span className="font-editorial text-lg">Olhar do Criador</span>
           </div>
           <div className="w-9" />
         </header>
 
-        <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-10">
+        <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-7 py-6 sm:py-9">
           {loadingWorkspace ? (
             <div className="py-24 flex flex-col items-center gap-3 text-[#4A6D38]">
               <Loader2 className="w-7 h-7 animate-spin" />

@@ -1,27 +1,35 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f4f3ee;
-  --paper-card: #ffffff;
-  --paper-tint: #eaece2;
-  --sage-border: #d4d9c8;
+  --matcha-bg: #c6cf9e;
+  --matcha-soft: #d7deb8;
+  --paper-cream: #faf6ec;
+  --paper-warm: #f3ecdc;
+  --linen-border: #d5cbb5;
   --verde-1: #a4b05b;
   --verde-2: #799349;
   --verde-3: #4a6d38;
   --verde-4: #263d1a;
-  --verde-deep: #1a2c12;
-  --lime: #c5f04a;
-  --editorial-yellow: #f3da4d;
-  --ink: #141a10;
-  --ink-muted: #505b49;
+  --verde-olive: #354c25;
+  --ink: #1e2817;
+  --ink-muted: #55614a;
 }
 
 body {
   font-family: 'DM Sans', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: var(--paper);
   color: var(--ink);
-  background-image: radial-gradient(rgba(38, 61, 26, 0.045) 1px, transparent 0);
-  background-size: 22px 22px;
+  background-color: var(--matcha-bg);
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(202, 210, 165, 0.42) 0%,
+      rgba(176, 189, 130, 0.36) 50%,
+      rgba(195, 206, 152, 0.45) 100%
+    ),
+    url('./assets/textures/matcha-canvas.jpg');
+  background-size: cover, 620px auto;
+  background-attachment: fixed;
+  background-repeat: no-repeat, repeat;
 }
 
 .font-editorial {
@@ -36,27 +44,77 @@ body {
   font-family: 'Caveat', cursive;
 }
 
-/* Editorial grid pattern inspired by Lorena's Brandbook */
-.bg-forest-grid {
-  background-color: #263d1a;
-  background-image:
-    linear-gradient(to right, rgba(164, 176, 91, 0.11) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(164, 176, 91, 0.11) 1px, transparent 1px);
-  background-size: 28px 28px;
+.font-typewriter {
+  font-family: 'Courier Prime', 'Courier New', monospace;
 }
 
-/* Custom subtle scrollbar */
+/* Signature Victorian paper-doily lace border card (bordinha de renda) */
+.lace-card {
+  position: relative;
+  border: 22px solid transparent;
+  border-image-source: url('./assets/textures/lace-frame.svg');
+  border-image-slice: 60 fill;
+  border-image-width: 24px;
+  border-image-repeat: round;
+  filter: drop-shadow(0 8px 18px rgba(34, 52, 22, 0.16));
+}
+
+.lace-card-sm {
+  position: relative;
+  border: 18px solid transparent;
+  border-image-source: url('./assets/textures/lace-frame.svg');
+  border-image-slice: 60 fill;
+  border-image-width: 20px;
+  border-image-repeat: round;
+  filter: drop-shadow(0 6px 14px rgba(34, 52, 22, 0.14));
+}
+
+/* Subtle stitched linen inner accent (inspired by cream cotton patch reference) */
+.stitched-inner {
+  border: 1px dashed #cfc3a9;
+  background-color: rgba(250, 246, 236, 0.72);
+}
+
+/* Deep olive-forest sidebar with tactile editorial paper-grid feel */
+.bg-forest-atelier {
+  background-color: #293e1d;
+  background-image:
+    linear-gradient(180deg, rgba(35, 55, 24, 0.94), rgba(45, 67, 30, 0.92)),
+    url('./assets/textures/matcha-canvas.jpg');
+  background-size: cover;
+  background-blend-mode: multiply;
+}
+
+.bg-meadow-canvas {
+  background-color: #3f5530;
+  background-image:
+    linear-gradient(180deg, rgba(240, 242, 228, 0.18), rgba(38, 61, 26, 0.35)),
+    url('./assets/textures/meadow-bg.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+.bg-garden-canvas {
+  background-color: #384e2a;
+  background-image:
+    linear-gradient(180deg, rgba(38, 61, 26, 0.22), rgba(38, 61, 26, 0.42)),
+    url('./assets/textures/garden-bg.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+/* Soft vintage stationery scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: rgba(38, 61, 26, 0.08);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(74, 109, 56, 0.25);
+  background: rgba(53, 76, 37, 0.35);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(74, 109, 56, 0.45);
+  background: rgba(38, 61, 26, 0.55);
 }

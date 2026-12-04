@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   ClipboardList,
@@ -13,9 +13,14 @@ import {
   Copy,
 } from 'lucide-react';
 import type { Client, NavSection } from '../types';
-import { EditorialAsterisk } from './BrandMarks';
 import { RichPrompt } from './RichPrompt';
+import {
+  LaceCard,
+  BrandCalendar,
+  parseMilestonesFromNote,
+} from './StationeryUI';
 import { supabase } from '../lib/supabase';
+import costelaSvg from '../assets/brand/costela.svg';
 
 interface OverviewSectionProps {
   client: Client;
@@ -30,6 +35,34 @@ interface OverviewSectionProps {
   };
   onClientUpdated: (updated: Client) => void;
 }
+
+const DEFAULT_FALLBACK_MILESTONES = [
+  {
+    dateLabel: '04/12',
+    dayNum: 4,
+    title: 'Pontapé e envio do Kickoff',
+    symbol: 'costela' as const,
+  },
+  {
+    dateLabel: '07/12',
+    dayNum: 7,
+    title: 'Retorno do Kickoff preenchido',
+    symbol: 'asterisco' as const,
+  },
+  {
+    dateLabel: '14/12 (22h BR)',
+    dayNum: 14,
+    title: 'Call de Plano de Ação com curadoria e teses',
+    symbol: 'fone' as const,
+  },
+  {
+    dateLabel: 'Embarque',
+    dayNum: 23,
+    title:
+      '6 roteiros prontos e decupados + 4 roteiros vivos durante a viagem + 2 roteiros bônus de Natal',
+    symbol: 'estatua' as const,
+  },
+];
 
 export const OverviewSection: React.FC<OverviewSectionProps> = ({
   client,
@@ -47,6 +80,15 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
     counts.totalKickoff > 0
       ? Math.round((counts.answeredKickoff / counts.totalKickoff) * 100)
       : 0;
+
+  const { introText, milestones } = useMemo(() => {
+    const parsed = parseMilestonesFromNote(client.welcome_note || '');
+    return {
+      introText: parsed.introText,
+      milestones:
+        parsed.milestones.length > 0 ? parsed.milestones : DEFAULT_FALLBACK_MILESTONES,
+    };
+  }, [client.welcome_note]);
 
   const handleSaveNote = async () => {
     setSavingNote(true);
@@ -74,76 +116,149 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   };
 
   return (
-    <div className="space-y-8">
-      {/* Editorial Hero Banner */}
-      <section className="rounded-3xl bg-forest-grid text-white p-7 sm:p-10 shadow-lg relative overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2.5 mb-4">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C5F04A] text-[#1A2C12] text-[11px] font-poppins font-semibold uppercase tracking-wider">
-            <EditorialAsterisk className="w-3 h-3" />
-            Projeto Ativo
-          </span>
-          {client.subtitle && (
-            <span className="text-xs text-[#DDE4D2] bg-white/10 px-3 py-1 rounded-full">
-              {client.subtitle}
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1.5 text-xs text-[#C5F04A] ml-auto">
-            <Cloud className="w-4 h-4" />
-            Sincronizado na nuvem
-          </span>
+    <div className="space-y-7 max-w-[820px] mx-auto">
+      {/* Top Row: Compact Stationery Hero + 2x2 Lace Index Cards */}
+      <div className="grid md:grid-cols-12 gap-5 items-stretch pt-2">
+        {/* Left: Compact Hero Postcard with Olive Wax Seal */}
+        <div className="md:col-span-7 flex">
+          <LaceCard accent="wax" className="w-full p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between border-b border-[#DED5C2] pb-2 mb-4 text-[10.5px] font-typewriter text-[#55614A]">
+                <span>O seu oásis criativo</span>
+                <span className="inline-flex items-center gap-1 text-[#4A6D38] font-bold">
+                  <Cloud className="w-3.5 h-3.5" />
+                  Nuvem ativa
+                </span>
+              </div>
+
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h1 className="font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-[#263D1A] leading-tight">
+                    {client.project_name}
+                  </h1>
+                  <p className="text-xs sm:text-sm text-[#4F5B46] mt-1">
+                    {client.name}{' '}
+                    {client.handle && <span className="text-[#799349]">· {client.handle}</span>}
+                  </p>
+                  {client.subtitle && (
+                    <p className="font-typewriter text-[11px] text-[#69745E] mt-1.5">
+                      {client.subtitle}
+                    </p>
+                  )}
+                </div>
+                <img
+                  src={costelaSvg}
+                  alt=""
+                  className="w-9 h-10 opacity-85 shrink-0 hidden sm:block"
+                />
+              </div>
+            </div>
+
+            <div className="mt-6 pt-4 border-t border-dashed border-[#D5CBB5] space-y-3">
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="text-[#4E5A45] font-medium">Progresso do kickoff</span>
+                  <span className="font-typewriter font-bold text-[#263D1A]">
+                    {counts.answeredKickoff}/{counts.totalKickoff} ({pct}%)
+                  </span>
+                </div>
+                <div className="h-2 rounded-full bg-[#E4E7D3] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#4A6D38] transition-all duration-500"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onSelectSection('kickoff')}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] font-medium text-xs sm:text-sm transition-all cursor-pointer shadow-xs"
+              >
+                {counts.answeredKickoff === 0
+                  ? 'Começar o kickoff'
+                  : counts.answeredKickoff < counts.totalKickoff
+                    ? 'Continuar kickoff'
+                    : 'Revisar kickoff'}
+                <ArrowRight className="w-4 h-4 text-[#C5F04A]" />
+              </button>
+            </div>
+          </LaceCard>
         </div>
 
-        <h1 className="font-editorial text-3xl sm:text-5xl font-medium tracking-tight text-white">
-          {client.project_name}
-        </h1>
-        <p className="text-sm sm:text-base text-[#D4DEC8] mt-2">
-          {client.name} {client.handle && <span className="text-[#A4B05B]">· {client.handle}</span>}
-        </p>
-
-        {/* Kickoff Progress bar inside hero */}
-        <div className="mt-7 pt-6 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex-1 max-w-md">
-            <div className="flex items-center justify-between text-xs mb-2">
-              <span className="text-[#DDE4D2] font-medium">Progresso do Kickoff</span>
-              <span className="font-poppins font-semibold text-[#C5F04A]">
-                {counts.answeredKickoff} de {counts.totalKickoff} ({pct}%)
-              </span>
-            </div>
-            <div className="h-2.5 rounded-full bg-white/15 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#C5F04A] transition-all duration-500"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onSelectSection('kickoff')}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#C5F04A] hover:bg-[#D4F86A] text-[#1A2C12] font-semibold text-sm transition-all cursor-pointer shrink-0 shadow-sm"
-          >
-            {counts.answeredKickoff === 0
-              ? 'Começar o Kickoff'
-              : counts.answeredKickoff < counts.totalKickoff
-                ? 'Continuar Kickoff'
-                : 'Revisar Kickoff'}
-            <ArrowRight className="w-4 h-4" />
-          </button>
+        {/* Right: Compact 2x2 Lace Index Cards */}
+        <div className="md:col-span-5 grid grid-cols-2 gap-3.5">
+          {[
+            {
+              id: 'kickoff' as NavSection,
+              title: 'Kickoff',
+              value: `${counts.answeredKickoff}/${counts.totalKickoff}`,
+              desc: 'Suas respostas',
+              icon: <ClipboardList className="w-4 h-4 text-[#4A6D38]" />,
+            },
+            {
+              id: 'curations' as NavSection,
+              title: 'Curadoria',
+              value: String(counts.curations),
+              desc: 'Histórias & teses',
+              icon: <Compass className="w-4 h-4 text-[#4A6D38]" />,
+            },
+            {
+              id: 'scripts' as NavSection,
+              title: 'Roteiros',
+              value: String(counts.scripts),
+              desc: 'Textos & Docs',
+              icon: <FileText className="w-4 h-4 text-[#4A6D38]" />,
+            },
+            {
+              id: 'references' as NavSection,
+              title: 'Referências',
+              value: String(counts.references),
+              desc: 'Inspirações',
+              icon: <Bookmark className="w-4 h-4 text-[#4A6D38]" />,
+            },
+          ].map((card) => (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => onSelectSection(card.id)}
+              className="text-left group cursor-pointer flex"
+            >
+              <LaceCard
+                compact
+                className="w-full p-3 flex flex-col justify-between transition-transform group-hover:-translate-y-0.5"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <div className="p-1.5 rounded-lg bg-[#E9EDD8]">{card.icon}</div>
+                  <span className="font-editorial text-xl font-medium text-[#263D1A]">
+                    {card.value}
+                  </span>
+                </div>
+                <div>
+                  <div className="font-semibold text-xs text-[#1E2817] flex items-center justify-between">
+                    {card.title}
+                    <ArrowRight className="w-3 h-3 text-[#799349] opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </div>
+                  <p className="text-[11px] text-[#5C6752] mt-0.5 leading-snug">{card.desc}</p>
+                </div>
+              </LaceCard>
+            </button>
+          ))}
         </div>
-      </section>
+      </div>
 
       {/* Pending invite banner for Admin when onboarding a new client */}
       {isAdmin && client.invite_code && !client.user_id && (
-        <div className="rounded-2xl bg-[#FFFDF0] border border-[#E5CF5B] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <KeyRound className="w-5 h-5 text-[#7A6500] shrink-0 mt-0.5" />
+        <LaceCard compact className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <KeyRound className="w-4 h-4 text-[#4A6D38] shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-semibold text-[#3C3300]">
+              <p className="text-xs font-semibold text-[#263D1A]">
                 Convite pendente para {client.name} ({client.client_email})
               </p>
-              <p className="text-xs text-[#6B5B0B] mt-0.5">
+              <p className="text-xs text-[#55614A] mt-0.5">
                 Código de primeiro acesso:{' '}
-                <strong className="font-mono bg-[#F3DA4D]/40 px-2 py-0.5 rounded">
+                <strong className="font-mono bg-[#E4E9CB] px-2 py-0.5 rounded text-[#263D1A]">
                   {client.invite_code}
                 </strong>
               </p>
@@ -152,78 +267,26 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           <button
             type="button"
             onClick={copyInvite}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#263D1A] text-white text-xs font-medium hover:bg-[#1A2C12] cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#263D1A] text-[#FAF6EC] text-xs font-medium hover:bg-[#1D3014] cursor-pointer shrink-0"
           >
             {copiedInvite ? <Check className="w-3.5 h-3.5 text-[#C5F04A]" /> : <Copy className="w-3.5 h-3.5" />}
-            {copiedInvite ? 'Instruções copiadas!' : 'Copiar convite pro WhatsApp'}
+            {copiedInvite ? 'Copiado!' : 'Copiar convite'}
           </button>
-        </div>
+        </LaceCard>
       )}
 
-      {/* Quick navigation cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {[
-          {
-            id: 'kickoff' as NavSection,
-            title: 'Kickoff',
-            value: `${counts.answeredKickoff}/${counts.totalKickoff}`,
-            desc: 'Bíblia do conteúdo e detalhes do projeto',
-            icon: <ClipboardList className="w-5 h-5 text-[#4A6D38]" />,
-          },
-          {
-            id: 'curations' as NavSection,
-            title: 'Curadoria',
-            value: String(counts.curations),
-            desc: 'Histórias, pesquisas e teses levantadas',
-            icon: <Compass className="w-5 h-5 text-[#4A6D38]" />,
-          },
-          {
-            id: 'scripts' as NavSection,
-            title: 'Roteiros',
-            value: String(counts.scripts),
-            desc: 'Textos, hooks e links no Google Docs',
-            icon: <FileText className="w-5 h-5 text-[#4A6D38]" />,
-          },
-          {
-            id: 'references' as NavSection,
-            title: 'Referências',
-            value: String(counts.references),
-            desc: 'Modelos visuais, formatos e inspirações',
-            icon: <Bookmark className="w-5 h-5 text-[#4A6D38]" />,
-          },
-        ].map((card) => (
-          <button
-            key={card.id}
-            type="button"
-            onClick={() => onSelectSection(card.id)}
-            className="text-left p-5 rounded-2xl bg-white border border-[#D4D9C8] hover:border-[#799349] hover:shadow-md transition-all group cursor-pointer"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-2.5 rounded-xl bg-[#EAECE2] group-hover:bg-[#DCE3CB] transition-colors">
-                {card.icon}
-              </div>
-              <span className="font-editorial text-2xl font-medium text-[#263D1A]">
-                {card.value}
-              </span>
-            </div>
-            <h3 className="font-semibold text-sm text-[#141A10] flex items-center justify-between">
-              {card.title}
-              <ArrowRight className="w-3.5 h-3.5 text-[#799349] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
-            </h3>
-            <p className="text-xs text-[#505B49] mt-1 leading-relaxed">{card.desc}</p>
-          </button>
-        ))}
-      </section>
-
-      {/* Welcome Note / Timeline card */}
-      <section className="rounded-2xl bg-white border border-[#D4D9C8] p-6 sm:p-8 shadow-xs">
-        <div className="flex items-center justify-between mb-4">
+      {/* Alinhamento & próximos passos + Brand Symbol Calendar */}
+      <LaceCard accent="clip" className="p-5 sm:p-7 space-y-6">
+        <div className="flex items-start justify-between gap-3 border-b border-dashed border-[#D5CBB5] pb-4">
           <div>
-            <span className="font-hand text-xl text-[#4A6D38]">notas da direção criativa</span>
-            <h2 className="font-editorial text-2xl text-[#141A10] -mt-1">
-              Alinhamento & Próximos Passos
+            <p className="font-hand text-2xl text-[#4A6D38] leading-none">
+              Notas da Direção Criativa
+            </p>
+            <h2 className="font-editorial text-2xl sm:text-3xl text-[#1E2817] mt-1">
+              Alinhamento & próximos passos
             </h2>
           </div>
+
           {isAdmin && !editingNote && (
             <button
               type="button"
@@ -231,7 +294,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 setNoteDraft(client.welcome_note || '');
                 setEditingNote(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#4A6D38] hover:bg-[#EAECE2] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-[#4A6D38] bg-[#ECEFD9] hover:bg-[#E1E6C8] cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" />
               Editar
@@ -241,18 +304,20 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
 
         {editingNote ? (
           <div className="space-y-3">
+            <p className="text-[11px] text-[#5C6752]">
+              Dica: linhas no formato <code className="bg-[#ECE5D4] px-1.5 py-0.5 rounded">• 04/12 | Texto do marco</code> aparecem automaticamente no calendário com seus símbolos.
+            </p>
             <textarea
-              rows={7}
+              rows={8}
               value={noteDraft}
               onChange={(e) => setNoteDraft(e.target.value)}
-              className="w-full p-4 rounded-xl bg-[#FAF9F5] border border-[#D4D9C8] text-sm leading-relaxed focus:outline-none focus:border-[#4A6D38]"
-              placeholder="Escreva o alinhamento, marcos e orientações deste projeto..."
+              className="w-full p-4 rounded-xl bg-white border border-[#D4CBB6] text-sm leading-relaxed focus:outline-none focus:border-[#4A6D38]"
             />
             <div className="flex items-center gap-2 justify-end">
               <button
                 type="button"
                 onClick={() => setEditingNote(false)}
-                className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg text-xs text-[#505B49] hover:bg-[#EAECE2] cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs text-[#55614A] hover:bg-[#ECE5D4] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 Cancelar
@@ -261,7 +326,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 type="button"
                 disabled={savingNote}
                 onClick={handleSaveNote}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#263D1A] text-white hover:bg-[#1A2C12] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#263D1A] text-[#FAF6EC] hover:bg-[#1D3014] cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5 text-[#C5F04A]" />
                 {savingNote ? 'Salvando...' : 'Salvar nota'}
@@ -269,17 +334,33 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             </div>
           </div>
         ) : (
-          <div className="text-sm text-[#313B2B] leading-relaxed whitespace-pre-line">
-            {client.welcome_note ? (
-              <RichPrompt text={client.welcome_note} />
-            ) : (
-              <span className="text-[#7A8473] italic">
-                Nenhuma nota adicionada ainda para este projeto.
-              </span>
-            )}
+          <div className="space-y-6">
+            <div className="text-sm text-[#2D3826] leading-relaxed whitespace-pre-line">
+              {introText ? (
+                <RichPrompt text={introText} />
+              ) : (
+                <>
+                  <p className="font-semibold text-[#1E2817]">
+                    Bem-vinda ao seu espaço criativo do projeto {client.project_name}!
+                  </p>
+                  <p className="mt-2">
+                    Aqui ficam reunidos o nosso kickoff, a curadoria das histórias da sua rota, os
+                    seus Roteiros (com links do Google Docs) e as referências do projeto.
+                  </p>
+                </>
+              )}
+            </div>
+
+            <BrandCalendar milestones={milestones} />
+
+            <div className="pt-4 border-t border-dashed border-[#D8CEB9] text-center">
+              <p className="font-hand text-2xl text-[#4A6D38]">
+                As pessoas param pela história e ficam pela forma como você lê o mundo.
+              </p>
+            </div>
           </div>
         )}
-      </section>
+      </LaceCard>
     </div>
   );
 };

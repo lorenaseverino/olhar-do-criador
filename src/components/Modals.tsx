@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Check, UserPlus, KeyRound } from 'lucide-react';
 import type { Client } from '../types';
 import { supabase } from '../lib/supabase';
+import { LaceCard } from './StationeryUI';
 import {
   DEFAULT_KICKOFF_INTRO,
   DEFAULT_KICKOFF_QUESTIONS,
@@ -90,7 +91,7 @@ export const NewClientModal: React.FC<NewClientModalProps> = ({ onClose, onCreat
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="w-full max-w-lg rounded-3xl bg-white border border-[#D4D9C8] p-6 sm:p-8 shadow-2xl">
+      <LaceCard compact className="w-full max-w-lg p-5 sm:p-6">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-[#EAECE2] text-[#263D1A]">
@@ -207,7 +208,7 @@ export const NewClientModal: React.FC<NewClientModalProps> = ({ onClose, onCreat
             </button>
           </div>
         </form>
-      </div>
+      </LaceCard>
     </div>
   );
 };
@@ -247,7 +248,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ onClos
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-3xl bg-white border border-[#D4D9C8] p-6 sm:p-8 shadow-2xl">
+      <LaceCard compact className="w-full max-w-md p-5 sm:p-6">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-[#EAECE2] text-[#263D1A]">
@@ -314,7 +315,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ onClos
             </div>
           </form>
         )}
-      </div>
+      </LaceCard>
     </div>
   );
 };

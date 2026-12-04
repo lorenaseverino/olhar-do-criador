@@ -1,0 +1,296 @@
+import React from 'react';
+import { MonsteraPenIcon } from './BrandMarks';
+import costelaSvg from '../assets/brand/costela.svg';
+import asteriscoSvg from '../assets/brand/asterisco.svg';
+import foneSvg from '../assets/brand/fone.svg';
+import estatuaSvg from '../assets/brand/estatua.svg';
+
+/** Olive botanical wax seal stamped at top of feature cards (inspired by reference image) */
+export const WaxSeal: React.FC<{ className?: string }> = ({ className = 'w-12 h-12' }) => (
+  <div
+    className={`inline-flex items-center justify-center relative select-none ${className}`}
+    aria-hidden="true"
+  >
+    <svg viewBox="0 0 80 80" className="w-full h-full drop-shadow-md">
+      <defs>
+        <radialGradient id="waxGrad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#94A458" />
+          <stop offset="55%" stopColor="#6B7E3C" />
+          <stop offset="100%" stopColor="#465726" />
+        </radialGradient>
+      </defs>
+      {/* Organic uneven wax perimeter */}
+      <path
+        d="M41 5 C53 4 64 11 71 21 C77 31 76 46 71 57 C65 68 54 75 41 75 C28 76 15 70 9 58 C3 46 5 31 11 20 C17 10 29 6 41 5 Z"
+        fill="url(#waxGrad)"
+      />
+      {/* Pressed wax rim */}
+      <circle
+        cx="40"
+        cy="40"
+        r="25"
+        fill="none"
+        stroke="#4A5B28"
+        strokeWidth="2.4"
+        opacity="0.7"
+      />
+      <circle
+        cx="40"
+        cy="40"
+        r="22.5"
+        fill="none"
+        stroke="#B3C275"
+        strokeWidth="0.9"
+        opacity="0.55"
+      />
+    </svg>
+    <MonsteraPenIcon className="w-5 h-6 text-[#35451B] absolute drop-shadow-[0_1px_0_rgba(210,225,150,0.45)]" />
+  </div>
+);
+
+/** Dark forest green stationery binder clip (inspired by layered paper reference) */
+export const BinderClip: React.FC<{ className?: string }> = ({ className = 'w-9 h-10' }) => (
+  <svg
+    viewBox="0 0 48 54"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={`drop-shadow-sm select-none ${className}`}
+    aria-hidden="true"
+  >
+    {/* Silver wire handle */}
+    <path
+      d="M19 24 L16 11 C15 5 19 2 24 2 C29 2 33 5 32 11 L29 24"
+      stroke="#A7ABA2"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+    />
+    <path
+      d="M21 24 L19 13 C18.5 8.5 21 6 24 6 C27 6 29.5 8.5 29 13 L27 24"
+      stroke="#6C7266"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+    />
+    {/* Dark green metal clamp body */}
+    <path
+      d="M8 22 H40 L43 44 C43 46 41.5 47 39.5 47 H8.5 C6.5 47 5 46 5 44 L8 22 Z"
+      fill="#1F4726"
+    />
+    <path d="M8 22 H40 L41 28 H7 L8 22 Z" fill="#2E6136" />
+    <path
+      d="M7 42 C11 45 15 41 19 44 C22 46 26 46 29 44 C33 41 37 45 41 42"
+      stroke="#143219"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
+interface LaceCardProps {
+  children: React.ReactNode;
+  className?: string;
+  compact?: boolean;
+  accent?: 'none' | 'wax' | 'clip';
+}
+
+/** Artisanal vintage doily lace-bordered card used consistently across Olhar do Criador */
+export const LaceCard: React.FC<LaceCardProps> = ({
+  children,
+  className = '',
+  compact = false,
+  accent = 'none',
+}) => (
+  <div className={`${compact ? 'lace-card-sm' : 'lace-card'} ${className}`}>
+    {accent === 'wax' && (
+      <div className="absolute -top-8 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+        <WaxSeal className="w-12 h-12" />
+      </div>
+    )}
+    {accent === 'clip' && (
+      <div className="absolute -top-8 right-5 z-20 pointer-events-none rotate-[6deg]">
+        <BinderClip className="w-8 h-9" />
+      </div>
+    )}
+    {children}
+  </div>
+);
+
+export interface MilestoneItem {
+  dateLabel: string;
+  dayNum?: number;
+  title: string;
+  symbol: 'costela' | 'asterisco' | 'fone' | 'estatua';
+}
+
+const SYMBOL_SRC: Record<MilestoneItem['symbol'], { src: string; alt: string }> = {
+  costela: { src: costelaSvg, alt: 'Costela-de-Adão' },
+  asterisco: { src: asteriscoSvg, alt: 'Asterisco editorial' },
+  fone: { src: foneSvg, alt: 'Fone' },
+  estatua: { src: estatuaSvg, alt: 'Estátua histórica' },
+};
+
+const SYMBOL_CYCLE: MilestoneItem['symbol'][] = ['costela', 'asterisco', 'fone', 'estatua'];
+
+/** Parses "• 04/12 | Descrição" lines from welcome_note into structured calendar milestones */
+export function parseMilestonesFromNote(note: string): {
+  introText: string;
+  milestones: MilestoneItem[];
+} {
+  const lines = note.split('\n');
+  const introLines: string[] = [];
+  const milestones: MilestoneItem[] = [];
+
+  for (const raw of lines) {
+    const trimmed = raw.trim();
+    if (trimmed.startsWith('•') || trimmed.startsWith('- ')) {
+      const clean = trimmed.replace(/^[•-]\s*/, '');
+      const sepIdx = clean.includes('|') ? clean.indexOf('|') : clean.indexOf('—');
+      if (sepIdx !== -1) {
+        const left = clean.slice(0, sepIdx).trim();
+        const right = clean.slice(sepIdx + 1).trim();
+        const dayMatch = left.match(/^(\d{1,2})\/12/);
+        const dayNum = dayMatch
+          ? Number(dayMatch[1])
+          : left.toLowerCase().includes('embarque')
+            ? 23
+            : undefined;
+        milestones.push({
+          dateLabel: left,
+          dayNum,
+          title: right,
+          symbol: SYMBOL_CYCLE[milestones.length % SYMBOL_CYCLE.length],
+        });
+        continue;
+      }
+    }
+    if (trimmed.toLowerCase().includes('próximos marcos combinados')) {
+      continue;
+    }
+    introLines.push(raw);
+  }
+
+  return {
+    introText: introLines.join('\n').trim(),
+    milestones,
+  };
+}
+
+interface BrandCalendarProps {
+  milestones: MilestoneItem[];
+}
+
+/** Editorial December 2026 calendar + milestone cards marked with Lorena's official brand symbols */
+export const BrandCalendar: React.FC<BrandCalendarProps> = ({ milestones }) => {
+  // December 2026 starts on Tuesday (weekday index 2 if Sun=0: D S T Q Q S S)
+  const weekdays = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+  const startOffset = 2; // Dec 1, 2026 = Tuesday
+  const totalDays = 31;
+
+  const markedByDay = new Map<number, MilestoneItem>();
+  milestones.forEach((m) => {
+    if (m.dayNum) markedByDay.set(m.dayNum, m);
+  });
+
+  const cells: (number | null)[] = [
+    ...Array(startOffset).fill(null),
+    ...Array.from({ length: totalDays }, (_, i) => i + 1),
+  ];
+
+  return (
+    <div className="grid md:grid-cols-12 gap-5 items-start">
+      {/* Mini Editorial Calendar — Dezembro 2026 */}
+      <div className="md:col-span-5 rounded-xl stitched-inner p-4">
+        <div className="flex items-center justify-between border-b border-[#D5CBB5] pb-2 mb-3">
+          <span className="font-typewriter text-[11px] uppercase tracking-widest text-[#4A6D38] font-bold">
+            Dezembro · 2026
+          </span>
+          <img src={asteriscoSvg} alt="" className="w-4 h-4 opacity-80" />
+        </div>
+
+        <div className="grid grid-cols-7 gap-1 text-center mb-1.5">
+          {weekdays.map((w, i) => (
+            <span
+              key={i}
+              className="font-typewriter text-[10px] font-bold text-[#7A836E]"
+            >
+              {w}
+            </span>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-7 gap-1">
+          {cells.map((day, idx) => {
+            if (!day) return <div key={idx} className="h-8" />;
+            const mark = markedByDay.get(day);
+            const isTripDay = day >= 24 && day <= 31;
+
+            return (
+              <div
+                key={idx}
+                title={mark ? `${mark.dateLabel} · ${mark.title}` : isTripDay ? 'Viagem Índia' : undefined}
+                className={`h-8 rounded-lg flex flex-col items-center justify-center relative text-[11px] transition-all ${
+                  mark
+                    ? 'bg-[#263D1A] text-[#FAF6EC] font-semibold shadow-xs ring-1 ring-[#A4B05B]'
+                    : isTripDay
+                      ? 'bg-[#DCE3C2] text-[#263D1A] font-medium'
+                      : 'text-[#4F5A45]'
+                }`}
+              >
+                <span className={mark ? 'leading-none text-[10px]' : ''}>{day}</span>
+                {mark && (
+                  <img
+                    src={SYMBOL_SRC[mark.symbol].src}
+                    alt={SYMBOL_SRC[mark.symbol].alt}
+                    className="w-3 h-3 object-contain brightness-0 invert opacity-90 mt-0.5"
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-3 pt-2.5 border-t border-[#E1D8C5] flex items-center justify-between text-[10px] text-[#5C6851] font-typewriter">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#263D1A] inline-block" />
+            Marcos combinados
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#DCE3C2] inline-block" />
+            Rota Índia
+          </span>
+        </div>
+      </div>
+
+      {/* Milestone cards marked with Lorena's brand symbols */}
+      <div className="md:col-span-7 space-y-2.5">
+        <p className="font-typewriter text-[11px] uppercase tracking-widest text-[#4A6D38] font-bold mb-1">
+          Próximos marcos combinados
+        </p>
+        {milestones.map((m, idx) => {
+          const sym = SYMBOL_SRC[m.symbol];
+          return (
+            <div
+              key={idx}
+              className="flex items-start gap-3 p-3 rounded-xl bg-[#F3ECDC]/75 border border-[#DDD4BE]"
+            >
+              <div className="w-10 h-10 rounded-lg bg-[#E4E8D2] border border-[#C5CE9F] flex items-center justify-center shrink-0 p-1.5">
+                <img
+                  src={sym.src}
+                  alt={sym.alt}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div className="min-w-0">
+                <span className="inline-block font-typewriter text-[11px] font-bold text-[#263D1A] bg-[#DCE4BC] px-2 py-0.5 rounded mb-1">
+                  {m.dateLabel}
+                </span>
+                <p className="text-xs sm:text-[13px] text-[#26311E] leading-relaxed">
+                  {m.title}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

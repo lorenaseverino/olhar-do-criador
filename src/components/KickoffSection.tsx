@@ -27,7 +27,8 @@ import type {
 } from '../types';
 import { supabase } from '../lib/supabase';
 import { RichPrompt } from './RichPrompt';
-import { EditorialAsterisk } from './BrandMarks';
+import { LaceCard } from './StationeryUI';
+import asteriscoSvg from '../assets/brand/asterisco.svg';
 
 interface KickoffSectionProps {
   client: Client;
@@ -72,7 +73,6 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
   const [selectedPart, setSelectedPart] = useState<string>('all');
   const [onlyUnanswered, setOnlyUnanswered] = useState(false);
 
-  // Local draft text per question for instant typing + resilient cloud sync
   const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [attachments, setAttachments] = useState<Record<number, AttachmentItem[]>>({});
   const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
@@ -80,7 +80,6 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
   const [uploadingQ, setUploadingQ] = useState<number | null>(null);
   const [copiedMd, setCopiedMd] = useState(false);
 
-  // Admin question management
   const [addingQuestion, setAddingQuestion] = useState(false);
   const [editingQuestionId, setEditingQuestionId] = useState<number | null>(null);
   const [qForm, setQForm] = useState({
@@ -96,7 +95,6 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
   const latestTextRef = useRef<Record<number, string>>({});
   const latestAttachmentsRef = useRef<Record<number, AttachmentItem[]>>({});
 
-  // Sync from server + recover any unsynced localStorage backup on client/questions change
   useEffect(() => {
     const nextDrafts: Record<number, string> = {};
     const nextAtt: Record<number, AttachmentItem[]> = {};
@@ -135,14 +133,12 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
     latestTextRef.current = { ...nextDrafts };
     latestAttachmentsRef.current = { ...nextAtt };
 
-    // Auto-flush recovered drafts to cloud
     toRecover.forEach(({ qId, text }) => {
       void persistAnswer(qId, text, nextAtt[qId] ?? []);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client.id, questions.length]);
 
-  // Generate signed URLs for uploaded storage attachments
   useEffect(() => {
     const paths: string[] = [];
     Object.values(attachments).forEach((list) => {
@@ -172,7 +168,6 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attachments]);
 
-  // Warn user before leaving if a save is still in flight or pending
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       const hasPending = Object.values(statuses).some(
@@ -187,7 +182,6 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [statuses]);
 
-  // Retry any failed/dirty answers when internet returns
   useEffect(() => {
     const onOnline = () => {
       Object.entries(statuses).forEach(([qIdStr, st]) => {
@@ -245,11 +239,10 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
       return;
     }
 
-    // Clear emergency local backup only after verified cloud write
     try {
       localStorage.removeItem(`olhar-draft:${client.id}:${questionId}`);
     } catch {
-      // ignore storage errors
+      // ignore
     }
 
     const saved = data as KickoffAnswer;
@@ -267,11 +260,10 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
     setDrafts((prev) => ({ ...prev, [questionId]: value }));
     latestTextRef.current[questionId] = value;
 
-    // Immediate emergency local backup
     try {
       localStorage.setItem(`olhar-draft:${client.id}:${questionId}`, value);
     } catch {
-      // ignore quota errors
+      // ignore
     }
 
     setStatuses((prev) => ({
@@ -305,10 +297,7 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
     }
   };
 
-  const handleFileUpload = async (
-    questionId: number,
-    files: FileList | null
-  ) => {
+  const handleFileUpload = async (questionId: number, files: FileList | null) => {
     if (!files || files.length === 0) return;
     setUploadingQ(questionId);
     const current = [...(latestAttachmentsRef.current[questionId] ?? [])];
@@ -346,7 +335,6 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
     await persistAnswer(questionId, latestTextRef.current[questionId] ?? '', current);
   };
 
-  // Sections grouping
   const sections = useMemo(() => {
     const map = new Map<string, { key: string; title: string; items: KickoffQuestion[] }>();
     for (const q of questions) {
@@ -464,91 +452,92 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
     .filter((s) => s.items.length > 0);
 
   return (
-    <div className="space-y-6">
-      {/* Top sticky progress & cloud status bar */}
-      <div className="sticky top-0 z-20 -mx-4 px-4 sm:-mx-8 sm:px-8 py-3.5 bg-[#F4F3EE]/92 backdrop-blur-md border-b border-[#D4D9C8] flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-editorial text-2xl sm:text-3xl text-[#141A10] leading-tight">
-            Kickoff · {client.name}
-          </h1>
-          <p className="text-xs text-[#505B49] mt-0.5">
-            {answeredCount} de {questions.length} perguntas respondidas
-          </p>
-        </div>
+    <div className="space-y-6 max-w-[680px] mx-auto">
+      {/* Compact Sticky Stationery Header */}
+      <div className="sticky top-0 z-20 py-2.5">
+        <LaceCard compact className="px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <h1 className="font-editorial text-2xl text-[#263D1A] leading-tight">
+              Kickoff · {client.name}
+            </h1>
+            <p className="font-typewriter text-[11px] text-[#55614A]">
+              {answeredCount} de {questions.length} perguntas respondidas
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Cloud status pill */}
-          <div
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border ${
-              anyError
-                ? 'bg-amber-50 border-amber-300 text-amber-900'
-                : anySaving
-                  ? 'bg-[#EAECE2] border-[#A4B05B] text-[#263D1A]'
-                  : 'bg-[#263D1A] border-[#263D1A] text-[#C5F04A]'
-            }`}
-          >
-            {anyError ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${
+                anyError
+                  ? 'bg-amber-50 border-amber-300 text-amber-900'
+                  : anySaving
+                    ? 'bg-[#E5EBD1] border-[#A4B05B] text-[#263D1A]'
+                    : 'bg-[#263D1A] border-[#263D1A] text-[#FAF6EC]'
+              }`}
+            >
+              {anyError ? (
+                <>
+                  <CloudOff className="w-3 h-3" />
+                  Backup local
+                </>
+              ) : anySaving ? (
+                <>
+                  <CloudUpload className="w-3 h-3 animate-pulse" />
+                  Salvando...
+                </>
+              ) : (
+                <>
+                  <Cloud className="w-3 h-3 text-[#C5F04A]" />
+                  Salvo na nuvem
+                </>
+              )}
+            </div>
+
+            {isAdmin && (
               <>
-                <CloudOff className="w-3.5 h-3.5" />
-                Backup local ativo (aguardando rede)
-              </>
-            ) : anySaving ? (
-              <>
-                <CloudUpload className="w-3.5 h-3.5 animate-pulse" />
-                Salvando na nuvem...
-              </>
-            ) : (
-              <>
-                <Cloud className="w-3.5 h-3.5" />
-                Tudo salvo na nuvem
+                <button
+                  type="button"
+                  onClick={handleCopyMarkdown}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#ECE5D4] hover:bg-[#E1D8C3] text-[11px] font-medium text-[#263D1A] cursor-pointer"
+                >
+                  {copiedMd ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  {copiedMd ? 'Copiado' : 'Copiar'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadMarkdown}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#ECE5D4] hover:bg-[#E1D8C3] text-[11px] font-medium text-[#263D1A] cursor-pointer"
+                >
+                  <Download className="w-3 h-3" />
+                  .md
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingQuestionId(null);
+                    setAddingQuestion(true);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#263D1A] text-[#FAF6EC] text-[11px] font-medium cursor-pointer"
+                >
+                  <Plus className="w-3 h-3 text-[#C5F04A]" />
+                  Pergunta
+                </button>
               </>
             )}
           </div>
-
-          {isAdmin && (
-            <>
-              <button
-                type="button"
-                onClick={handleCopyMarkdown}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D4D9C8] hover:border-[#4A6D38] text-xs font-medium text-[#263D1A] cursor-pointer"
-              >
-                {copiedMd ? <Check className="w-3.5 h-3.5 text-[#4A6D38]" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedMd ? 'Copiado!' : 'Copiar respostas'}
-              </button>
-              <button
-                type="button"
-                onClick={handleDownloadMarkdown}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D4D9C8] hover:border-[#4A6D38] text-xs font-medium text-[#263D1A] cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                .md
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingQuestionId(null);
-                  setAddingQuestion(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#263D1A] text-white hover:bg-[#1A2C12] text-xs font-medium cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5 text-[#C5F04A]" />
-                Pergunta
-              </button>
-            </>
-          )}
-        </div>
+        </LaceCard>
       </div>
 
-      {/* Editorial Intro & Wispr Flow Card */}
-      <div className="rounded-3xl bg-white border border-[#D4D9C8] overflow-hidden shadow-xs">
+      {/* Editorial Intro & Wispr Flow Lace Sheet with Binder Clip */}
+      <LaceCard accent="clip" className="p-4 sm:p-6">
         <button
           type="button"
           onClick={() => setShowIntro((v) => !v)}
-          className="w-full px-6 py-4 bg-[#EAECE2]/65 flex items-center justify-between text-left cursor-pointer hover:bg-[#EAECE2] transition-colors"
+          className="w-full flex items-center justify-between text-left cursor-pointer"
         >
           <div className="flex items-center gap-2.5">
-            <EditorialAsterisk className="w-4 h-4 text-[#4A6D38]" />
-            <span className="font-editorial text-lg font-medium text-[#263D1A]">
+            <img src={asteriscoSvg} alt="" className="w-4 h-4" />
+            <span className="font-editorial text-xl font-medium text-[#263D1A]">
               Antes de começar — objetivos e como responder
             </span>
           </div>
@@ -560,13 +549,13 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
         </button>
 
         {showIntro && (
-          <div className="p-6 sm:p-8 space-y-6">
+          <div className="mt-5 pt-4 border-t border-dashed border-[#D5CBB5] space-y-5">
             {intro.objectives && intro.objectives.length > 0 && (
               <div>
-                <h2 className="font-editorial italic text-xl text-[#263D1A] mb-3">Objetivos</h2>
-                <ul className="space-y-2">
+                <h2 className="font-editorial italic text-lg text-[#263D1A] mb-2">Objetivos</h2>
+                <ul className="space-y-1.5">
                   {intro.objectives.map((obj, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-sm text-[#313B2B]">
+                    <li key={idx} className="flex items-start gap-2 text-[13.5px] text-[#313B2B]">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#799349] mt-2 shrink-0" />
                       <span>{obj}</span>
                     </li>
@@ -575,13 +564,12 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
               </div>
             )}
 
-            {/* Wispr Flow Callout Box */}
-            <div className="rounded-2xl bg-[#263D1A] text-[#F4F3EE] p-5 sm:p-6 space-y-3 border border-[#4A6D38]">
-              <div className="flex items-start gap-3">
-                <div className="p-2 rounded-xl bg-[#C5F04A]/15 text-[#C5F04A] shrink-0">
-                  <Mic className="w-5 h-5" />
+            <div className="rounded-xl bg-[#263D1A] text-[#FAF6EC] p-4 sm:p-5 space-y-2.5 border border-[#4A6D38]">
+              <div className="flex items-start gap-2.5">
+                <div className="p-1.5 rounded-lg bg-[#C5F04A]/15 text-[#C5F04A] shrink-0">
+                  <Mic className="w-4 h-4" />
                 </div>
-                <div className="text-sm leading-relaxed">
+                <div className="text-[13px] leading-relaxed">
                   <strong className="text-[#C5F04A]">O que eu recomendo: </strong>
                   {intro.wispr_tip ||
                     'Usar o Wispr Flow para transcrever o que você responder. Aperta o microfone, documenta a resposta que vier. Os "né", os "tipo assim", as repetições, tudo dentro!'}{' '}
@@ -596,8 +584,8 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
                   </a>
                 </div>
               </div>
-              <div className="flex items-center gap-2 pt-2 border-t border-white/15 text-xs font-poppins font-semibold tracking-wide text-[#F3DA4D]">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
+              <div className="flex items-center gap-2 pt-2 border-t border-white/15 text-[11px] font-poppins font-semibold tracking-wide text-[#F3DA4D]">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {intro.no_ai_warning ||
                     'NÃO USAR IAS PARA GERAR A RESPOSTA, APENAS PARA A TRANSCRIÇÃO DA SUA RESPOSTA.'}
@@ -606,7 +594,7 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
             </div>
 
             {intro.intro_paragraphs && intro.intro_paragraphs.length > 0 && (
-              <div className="space-y-3 text-sm text-[#3A4534] leading-relaxed">
+              <div className="space-y-2.5 text-[13.5px] text-[#3A4534] leading-relaxed">
                 {intro.intro_paragraphs.map((p, idx) => (
                   <p key={idx}>{p}</p>
                 ))}
@@ -614,97 +602,92 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
             )}
           </div>
         )}
-      </div>
+      </LaceCard>
 
       {/* Admin Add / Edit Question Form */}
       {isAdmin && (addingQuestion || editingQuestionId !== null) && (
-        <form
-          onSubmit={handleSaveAdminQuestion}
-          className="rounded-2xl bg-white border-2 border-[#4A6D38] p-6 space-y-4 shadow-md"
-        >
-          <div className="flex items-center justify-between">
-            <h3 className="font-editorial text-xl text-[#263D1A]">
-              {editingQuestionId ? 'Editar pergunta' : 'Nova pergunta do Kickoff'}
-            </h3>
-            <button
-              type="button"
-              onClick={() => {
-                setAddingQuestion(false);
-                setEditingQuestionId(null);
-              }}
-              className="p-1 text-[#505B49] hover:text-[#141A10] cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="grid sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-[#505B49] mb-1">
-                Chave da seção (ex: parte-4)
-              </label>
-              <input
-                type="text"
-                required
-                value={qForm.section_key}
-                onChange={(e) => setQForm({ ...qForm, section_key: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[#D4D9C8] text-sm"
-              />
+        <LaceCard compact className="p-5">
+          <form onSubmit={handleSaveAdminQuestion} className="space-y-3.5">
+            <div className="flex items-center justify-between">
+              <h3 className="font-editorial text-xl text-[#263D1A]">
+                {editingQuestionId ? 'Editar pergunta' : 'Nova pergunta do kickoff'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setAddingQuestion(false);
+                  setEditingQuestionId(null);
+                }}
+                className="p-1 text-[#505B49] hover:text-[#141A10] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#505B49] mb-1">Chave da seção</label>
+                <input
+                  type="text"
+                  required
+                  value={qForm.section_key}
+                  onChange={(e) => setQForm({ ...qForm, section_key: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#505B49] mb-1">Título da seção</label>
+                <input
+                  type="text"
+                  required
+                  value={qForm.section_title}
+                  onChange={(e) => setQForm({ ...qForm, section_title: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-sm"
+                />
+              </div>
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#505B49] mb-1">
-                Título da seção
+                Pergunta (pode usar **negrito** e *itálico*)
               </label>
-              <input
-                type="text"
+              <textarea
+                rows={3}
                 required
-                value={qForm.section_title}
-                onChange={(e) => setQForm({ ...qForm, section_title: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[#D4D9C8] text-sm"
+                value={qForm.prompt_markdown}
+                onChange={(e) => setQForm({ ...qForm, prompt_markdown: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-sm"
               />
             </div>
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-[#505B49] mb-1">
-              Texto da pergunta (pode usar **negrito** e *itálico*)
-            </label>
-            <textarea
-              rows={3}
-              required
-              value={qForm.prompt_markdown}
-              onChange={(e) => setQForm({ ...qForm, prompt_markdown: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#D4D9C8] text-sm"
-            />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="inline-flex items-center gap-2 text-xs text-[#3A4534] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={qForm.allows_attachments}
-                onChange={(e) => setQForm({ ...qForm, allows_attachments: e.target.checked })}
-                className="accent-[#263D1A]"
-              />
-              Permitir upload de fotos/arquivos nessa pergunta
-            </label>
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-xl bg-[#263D1A] text-white text-xs font-semibold hover:bg-[#1A2C12] cursor-pointer"
-            >
-              Salvar pergunta
-            </button>
-          </div>
-        </form>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label className="inline-flex items-center gap-2 text-xs text-[#3A4534] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={qForm.allows_attachments}
+                  onChange={(e) => setQForm({ ...qForm, allows_attachments: e.target.checked })}
+                  className="accent-[#263D1A]"
+                />
+                Permitir upload de fotos/arquivos
+              </label>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-[#263D1A] text-[#FAF6EC] text-xs font-semibold cursor-pointer"
+              >
+                Salvar pergunta
+              </button>
+            </div>
+          </form>
+        </LaceCard>
       )}
 
-      {/* Section Filter Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+      {/* Compact Section Filter Chips */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => setSelectedPart('all')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer shadow-xs ${
               selectedPart === 'all'
-                ? 'bg-[#263D1A] text-[#C5F04A] font-semibold'
-                : 'bg-white border border-[#D4D9C8] text-[#505B49] hover:border-[#799349]'
+                ? 'bg-[#263D1A] text-[#FAF6EC] font-semibold'
+                : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531] hover:bg-[#FAF6EC]'
             }`}
           >
             Todas ({questions.length})
@@ -718,10 +701,10 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
                 key={sec.key}
                 type="button"
                 onClick={() => setSelectedPart(sec.key)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer shadow-xs ${
                   selectedPart === sec.key
-                    ? 'bg-[#263D1A] text-[#C5F04A] font-semibold'
-                    : 'bg-white border border-[#D4D9C8] text-[#505B49] hover:border-[#799349]'
+                    ? 'bg-[#263D1A] text-[#FAF6EC] font-semibold'
+                    : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531] hover:bg-[#FAF6EC]'
                 }`}
               >
                 {sec.title.split('|')[0].trim()} ({doneInSec}/{sec.items.length})
@@ -733,20 +716,20 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
         <button
           type="button"
           onClick={() => setOnlyUnanswered((v) => !v)}
-          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border cursor-pointer shadow-xs ${
             onlyUnanswered
-              ? 'bg-[#EAECE2] border-[#4A6D38] text-[#263D1A]'
-              : 'bg-white border-[#D4D9C8] text-[#505B49] hover:border-[#799349]'
+              ? 'bg-[#263D1A] border-[#263D1A] text-[#FAF6EC]'
+              : 'bg-[#FAF6EC]/90 border-[#D5CBB5] text-[#394531]'
           }`}
         >
-          <Filter className="w-3.5 h-3.5" />
-          {onlyUnanswered ? 'Mostrando só pendentes' : 'Filtrar pendentes'}
+          <Filter className="w-3 h-3" />
+          {onlyUnanswered ? 'Só pendentes' : 'Filtrar pendentes'}
         </button>
       </div>
 
-      {/* Questions List */}
+      {/* Lace-Framed Question Cards */}
       {visibleSections.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-[#D4D9C8] p-10 text-center">
+        <LaceCard compact className="p-8 text-center">
           <p className="font-editorial text-2xl text-[#263D1A]">
             Todas as perguntas deste filtro já foram respondidas!
           </p>
@@ -756,20 +739,18 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
               setOnlyUnanswered(false);
               setSelectedPart('all');
             }}
-            className="mt-4 px-4 py-2 rounded-xl bg-[#263D1A] text-white text-xs font-semibold cursor-pointer"
+            className="mt-4 px-4 py-2 rounded-xl bg-[#263D1A] text-[#FAF6EC] text-xs font-semibold cursor-pointer"
           >
             Ver todas as perguntas
           </button>
-        </div>
+        </LaceCard>
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-8">
           {visibleSections.map((sec) => (
             <section key={sec.key} className="space-y-4">
-              <div className="flex items-center gap-3 pb-2 border-b border-[#D4D9C8]">
-                <EditorialAsterisk className="w-4 h-4 text-[#799349] shrink-0" />
-                <h2 className="font-editorial italic text-2xl text-[#263D1A]">
-                  {sec.title}
-                </h2>
+              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#263D1A]/90 text-[#FAF6EC] shadow-xs">
+                <img src={asteriscoSvg} alt="" className="w-3.5 h-3.5 brightness-0 invert opacity-90" />
+                <h2 className="font-editorial italic text-lg">{sec.title}</h2>
               </div>
 
               <div className="space-y-5">
@@ -780,29 +761,20 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
                   const isAnswered = val.trim().length > 0;
 
                   return (
-                    <article
-                      key={q.id}
-                      className={`rounded-2xl bg-white border transition-all p-5 sm:p-6 shadow-xs ${
-                        st.state === 'dirty' || st.state === 'saving'
-                          ? 'border-[#799349] ring-2 ring-[#A4B05B]/20'
-                          : isAnswered
-                            ? 'border-[#C5D0B4]'
-                            : 'border-[#D4D9C8]'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-3 mb-3">
-                        <div className="flex items-start gap-3">
+                    <LaceCard key={q.id} compact className="p-4 sm:p-5">
+                      <div className="flex items-start justify-between gap-2.5 mb-3">
+                        <div className="flex items-start gap-2.5">
                           <span
-                            className={`inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-poppins font-semibold shrink-0 mt-0.5 ${
+                            className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-[11px] font-typewriter font-bold shrink-0 mt-0.5 ${
                               isAnswered
-                                ? 'bg-[#263D1A] text-[#C5F04A]'
-                                : 'bg-[#EAECE2] text-[#4A6D38]'
+                                ? 'bg-[#263D1A] text-[#FAF6EC]'
+                                : 'bg-[#E6EAD2] text-[#4A6D38]'
                             }`}
                           >
                             {String(q.question_order).padStart(2, '0')}
                           </span>
                           <div>
-                            <p className="text-[15px] leading-relaxed text-[#1E2619]">
+                            <p className="text-[14.5px] leading-relaxed text-[#1E2817]">
                               <RichPrompt text={q.prompt_markdown} />
                             </p>
                             {q.helper_text && (
@@ -812,7 +784,7 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
                         </div>
 
                         {isAdmin && (
-                          <div className="flex items-center gap-1 shrink-0">
+                          <div className="flex items-center gap-0.5 shrink-0">
                             <button
                               type="button"
                               onClick={() => {
@@ -825,8 +797,7 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
                                   allows_attachments: q.allows_attachments,
                                 });
                               }}
-                              className="p-1.5 rounded-lg text-[#6B7664] hover:text-[#263D1A] hover:bg-[#EAECE2] cursor-pointer"
-                              title="Editar pergunta"
+                              className="p-1.5 rounded-lg text-[#6B7664] hover:text-[#263D1A] hover:bg-[#ECE5D4] cursor-pointer"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
@@ -834,7 +805,6 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
                               type="button"
                               onClick={() => handleDeleteQuestion(q.id)}
                               className="p-1.5 rounded-lg text-[#6B7664] hover:text-red-700 hover:bg-red-50 cursor-pointer"
-                              title="Excluir pergunta"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -843,23 +813,22 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
                       </div>
 
                       <textarea
-                        rows={Math.max(4, Math.min(14, val.split('\n').length + 2))}
+                        rows={Math.max(4, Math.min(12, val.split('\n').length + 2))}
                         value={val}
                         onChange={(e) => handleTextChange(q.id, e.target.value)}
                         onBlur={() => handleBlurFlush(q.id)}
                         placeholder="Aperte o microfone do Wispr Flow ou escreva livremente aqui — salva automaticamente na nuvem..."
-                        className="w-full p-4 rounded-xl bg-[#FAF9F5] border border-[#DCE1D2] text-sm leading-relaxed text-[#141A10] placeholder:text-[#96A08E] focus:outline-none focus:bg-white focus:border-[#4A6D38] focus:ring-2 focus:ring-[#4A6D38]/15 transition-all resize-y"
+                        className="w-full p-3.5 rounded-xl bg-white/85 border border-[#D8CEB9] text-sm leading-relaxed text-[#1E2817] placeholder:text-[#969E8C] focus:outline-none focus:bg-white focus:border-[#4A6D38] focus:ring-2 focus:ring-[#4A6D38]/15 transition-all resize-y"
                       />
 
-                      {/* Attachments block when enabled */}
                       {q.allows_attachments && (
-                        <div className="mt-3 pt-3 border-t border-[#ECEFE5]">
+                        <div className="mt-3 pt-3 border-t border-dashed border-[#DED5C2]">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-medium text-[#505B49] flex items-center gap-1.5">
+                            <span className="text-xs font-medium text-[#55614A] flex items-center gap-1.5">
                               <Paperclip className="w-3.5 h-3.5 text-[#4A6D38]" />
-                              Fotos / arquivos anexados ({qAtts.length})
+                              Fotos / arquivos ({qAtts.length})
                             </span>
-                            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EAECE2] hover:bg-[#DDE2D2] text-xs font-medium text-[#263D1A] cursor-pointer transition-colors">
+                            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E6EAD2] hover:bg-[#D8DFBC] text-xs font-medium text-[#263D1A] cursor-pointer transition-colors">
                               <Paperclip className="w-3.5 h-3.5" />
                               {uploadingQ === q.id ? 'Enviando...' : 'Anexar foto ou PDF'}
                               <input
@@ -874,34 +843,33 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
                           </div>
 
                           {qAtts.length > 0 && (
-                            <div className="mt-2.5 flex flex-wrap gap-2">
+                            <div className="mt-2 flex flex-wrap gap-2">
                               {qAtts.map((att, idx) => {
                                 const href = att.path ? signedUrls[att.path] : att.url;
                                 return (
                                   <div
                                     key={idx}
-                                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#FAF9F5] border border-[#D4D9C8] text-xs text-[#263D1A]"
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#D5CBB5] text-xs text-[#263D1A]"
                                   >
                                     {href ? (
                                       <a
                                         href={href}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="hover:underline inline-flex items-center gap-1 max-w-[200px] truncate"
+                                        className="hover:underline inline-flex items-center gap-1 max-w-[180px] truncate"
                                       >
                                         {att.name}
                                         <ExternalLink className="w-3 h-3 shrink-0" />
                                       </a>
                                     ) : (
-                                      <span className="max-w-[200px] truncate">{att.name}</span>
+                                      <span className="max-w-[180px] truncate">{att.name}</span>
                                     )}
                                     <button
                                       type="button"
                                       onClick={() => void handleRemoveAttachment(q.id, idx)}
                                       className="text-[#7A8473] hover:text-red-700 cursor-pointer"
-                                      title="Remover anexo"
                                     >
-                                      <X className="w-3.5 h-3.5" />
+                                      <X className="w-3 h-3" />
                                     </button>
                                   </div>
                                 );
@@ -911,50 +879,49 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
                         </div>
                       )}
 
-                      {/* Per-question cloud status footer */}
-                      <div className="mt-2.5 flex items-center justify-between text-[11px]">
-                        <span className="text-[#86907E]">
+                      <div className="mt-2 flex items-center justify-between text-[11px] font-typewriter">
+                        <span className="text-[#7D8774]">
                           {val.trim().length > 0
                             ? `${val.trim().split(/\s+/).length} palavras`
                             : 'Aguardando resposta'}
                         </span>
 
-                        <div className="flex items-center gap-2.5">
+                        <div>
                           {st.state === 'saving' && (
-                            <span className="inline-flex items-center gap-1 text-[#4A6D38] font-medium">
+                            <span className="inline-flex items-center gap-1 text-[#4A6D38]">
                               <CloudUpload className="w-3.5 h-3.5 animate-pulse" />
-                              Salvando na nuvem...
+                              Salvando...
                             </span>
                           )}
                           {st.state === 'dirty' && (
                             <button
                               type="button"
                               onClick={() => handleBlurFlush(q.id)}
-                              className="inline-flex items-center gap-1 text-[#4A6D38] hover:underline font-medium cursor-pointer"
+                              className="inline-flex items-center gap-1 text-[#4A6D38] hover:underline cursor-pointer"
                             >
                               <Save className="w-3 h-3" />
                               Salvar agora
                             </button>
                           )}
                           {st.state === 'saved' && (
-                            <span className="inline-flex items-center gap-1 text-[#4A6D38] font-medium">
+                            <span className="inline-flex items-center gap-1 text-[#4A6D38]">
                               <Cloud className="w-3.5 h-3.5" />
-                              Salvo na nuvem{st.savedAt ? ` às ${formatTime(st.savedAt)}` : ''}
+                              Salvo{st.savedAt ? ` · ${formatTime(st.savedAt)}` : ''}
                             </span>
                           )}
                           {st.state === 'error' && (
                             <button
                               type="button"
                               onClick={() => handleBlurFlush(q.id)}
-                              className="inline-flex items-center gap-1 text-amber-800 hover:underline font-medium cursor-pointer"
+                              className="inline-flex items-center gap-1 text-amber-800 hover:underline cursor-pointer"
                             >
                               <CloudOff className="w-3.5 h-3.5" />
-                              {st.errorMsg || 'Tentar salvar novamente'}
+                              Tentar novamente
                             </button>
                           )}
                         </div>
                       </div>
-                    </article>
+                    </LaceCard>
                   );
                 })}
               </div>
