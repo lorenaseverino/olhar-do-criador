@@ -154,6 +154,17 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
     }
   };
 
+  const handleSaveReactionDirect = async (id: number, note: string): Promise<boolean> => {
+    const { error } = await supabase
+      .from('curations')
+      .update({ client_reaction: note })
+      .eq('id', id);
+    if (error) return false;
+    setReactionDrafts((p) => ({ ...p, [id]: note }));
+    onRefresh();
+    return true;
+  };
+
   const handleDecideCuration = async (
     id: number,
     decision: TinderDecision,
@@ -400,10 +411,12 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
           items={tinderCards}
           emptyTitle="Radar em dia!"
           emptySubtitle="Você já avaliou todas as pautas novas. As aprovadas ficam separadas para virar roteiro."
-          approveLabel="Quero falar disso"
-          rejectLabel="Pular tema"
+          approveLabel="Quero falar"
+          rejectLabel="Descartar"
           showAdjustButton={false}
+          enableLineComments
           onDecide={(card, decision, note) => handleDecideCuration(card.id, decision, note)}
+          onSaveNote={(card, note) => handleSaveReactionDirect(card.id, note)}
           onUndo={handleUndoCuration}
           onSwitchToList={() => setViewMode('list')}
         />

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   X,
   Check,
@@ -10,8 +10,15 @@ import {
   MessageSquare,
   ChevronDown,
   ChevronUp,
+  Cloud,
 } from 'lucide-react';
 import { LaceCard } from './StationeryUI';
+import { FormattedScriptDoc } from './FormattedScriptDoc';
+import {
+  countLineComments,
+  parseClientNotes,
+  serializeClientNotes,
+} from '../lib/lineComments';
 
 export interface TinderCardData {
   id: number;
@@ -38,7 +45,9 @@ interface TinderReviewDeckProps {
   adjustLabel?: string;
   rejectLabel?: string;
   showAdjustButton?: boolean;
+  enableLineComments?: boolean;
   onDecide: (item: TinderCardData, decision: TinderDecision, note: string) => Promise<boolean>;
+  onSaveNote?: (item: TinderCardData, note: string) => Promise<boolean>;
   onUndo?: (item: TinderCardData) => Promise<boolean>;
   onSwitchToList?: () => void;
 }
@@ -48,10 +57,12 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
   emptyTitle = 'Fila zerada!',
   emptySubtitle = 'Você já passou por todos os itens pendentes. Suas respostas foram salvas na nuvem para a Lorena.',
   approveLabel = 'Aprovar',
-  adjustLabel = 'Pedir ajuste',
-  rejectLabel = 'Não gostei',
+  adjustLabel = 'Ajustar',
+  rejectLabel = 'Reprovar',
   showAdjustButton = true,
+  enableLineComments = true,
   onDecide,
+  onSaveNote,
   onUndo,
   onSwitchToList,
 }) => {
@@ -59,9 +70,11 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
   const [history, setHistory] = useState<
     { item: TinderCardData; decision: TinderDecision; note: string }[]
   >([]);
-  const [noteOpen, setNoteOpen] = useState(false);
-  const [pendingAction, setPendingAction] = useState<TinderDecision | null>(null);
-  const [noteDraft, setNoteDraft] = useState('');
+  const [liveNotesMap, setLiveNotesMap] = useState<Record<number, string>>({});
+  const [justSavedNote, setJustSavedNote] = useState(false);
+
+  const [generalNoteOpen, setGeneralNoteOpen] = useState(false);
+  const [generalNoteDraft, setGeneralNoteDraft] = useState('');
   const [saving, setSaving] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
@@ -80,34 +93,72 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
   const current = orderedQueue[0] ?? null;
   const nextCard = orderedQueue[1] ?? null;
 
-  const triggerDecision = async (decision: TinderDecision, customNote?: string) => {
+  const currentNotes = current
+    ? (liveNotesMap[current.id] ?? current.existingNote ?? '')
+    : '';
+  const lineCommentCount = useMemo(() => countLineComments(currentNotes), [currentNotes]);
+  const parsedCurrentNotes = useMemo(() => parseClientNotes(currentNotes), [currentNotes]);
+
+  useEffect(() => {
+    setGeneralNoteOpen(false);
+    setGeneralNoteDraft('');
+    setExpanded(false);
+  }, [current?.id]);
+
+  const handlePersistNotes = async (nextNotes: string) => {
+    if (!current) return;
+    setLiveNotesMap((prev) => ({ ...prev, [current.id]: nextNotes }));
+    if (onSaveNote) {
+      const ok = await onSaveNote(current, nextNotes);
+      if (ok) {
+        setJustSavedNote(true);
+        setTimeout(() => setJustSavedNote(false), 2000);
+      }
+    }
+  };
+
+  const triggerDecision = async (decision: TinderDecision, overrideNotes?: string) => {
     if (!current || saving) return;
 
-    if (decision === 'adjust' && customNote === undefined) {
-      setNoteDraft(current.existingNote || '');
-      setPendingAction('adjust');
-      setNoteOpen(true);
+    const effectiveNotes = overrideNotes !== undefined ? overrideNotes : currentNotes;
+
+    // If user taps the center "Ajustar" circle with ZERO line comments and no general note yet,
+    // guide her to comment on a line or type a quick note instead of sending an empty adjust request!
+    if (decision === 'adjust' && overrideNotes === undefined && !effectiveNotes.trim()) {
+      setGeneralNoteDraft(parsedCurrentNotes.generalNote);
+      setGeneralNoteOpen(true);
       return;
     }
 
     setSaving(true);
     setFlyOut(decision === 'approve' ? 'right' : 'left');
 
-    const finalNote = customNote !== undefined ? customNote : noteDraft || current.existingNote || '';
-    const ok = await onDecide(current, decision, finalNote);
+    const ok = await onDecide(current, decision, effectiveNotes);
 
     setTimeout(() => {
       setFlyOut(null);
       setDragX(0);
-      setNoteOpen(false);
-      setPendingAction(null);
-      setNoteDraft('');
+      setGeneralNoteOpen(false);
+      setGeneralNoteDraft('');
       setExpanded(false);
       setSaving(false);
       if (ok) {
-        setHistory((prev) => [{ item: current, decision, note: finalNote }, ...prev.slice(0, 19)]);
+        setHistory((prev) => [
+          { item: current, decision, note: effectiveNotes },
+          ...prev.slice(0, 19),
+        ]);
       }
     }, 220);
+  };
+
+  const handleConfirmAdjustWithGeneralNote = async () => {
+    if (!current) return;
+    const serialized = serializeClientNotes(
+      parsedCurrentNotes.lineComments,
+      generalNoteDraft.trim()
+    );
+    setLiveNotesMap((prev) => ({ ...prev, [current.id]: serialized }));
+    await triggerDecision('adjust', serialized);
   };
 
   const handleUndo = async () => {
@@ -125,16 +176,17 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
   const handleSkip = () => {
     if (!current || orderedQueue.length <= 1) return;
     setSkippedIds((prev) => [...prev.filter((id) => id !== current.id), current.id]);
-    setNoteOpen(false);
-    setPendingAction(null);
-    setNoteDraft('');
+    setGeneralNoteOpen(false);
+    setGeneralNoteDraft('');
     setExpanded(false);
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (noteOpen || saving) return;
-    const tag = (e.target as HTMLElement).tagName.toLowerCase();
+    if (generalNoteOpen || saving) return;
+    const target = e.target as HTMLElement;
+    const tag = target.tagName.toLowerCase();
     if (['button', 'a', 'textarea', 'input'].includes(tag)) return;
+    if (target.closest('button, a, textarea, input')) return;
     dragStartRef.current = { x: e.clientX, y: e.clientY, lockedAxis: null };
     setIsDragging(true);
   };
@@ -145,7 +197,7 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
     const dy = e.clientY - dragStartRef.current.y;
 
     if (!dragStartRef.current.lockedAxis) {
-      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+      if (Math.abs(dx) > 12 || Math.abs(dy) > 12) {
         dragStartRef.current.lockedAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
       }
     }
@@ -176,8 +228,8 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
 
     return (
       <LaceCard compact className="p-8 sm:p-10 text-center space-y-4 max-w-xl mx-auto">
-        <div className="w-12 h-12 rounded-2xl bg-[#E6EAD2] flex items-center justify-center mx-auto">
-          <Sparkles className="w-6 h-6 text-[#263D1A]" />
+        <div className="w-14 h-14 rounded-full bg-[#22C55E]/15 flex items-center justify-center mx-auto">
+          <Sparkles className="w-7 h-7 text-[#16A34A]" />
         </div>
         <h2 className="font-editorial text-3xl text-[#1E2817]">{emptyTitle}</h2>
         <p className="text-sm text-[#4F5B46] max-w-md mx-auto leading-relaxed">
@@ -186,22 +238,33 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
 
         {history.length > 0 && (
           <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-            <span className="px-3 py-1 rounded-full bg-[#C8DF8A] text-[#1D3014] text-xs font-semibold">
+            <span className="px-3 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-xs font-semibold">
               {approvedCount} aprovados
             </span>
             {showAdjustButton && (
               <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold">
-                {adjustCount} para ajustar
+                {adjustCount} com ajustes
               </span>
             )}
-            <span className="px-3 py-1 rounded-full bg-[#F9E3E4] text-[#8B181D] text-xs font-semibold">
+            <span className="px-3 py-1 rounded-full bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold">
               {rejectCount} reprovados
             </span>
           </div>
         )}
 
-        {onSwitchToList && (
-          <div className="pt-2">
+        <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+          {history.length > 0 && onUndo && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void handleUndo()}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#EFE9D8] hover:bg-[#E4DCC6] text-[#263D1A] text-xs font-semibold cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Desfazer última decisão
+            </button>
+          )}
+          {onSwitchToList && (
             <button
               type="button"
               onClick={onSwitchToList}
@@ -209,8 +272,8 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
             >
               Ver todos na lista completa
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </LaceCard>
     );
   }
@@ -223,15 +286,15 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
   const rejectOpacity = flyOut === 'left' ? 1 : Math.min(1, Math.max(0, (-dragX - 30) / 90));
 
   return (
-    <div className="space-y-4 max-w-[680px] mx-auto">
+    <div className="space-y-4 max-w-[720px] mx-auto">
       {/* Progress bar */}
-      <div className="flex items-center justify-between px-1 text-xs text-[#FAF6EC]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#FAF6EC]">
         <span className="inline-flex items-center gap-2 font-medium bg-[#1F3115]/85 border border-[#617D47]/60 px-3 py-1 rounded-full">
-          <span className="w-2 h-2 rounded-full bg-[#C5F04A]" />
+          <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
           Restam {orderedQueue.length} {orderedQueue.length === 1 ? 'item' : 'itens'} para decidir
         </span>
         <span className="hidden sm:inline text-[11px] bg-[#1F3115]/75 px-3 py-1 rounded-full text-[#DCE4C4]">
-          Arraste para a direita para aprovar ou esquerda para recusar
+          Arraste o topo para a direita (aprovar) ou esquerda (reprovar)
         </span>
       </div>
 
@@ -253,17 +316,19 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
           onPointerCancel={onPointerUp}
           style={{
             transform: `translateX(${swipeTranslate}px) rotate(${swipeRotate}deg)`,
-            transition: isDragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease',
+            transition: isDragging
+              ? 'none'
+              : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease',
             opacity: flyOut ? 0 : 1,
             touchAction: 'pan-y',
           }}
-          className="relative z-10 cursor-grab active:cursor-grabbing"
+          className="relative z-10"
         >
-          {/* Dynamic Tinder Stamp overlays */}
+          {/* Classic Tinder Stamp Overlays */}
           {approveOpacity > 0.05 && (
             <div
               style={{ opacity: approveOpacity }}
-              className="pointer-events-none absolute top-8 left-8 z-30 border-4 border-[#263D1A] bg-[#C8DF8A]/95 text-[#1D3014] px-4 py-1.5 rounded-xl font-typewriter font-bold text-lg uppercase tracking-widest -rotate-12 shadow-lg"
+              className="pointer-events-none absolute top-10 left-8 z-30 border-4 border-[#22C55E] bg-white/95 text-[#16A34A] px-5 py-1.5 rounded-xl font-bold text-xl uppercase tracking-widest -rotate-12 shadow-lg"
             >
               {approveLabel}
             </div>
@@ -271,46 +336,52 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
           {rejectOpacity > 0.05 && (
             <div
               style={{ opacity: rejectOpacity }}
-              className="pointer-events-none absolute top-8 right-8 z-30 border-4 border-[#9E1F24] bg-[#F9E3E4]/95 text-[#8B181D] px-4 py-1.5 rounded-xl font-typewriter font-bold text-lg uppercase tracking-widest rotate-12 shadow-lg"
+              className="pointer-events-none absolute top-10 right-8 z-30 border-4 border-[#E53935] bg-white/95 text-[#DC2626] px-5 py-1.5 rounded-xl font-bold text-xl uppercase tracking-widest rotate-12 shadow-lg"
             >
               {rejectLabel}
             </div>
           )}
 
           <LaceCard className="p-5 sm:p-6 space-y-4">
-            {/* Header badges + Docs link */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#D5CBB5] pb-3">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {current.code && (
-                  <span className="px-2 py-0.5 rounded-md bg-[#263D1A] text-[#FAF6EC] font-mono text-xs font-bold">
-                    {current.code}
+            {/* Draggable Card Header + Docs link */}
+            <div className="cursor-grab active:cursor-grabbing space-y-2.5 border-b border-dashed border-[#D5CBB5] pb-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {current.code && (
+                    <span className="px-2 py-0.5 rounded-md bg-[#263D1A] text-[#FAF6EC] font-mono text-xs font-bold">
+                      {current.code}
+                    </span>
+                  )}
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#E6EAD2] text-[#263D1A] text-[11px] font-semibold">
+                    {current.badge}
                   </span>
-                )}
-                <span className="px-2.5 py-0.5 rounded-full bg-[#E6EAD2] text-[#263D1A] text-[11px] font-semibold">
-                  {current.badge}
-                </span>
-                {current.subBadge && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#F5EFE0] border border-[#D9CFAF] text-[#55614A] text-[11px] font-medium">
-                    {current.subBadge}
-                  </span>
+                  {lineCommentCount > 0 && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF3C7] border border-[#F59E0B]/40 text-[#92400E] text-[11px] font-semibold">
+                      <MessageSquare className="w-3 h-3" />
+                      {lineCommentCount} {lineCommentCount === 1 ? 'linha comentada' : 'linhas comentadas'}
+                    </span>
+                  )}
+                  {justSavedNote && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#16A34A]">
+                      <Cloud className="w-3.5 h-3.5" />
+                      Salvo
+                    </span>
+                  )}
+                </div>
+
+                {current.externalUrl && (
+                  <a
+                    href={current.externalUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECEFD9] hover:bg-[#DFE6C3] text-[#263D1A] text-xs font-semibold transition-colors"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    {current.externalLabel || 'Abrir no Docs'}
+                  </a>
                 )}
               </div>
 
-              {current.externalUrl && (
-                <a
-                  href={current.externalUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECEFD9] hover:bg-[#DFE6C3] text-[#263D1A] text-xs font-semibold transition-colors"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  {current.externalLabel || 'Abrir no Docs'}
-                </a>
-              )}
-            </div>
-
-            {/* Title */}
-            <div>
               <h2 className="font-editorial text-2xl sm:text-[26px] font-medium text-[#1E2817] leading-snug">
                 {current.title}
               </h2>
@@ -324,174 +395,218 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
                     {current.extraLabel}
                   </p>
                 )}
-                <p className="text-xs sm:text-sm text-[#1E2817] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#1E2817] leading-relaxed whitespace-pre-line">
                   {current.extraText}
                 </p>
               </div>
             )}
 
-            {/* Main readable body */}
+            {/* Clean Doc-Style Readable Body with Per-Line Comments */}
             {current.body && (
               <div className="space-y-2">
+                {enableLineComments && (
+                  <div className="flex items-center justify-between gap-2 px-1">
+                    <span className="text-[11px] text-[#5D6A53] inline-flex items-center gap-1.5">
+                      <MessageSquare className="w-3.5 h-3.5 text-[#7E9A46]" />
+                      Clique em qualquer linha do texto para comentar direto nela
+                    </span>
+                    {current.body.length > 520 && (
+                      <button
+                        type="button"
+                        onClick={() => setExpanded((p) => !p)}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#355A24] hover:text-[#1D3014] cursor-pointer shrink-0"
+                      >
+                        {expanded ? (
+                          <>
+                            <ChevronUp className="w-3.5 h-3.5" />
+                            Recolher
+                          </>
+                        ) : (
+                          <>
+                            <ChevronDown className="w-3.5 h-3.5" />
+                            Expandir tudo
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 <div
-                  className={`rounded-xl bg-white/95 border border-[#DFD7C4] p-4 text-xs sm:text-sm text-[#263020] leading-relaxed whitespace-pre-line overflow-y-auto transition-all ${
-                    expanded ? 'max-h-[540px]' : 'max-h-[260px]'
+                  className={`rounded-2xl bg-white border border-[#DED6C3] p-4 sm:p-5 overflow-y-auto shadow-inner transition-all ${
+                    expanded ? 'max-h-[70vh]' : 'max-h-[380px]'
                   }`}
                 >
-                  {current.body}
+                  <FormattedScriptDoc
+                    bodyText={current.body}
+                    clientNotes={currentNotes}
+                    enableLineComments={enableLineComments}
+                    onNotesChange={(nextNotes) =>
+                      setLiveNotesMap((prev) => ({ ...prev, [current.id]: nextNotes }))
+                    }
+                    onSaveNotes={handlePersistNotes}
+                  />
                 </div>
-                {current.body.length > 480 && (
-                  <button
-                    type="button"
-                    onClick={() => setExpanded((p) => !p)}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4A6D38] hover:text-[#263D1A] cursor-pointer"
-                  >
-                    {expanded ? (
-                      <>
-                        <ChevronUp className="w-3.5 h-3.5" />
-                        Recolher texto
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown className="w-3.5 h-3.5" />
-                        Expandir texto inteiro
-                      </>
-                    )}
-                  </button>
-                )}
               </div>
             )}
 
-            {/* Existing note preview */}
-            {current.existingNote && !noteOpen && (
+            {/* Existing general note preview (if any non-line note exists) */}
+            {parsedCurrentNotes.generalNote && !generalNoteOpen && (
               <div className="rounded-xl bg-[#FAF4E1] border border-[#E5D39E] px-3.5 py-2.5 text-xs text-[#4A3B00]">
-                <strong>Sua nota anterior:</strong> {current.existingNote}
+                <strong>Observação geral:</strong> {parsedCurrentNotes.generalNote}
               </div>
             )}
 
-            {/* Inline comment / adjust box */}
-            {noteOpen ? (
-              <div className="rounded-xl bg-[#FBF6E6] border border-[#DFC77B] p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-[#4A3B00] flex items-center gap-1.5">
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    {pendingAction === 'adjust'
-                      ? 'O que você quer ajustar nesse item?'
-                      : pendingAction === 'reject'
-                        ? 'Por que não curtiu? (opcional)'
-                        : 'Algum comentário junto com a aprovação? (opcional)'}
-                  </label>
+            {/* Optional General Note Box (opens only if user taps Adjust with 0 comments) */}
+            {generalNoteOpen && (
+              <div
+                className="rounded-xl bg-[#FFFBEB] border border-[#F59E0B]/45 p-3.5 space-y-2.5"
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <label className="text-xs font-semibold text-[#78350F] flex items-center gap-1.5">
+                      <Pencil className="w-3.5 h-3.5 text-[#D97706]" />
+                      O que você quer ajustar neste roteiro?
+                    </label>
+                    <p className="text-[11px] text-[#92400E] mt-0.5">
+                      Dica: você também pode clicar em qualquer linha lá em cima para comentar no trecho exato.
+                    </p>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setNoteOpen(false);
-                      setPendingAction(null);
-                    }}
+                    onClick={() => setGeneralNoteOpen(false)}
                     className="p-1 rounded hover:bg-black/5 cursor-pointer"
                   >
-                    <X className="w-3.5 h-3.5 text-[#55614A]" />
+                    <X className="w-3.5 h-3.5 text-[#78350F]" />
                   </button>
                 </div>
                 <textarea
-                  rows={3}
-                  value={noteDraft}
-                  onChange={(e) => setNoteDraft(e.target.value)}
-                  placeholder="Escreva do seu jeito, bem direto..."
-                  className="w-full p-2.5 rounded-xl bg-white border border-[#D4CBB6] text-xs sm:text-sm focus:outline-none focus:border-[#4A6D38]"
+                  rows={2}
+                  value={generalNoteDraft}
+                  onChange={(e) => setGeneralNoteDraft(e.target.value)}
+                  placeholder="Ex: gostei da ideia, mas queria mudar o começo..."
+                  className="w-full p-2.5 rounded-xl bg-white border border-[#E5C97B] text-xs sm:text-sm focus:outline-none focus:border-[#D97706]"
                   autoFocus
                 />
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      setNoteOpen(false);
-                      setPendingAction(null);
-                    }}
-                    className="px-3 py-1.5 rounded-lg text-xs text-[#55614A] hover:bg-black/5 cursor-pointer"
+                    onClick={() => setGeneralNoteOpen(false)}
+                    className="px-3 py-1.5 rounded-lg text-xs text-[#78350F] hover:bg-black/5 cursor-pointer"
                   >
                     Cancelar
                   </button>
                   <button
                     type="button"
-                    disabled={saving}
-                    onClick={() =>
-                      void triggerDecision(pendingAction ?? 'adjust', noteDraft.trim())
-                    }
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#263D1A] text-[#FAF6EC] text-xs font-semibold cursor-pointer"
+                    disabled={saving || (!generalNoteDraft.trim() && lineCommentCount === 0)}
+                    onClick={() => void handleConfirmAdjustWithGeneralNote()}
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
                   >
-                    <Check className="w-3.5 h-3.5 text-[#C5F04A]" />
-                    {saving ? 'Salvando...' : 'Confirmar e ir para o próximo'}
+                    <Check className="w-3.5 h-3.5" />
+                    {saving ? 'Salvando...' : 'Enviar pedido de ajuste'}
                   </button>
                 </div>
               </div>
-            ) : (
-              /* Quick toggle to add comment before swiping */
-              <div className="flex items-center justify-between pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNoteDraft(current.existingNote || '');
-                    setPendingAction('approve');
-                    setNoteOpen(true);
-                  }}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#55614A] hover:text-[#263D1A] cursor-pointer"
-                >
-                  <MessageSquare className="w-3.5 h-3.5" />
-                  Adicionar comentário antes de decidir
-                </button>
-                {orderedQueue.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={handleSkip}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#55614A] hover:text-[#263D1A] cursor-pointer"
-                  >
-                    Pular por enquanto
-                    <SkipForward className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
             )}
 
-            {/* Big Tactile Tinder Action Buttons */}
-            <div className="pt-3 border-t border-dashed border-[#D5CBB5] flex items-center justify-center gap-3 sm:gap-4">
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => void triggerDecision('reject')}
-                className="flex-1 max-w-[170px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#FCE7E8] hover:bg-[#F7D4D6] border-2 border-[#C83E43]/40 text-[#8B181D] font-semibold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer shadow-xs"
-              >
-                <X className="w-5 h-5" />
-                {rejectLabel}
-              </button>
+            {/* CLASSIC TINDER CIRCULAR ACTION BAR: BIG RED X + SMART CENTER + BIG GREEN CHECK */}
+            <div className="pt-4 border-t border-dashed border-[#D5CBB5] flex items-center justify-center gap-4 sm:gap-7">
+              {/* Small Undo Circle */}
+              <div className="flex flex-col items-center gap-1">
+                <button
+                  type="button"
+                  disabled={saving || history.length === 0 || !onUndo}
+                  onClick={() => void handleUndo()}
+                  title="Desfazer última decisão"
+                  aria-label="Desfazer última decisão"
+                  className="w-11 h-11 rounded-full bg-white hover:bg-[#FAF5E4] border border-[#DDD4BF] text-[#B47B14] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center shadow-xs transition-transform active:scale-90 cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </button>
+                <span className="text-[10px] font-medium text-[#6C7762]">Voltar</span>
+              </div>
 
-              {showAdjustButton && (
+              {/* BIG SOLID RED CIRCLE WITH WHITE X */}
+              <div className="flex flex-col items-center gap-1.5">
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => void triggerDecision('adjust')}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-2xl bg-[#FEF4D6] hover:bg-[#FAE9B4] border-2 border-[#D4A429]/45 text-[#664A00] font-semibold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer shadow-xs"
+                  onClick={() => void triggerDecision('reject')}
+                  aria-label={rejectLabel}
+                  className="w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-[#E53935] hover:bg-[#CC2925] text-white flex items-center justify-center shadow-lg shadow-[#E53935]/35 ring-4 ring-[#E53935]/15 transition-all hover:scale-105 active:scale-95 cursor-pointer"
                 >
-                  <Pencil className="w-4 h-4" />
-                  {adjustLabel}
+                  <X className="w-8 h-8 sm:w-9 sm:h-9 stroke-[3]" />
                 </button>
+                <span className="text-[11px] font-bold text-[#B91C1C]">{rejectLabel}</span>
+              </div>
+
+              {/* SMART CENTER CIRCLE: Lights up when line comments exist, otherwise subtle optional adjust */}
+              {showAdjustButton && (
+                <div className="flex flex-col items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => void triggerDecision('adjust')}
+                    title={
+                      lineCommentCount > 0
+                        ? `Enviar para ajuste com seus ${lineCommentCount} comentários`
+                        : 'Pedir ajuste (comente nas linhas acima ou clique aqui)'
+                    }
+                    aria-label={adjustLabel}
+                    className={`relative w-12 h-12 sm:w-13 sm:h-13 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer ${
+                      lineCommentCount > 0
+                        ? 'bg-[#F59E0B] hover:bg-[#D97706] text-white shadow-md shadow-[#F59E0B]/35 ring-4 ring-[#F59E0B]/20'
+                        : 'bg-white hover:bg-[#FEF8E3] border-2 border-[#E5C16A] text-[#B47408] shadow-xs'
+                    }`}
+                  >
+                    <Pencil className="w-5 h-5" />
+                    {lineCommentCount > 0 && (
+                      <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#1E2817] text-[#FAF6EC] text-[10px] font-bold flex items-center justify-center shadow">
+                        {lineCommentCount}
+                      </span>
+                    )}
+                  </button>
+                  <span className="text-[10.5px] font-semibold text-[#92400E]">
+                    {lineCommentCount > 0 ? 'Mandar ajustes' : adjustLabel}
+                  </span>
+                </div>
               )}
 
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => void triggerDecision('approve')}
-                className="flex-1 max-w-[170px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#263D1A] hover:bg-[#1B2E12] border-2 border-[#4A6D38] text-[#FAF6EC] font-semibold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer shadow-sm"
-              >
-                <Check className="w-5 h-5 text-[#C5F04A]" />
-                {approveLabel}
-              </button>
-            </div>
+              {/* BIG SOLID GREEN CIRCLE WITH WHITE CHECK (VEZINHO VERDE) */}
+              <div className="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void triggerDecision('approve')}
+                  aria-label={approveLabel}
+                  className="w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-[#22C55E] hover:bg-[#16A34A] text-white flex items-center justify-center shadow-lg shadow-[#22C55E]/35 ring-4 ring-[#22C55E]/15 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                >
+                  <Check className="w-8 h-8 sm:w-9 sm:h-9 stroke-[3]" />
+                </button>
+                <span className="text-[11px] font-bold text-[#15803D]">{approveLabel}</span>
+              </div>
 
+              {/* Small Skip Circle */}
+              <div className="flex flex-col items-center gap-1">
+                <button
+                  type="button"
+                  disabled={saving || orderedQueue.length <= 1}
+                  onClick={handleSkip}
+                  title="Pular para ver depois"
+                  aria-label="Pular para ver depois"
+                  className="w-11 h-11 rounded-full bg-white hover:bg-[#F3EFE2] border border-[#DDD4BF] text-[#55614A] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center shadow-xs transition-transform active:scale-90 cursor-pointer"
+                >
+                  <SkipForward className="w-4 h-4" />
+                </button>
+                <span className="text-[10px] font-medium text-[#6C7762]">Depois</span>
+              </div>
+            </div>
           </LaceCard>
         </div>
       </div>
 
-        {/* Recent decisions mini-strip */}
+      {/* Recent decisions mini-strip */}
       {history.length > 0 && (
         <div className="rounded-2xl bg-[#1F3115]/85 border border-[#617D47]/50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#E4EAD0]">
           <span className="truncate">
@@ -504,7 +619,7 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
             {history[0].decision === 'approve'
               ? 'Aprovado'
               : history[0].decision === 'adjust'
-                ? 'Pedido de ajuste salvo'
+                ? 'Enviado com ajustes'
                 : 'Reprovado'}
           </span>
           <div className="flex items-center gap-3 shrink-0">

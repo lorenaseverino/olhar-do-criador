@@ -16,6 +16,7 @@ import {
 import type { Client, ScriptItem, ScriptStatus } from '../types';
 import { supabase } from '../lib/supabase';
 import { LaceCard } from './StationeryUI';
+import { FormattedScriptDoc } from './FormattedScriptDoc';
 import {
   TinderReviewDeck,
   type TinderCardData,
@@ -192,6 +193,19 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       setTimeout(() => setNoteSaved((p) => ({ ...p, [item.id]: false })), 2500);
       onRefresh();
     }
+  };
+
+  const handleSaveNoteDirect = async (id: number, note: string): Promise<boolean> => {
+    const { error } = await supabase
+      .from('scripts')
+      .update({ client_notes: note })
+      .eq('id', id);
+    if (error) return false;
+    setNoteDrafts((p) => ({ ...p, [id]: note }));
+    setNoteSaved((p) => ({ ...p, [id]: true }));
+    setTimeout(() => setNoteSaved((p) => ({ ...p, [id]: false })), 2000);
+    onRefresh();
+    return true;
   };
 
   const handleQuickDecision = async (
@@ -501,7 +515,9 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
           adjustLabel="Ajustar"
           rejectLabel="Reprovar"
           showAdjustButton
+          enableLineComments
           onDecide={(card, decision, note) => handleQuickDecision(card.id, decision, note)}
+          onSaveNote={(card, note) => handleSaveNoteDirect(card.id, note)}
           onUndo={handleUndoDecision}
           onSwitchToList={() => setViewMode('list')}
         />
@@ -659,8 +675,19 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                       </div>
 
                       {item.body_text && (
-                        <div className="p-3.5 rounded-xl bg-white/85 border border-[#DED5C2] text-[13px] leading-relaxed text-[#2D3826] whitespace-pre-wrap max-h-60 overflow-y-auto">
-                          {item.body_text}
+                        <div className="p-3.5 rounded-xl bg-white/95 border border-[#DED5C2] max-h-72 overflow-y-auto">
+                          <FormattedScriptDoc
+                            bodyText={item.body_text}
+                            clientNotes={currentNote}
+                            enableLineComments
+                            compact
+                            onNotesChange={(next) =>
+                              setNoteDrafts((p) => ({ ...p, [item.id]: next }))
+                            }
+                            onSaveNotes={(next) => {
+                              void handleSaveNoteDirect(item.id, next);
+                            }}
+                          />
                         </div>
                       )}
 
@@ -731,9 +758,9 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                           </span>
                         )}
                       </div>
-                      <div className="flex gap-1.5">
-                        <input
-                          type="text"
+                      <div className="space-y-1.5">
+                        <textarea
+                          rows={2}
                           value={currentNote}
                           onChange={(e) =>
                             setNoteDrafts((p) => ({ ...p, [item.id]: e.target.value }))
@@ -746,16 +773,18 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                               void handleSaveClientNote(item);
                             }
                           }}
-                          placeholder="Comentário ou ajuste rápido..."
-                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#4A6D38]"
+                          placeholder="Comentários por linha aparecem aqui automaticamente, ou escreva uma observação geral..."
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#4A6D38]"
                         />
-                        <button
-                          type="button"
-                          onClick={() => void handleSaveClientNote(item)}
-                          className="px-3 py-1.5 rounded-lg bg-[#E6EAD2] hover:bg-[#D8DFBC] text-[#263D1A] text-xs font-semibold cursor-pointer shrink-0"
-                        >
-                          Salvar
-                        </button>
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => void handleSaveClientNote(item)}
+                            className="px-3 py-1 rounded-lg bg-[#E6EAD2] hover:bg-[#D8DFBC] text-[#263D1A] text-[11px] font-semibold cursor-pointer"
+                          >
+                            Salvar observação
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </LaceCard>
