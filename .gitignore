@@ -4,5 +4,6 @@ dist/
 .env.local
 .DS_Store
 supabase/seed_*.sql
+supabase/backup_*.json
 
 tsconfig.tsbuildinfo

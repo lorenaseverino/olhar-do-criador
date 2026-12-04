@@ -8,7 +8,7 @@ export const DEFAULT_KICKOFF_INTRO: KickoffIntro = {
     'Documentar tom de voz e escolhas linguísticas.',
   ],
   wispr_tip:
-    'Usar o Wispr Flow para transcrever o que você responder. Aperta o microfone, documenta a resposta que vier. Os "né", os "tipo assim", as repetições, tudo dentro!',
+    'usar o Wispr Flow para transcrever o que você responder. Aperta o microfone, documenta a resposta que vier. Os "né", os "tipo assim", as repetições, tudo dentro!',
   no_ai_warning:
     'NÃO USAR IAS PARA GERAR A RESPOSTA, APENAS PARA A TRANSCRIÇÃO DA SUA RESPOSTA.',
   intro_paragraphs: [

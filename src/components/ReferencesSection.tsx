@@ -21,6 +21,8 @@ interface ReferencesSectionProps {
 
 const REF_CATEGORIES = [
   'Storytelling',
+  'Perfil',
+  'Vídeo',
   'Formato',
   'Estética',
   'Hook',
@@ -263,11 +265,22 @@ export const ReferencesSection: React.FC<ReferencesSectionProps> = ({
                   {item.title}
                 </h3>
 
-                {item.notes && (
-                  <p className="text-[13px] text-[#3F4B37] leading-relaxed whitespace-pre-wrap">
-                    {item.notes}
-                  </p>
-                )}
+                {item.notes &&
+                  (item.notes.trim().startsWith('@') && !item.notes.trim().includes(' ') ? (
+                    <a
+                      href={`https://www.instagram.com/${item.notes.trim().slice(1)}/`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-sm font-medium text-[#4A6D38] hover:text-[#263D1A] hover:underline"
+                    >
+                      {item.notes.trim()}
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <p className="text-[13px] text-[#3F4B37] leading-relaxed whitespace-pre-wrap">
+                      {item.notes}
+                    </p>
+                  ))}
               </div>
 
               {item.url && (
@@ -277,7 +290,7 @@ export const ReferencesSection: React.FC<ReferencesSectionProps> = ({
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold transition-colors"
                 >
-                  Abrir referência
+                  {item.url.includes('/reel/') ? 'Ver vídeo viral' : 'Abrir referência'}
                   <ExternalLink className="w-3.5 h-3.5 text-[#C5F04A]" />
                 </a>
               )}

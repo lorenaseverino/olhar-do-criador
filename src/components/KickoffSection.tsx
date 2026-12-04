@@ -572,7 +572,7 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
                 <div className="text-[13px] leading-relaxed">
                   <strong className="text-[#C5F04A]">O que eu recomendo: </strong>
                   {intro.wispr_tip ||
-                    'Usar o Wispr Flow para transcrever o que você responder. Aperta o microfone, documenta a resposta que vier. Os "né", os "tipo assim", as repetições, tudo dentro!'}{' '}
+                    'usar o Wispr Flow para transcrever o que você responder. Aperta o microfone, documenta a resposta que vier. Os "né", os "tipo assim", as repetições, tudo dentro!'}{' '}
                   <a
                     href="https://wisprflow.ai"
                     target="_blank"

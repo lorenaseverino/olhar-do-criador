@@ -20,7 +20,7 @@ import {
   parseMilestonesFromNote,
 } from './StationeryUI';
 import { supabase } from '../lib/supabase';
-import costelaSvg from '../assets/brand/costela.svg';
+import conteudoIndiasLogo from '../assets/brand/conteudo-das-indias-logo.png';
 
 interface OverviewSectionProps {
   client: Client;
@@ -131,26 +131,31 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-start justify-between gap-3">
-                <div>
+              <div>
+                {client.slug === 'ana-eliza' ||
+                client.project_name.toLowerCase().includes('conteúdo das índias') ? (
+                  <div className="mb-2">
+                    <h1 className="sr-only">{client.project_name}</h1>
+                    <img
+                      src={conteudoIndiasLogo}
+                      alt={client.project_name}
+                      className="h-[82px] sm:h-[94px] w-auto object-contain drop-shadow-[0_2px_4px_rgba(68,54,18,0.24)]"
+                    />
+                  </div>
+                ) : (
                   <h1 className="font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-[#263D1A] leading-tight">
                     {client.project_name}
                   </h1>
-                  <p className="text-xs sm:text-sm text-[#4F5B46] mt-1">
-                    {client.name}{' '}
-                    {client.handle && <span className="text-[#799349]">· {client.handle}</span>}
+                )}
+                <p className="text-xs sm:text-sm text-[#4F5B46] mt-1">
+                  {client.name}{' '}
+                  {client.handle && <span className="text-[#799349]">· {client.handle}</span>}
+                </p>
+                {client.subtitle && (
+                  <p className="font-typewriter text-[11px] text-[#69745E] mt-1.5">
+                    {client.subtitle}
                   </p>
-                  {client.subtitle && (
-                    <p className="font-typewriter text-[11px] text-[#69745E] mt-1.5">
-                      {client.subtitle}
-                    </p>
-                  )}
-                </div>
-                <img
-                  src={costelaSvg}
-                  alt=""
-                  className="w-9 h-10 opacity-85 shrink-0 hidden sm:block"
-                />
+                )}
               </div>
             </div>
 
@@ -283,7 +288,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               Notas da Direção Criativa
             </p>
             <h2 className="font-editorial text-2xl sm:text-3xl text-[#1E2817] mt-1">
-              Alinhamento & próximos passos
+              Cronograma
             </h2>
           </div>
 

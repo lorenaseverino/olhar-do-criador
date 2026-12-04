@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Plus,
-  Compass,
   ExternalLink,
   Pencil,
   Trash2,
@@ -265,13 +264,56 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
       )}
 
       {curations.length === 0 ? (
-        <LaceCard compact className="p-10 text-center space-y-2.5">
-          <Compass className="w-7 h-7 text-[#4A6D38] mx-auto" />
-          <h3 className="font-editorial text-2xl text-[#263D1A]">Nenhuma curadoria ainda</h3>
-          <p className="text-xs text-[#55614A] max-w-sm mx-auto">
-            Centralize aqui cada história, fonte e tese encontrada na pesquisa.
-          </p>
-        </LaceCard>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+          {[1, 2].map((slot) => (
+            <LaceCard
+              key={slot}
+              compact
+              className="p-4 sm:p-5 flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2 py-0.5 rounded bg-[#E6EAD2] text-[#263D1A] font-typewriter text-[10.5px] font-bold">
+                    História {String(slot).padStart(2, '0')}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#ECE7D8] text-[#5C6752]">
+                    Em breve
+                  </span>
+                </div>
+
+                <div className="h-8 rounded-lg border border-dashed border-[#D8CEB9] bg-[#F7F3E9]/70 flex items-center px-3">
+                  <span className="text-xs text-[#8C9683]">Título da história</span>
+                </div>
+
+                <div className="min-h-[88px] rounded-xl border border-dashed border-[#D8CEB9] bg-[#F7F3E9]/55 p-3">
+                  <span className="text-xs text-[#8C9683]">Pesquisa e história</span>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#263D1A] text-[#FAF6EC]">
+                  <p className="font-typewriter text-[10px] uppercase tracking-wider text-[#C5F04A] mb-1.5 inline-flex items-center gap-1">
+                    <Sparkles className="w-3 h-3" />
+                    Ângulo & tese
+                  </p>
+                  <div className="min-h-[44px] rounded-lg border border-dashed border-white/20 bg-white/5 px-3 py-2 flex items-center">
+                    <span className="text-xs text-[#C7D4B6]/70">Espaço reservado</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-dashed border-[#D8CEB9]">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-[11px] font-semibold text-[#55614A] inline-flex items-center gap-1">
+                    <MessageSquare className="w-3 h-3 text-[#799349]" />
+                    Nota de {client.name}
+                  </span>
+                </div>
+                <div className="px-2.5 py-2 rounded-lg bg-[#F7F3E9]/80 border border-dashed border-[#D4CBB6] text-xs text-[#9AA391]">
+                  Espaço reservado para comentários
+                </div>
+              </div>
+            </LaceCard>
+          ))}
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
           {curations.map((item, idx) => {

@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   LayoutDashboard,
+  FolderOpen,
   ClipboardList,
   Compass,
   FileText,
@@ -25,6 +26,7 @@ interface SidebarProps {
   activeSection: NavSection;
   onSelectSection: (section: NavSection) => void;
   counts: {
+    projectDocs: number;
     answeredKickoff: number;
     totalKickoff: number;
     curations: number;
@@ -62,6 +64,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'overview',
       label: 'Visão Geral',
       icon: <LayoutDashboard className="w-4 h-4" />,
+    },
+    {
+      id: 'project',
+      label: 'Projeto',
+      icon: <FolderOpen className="w-4 h-4" />,
+      badge: counts.projectDocs > 0 ? String(counts.projectDocs) : undefined,
     },
     {
       id: 'kickoff',

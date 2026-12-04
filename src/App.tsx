@@ -11,9 +11,11 @@ import type {
   ReferenceItem,
   ScriptItem,
 } from './types';
+import { PROJECT_DOC_CATEGORIES } from './types';
 import { AuthScreen } from './components/AuthScreen';
 import { Sidebar } from './components/Sidebar';
 import { OverviewSection } from './components/OverviewSection';
+import { ProjectDocsSection } from './components/ProjectDocsSection';
 import { KickoffSection } from './components/KickoffSection';
 import { CurationsSection } from './components/CurationsSection';
 import { ScriptsSection } from './components/ScriptsSection';
@@ -134,18 +136,42 @@ export const App: React.FC = () => {
     }
   }, [selectedClient?.id, loadClientData]);
 
+  const projectDocs = useMemo(
+    () =>
+      references.filter((r) =>
+        (PROJECT_DOC_CATEGORIES as readonly string[]).includes(r.category)
+      ),
+    [references]
+  );
+
+  const creativeReferences = useMemo(
+    () =>
+      references.filter(
+        (r) => !(PROJECT_DOC_CATEGORIES as readonly string[]).includes(r.category)
+      ),
+    [references]
+  );
+
   const counts = useMemo(() => {
     const answeredKickoff = questions.filter(
       (q) => (answersMap[q.id]?.answer_text ?? '').trim().length > 0
     ).length;
     return {
+      projectDocs: projectDocs.length,
       answeredKickoff,
       totalKickoff: questions.length,
       curations: curations.length,
       scripts: scripts.length,
-      references: references.length,
+      references: creativeReferences.length,
     };
-  }, [questions, answersMap, curations.length, scripts.length, references.length]);
+  }, [
+    projectDocs.length,
+    questions,
+    answersMap,
+    curations.length,
+    scripts.length,
+    creativeReferences.length,
+  ]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -260,6 +286,15 @@ export const App: React.FC = () => {
                 />
               )}
 
+              {activeSection === 'project' && (
+                <ProjectDocsSection
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  docs={projectDocs}
+                  onRefresh={() => void loadClientData(selectedClient.id)}
+                />
+              )}
+
               {activeSection === 'kickoff' && (
                 <KickoffSection
                   client={selectedClient}
@@ -296,7 +331,7 @@ export const App: React.FC = () => {
                 <ReferencesSection
                   client={selectedClient}
                   isAdmin={isAdmin}
-                  references={references}
+                  references={creativeReferences}
                   onRefresh={() => void loadClientData(selectedClient.id)}
                 />
               )}

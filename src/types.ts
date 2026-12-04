@@ -108,7 +108,10 @@ export interface ReferenceItem {
 
 export type NavSection =
   | 'overview'
+  | 'project'
   | 'kickoff'
   | 'curations'
   | 'scripts'
   | 'references';
+
+export const PROJECT_DOC_CATEGORIES = ['Apresentação', 'Contrato', 'Documento'] as const;

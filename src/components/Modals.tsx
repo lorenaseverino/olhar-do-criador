@@ -143,7 +143,7 @@ export const NewClientModal: React.FC<NewClientModalProps> = ({ onClose, onCreat
               required
               value={projectName}
               onChange={(e) => setProjectName(e.target.value)}
-              placeholder="Ex: Direção Criativa 2027"
+              placeholder="Ex: direção criativa 2027"
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4D9C8] text-sm"
             />
           </div>
@@ -154,7 +154,7 @@ export const NewClientModal: React.FC<NewClientModalProps> = ({ onClose, onCreat
               type="text"
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
-              placeholder="Ex: Janeiro a Março 2027"
+              placeholder="Ex: janeiro a março 2027"
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4D9C8] text-sm"
             />
           </div>
