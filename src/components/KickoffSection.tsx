@@ -82,9 +82,14 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
 
   const [addingQuestion, setAddingQuestion] = useState(false);
   const [editingQuestionId, setEditingQuestionId] = useState<number | null>(null);
+  const defaultSectionTitle =
+    client.slug === 'diandra-santos'
+      ? 'Parte 4 | Produtos & Bastidores'
+      : 'Parte 4 | Conteúdo das Índias';
+
   const [qForm, setQForm] = useState({
     section_key: 'parte-4',
-    section_title: 'Parte 4 | Conteúdo das Índias',
+    section_title: defaultSectionTitle,
     prompt_markdown: '',
     helper_text: '',
     allows_attachments: false,
@@ -426,7 +431,7 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
     setEditingQuestionId(null);
     setQForm({
       section_key: 'parte-4',
-      section_title: 'Parte 4 | Conteúdo das Índias',
+      section_title: defaultSectionTitle,
       prompt_markdown: '',
       helper_text: '',
       allows_attachments: false,

@@ -273,7 +273,7 @@ create table if not exists public.scripts (
   category text not null default 'Furar Bolha (FCN)',
   body_text text not null default '',
   docs_url text not null default '',
-  status text not null default 'em_producao' check (status in ('ideia', 'em_producao', 'aprovacao', 'aprovado', 'gravado', 'postado')),
+  status text not null default 'em_producao' check (status in ('ideia', 'em_producao', 'aprovacao', 'aprovado', 'ajustar', 'reprovado', 'gravado', 'postado')),
   client_notes text not null default '',
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
@@ -360,8 +360,10 @@ begin
     new.category := old.category;
     new.body_text := old.body_text;
     new.docs_url := old.docs_url;
-    new.status := old.status;
     new.sort_order := old.sort_order;
+    if new.status not in ('aprovacao', 'aprovado', 'ajustar', 'reprovado') then
+      new.status := old.status;
+    end if;
   end if;
   return new;
 end;
@@ -468,8 +470,10 @@ begin
     new.summary := old.summary;
     new.thesis := old.thesis;
     new.source_url := old.source_url;
-    new.status := old.status;
     new.sort_order := old.sort_order;
+    if new.status not in ('proposta', 'aprovada', 'arquivada') then
+      new.status := old.status;
+    end if;
   end if;
   return new;
 end;

@@ -15,6 +15,7 @@ import { PROJECT_DOC_CATEGORIES } from './types';
 import { AuthScreen } from './components/AuthScreen';
 import { Sidebar } from './components/Sidebar';
 import { OverviewSection } from './components/OverviewSection';
+import { EditorialEmbroideryHome } from './components/EditorialEmbroideryHome';
 import { ProjectDocsSection } from './components/ProjectDocsSection';
 import { KickoffSection } from './components/KickoffSection';
 import { CurationsSection } from './components/CurationsSection';
@@ -152,6 +153,16 @@ export const App: React.FC = () => {
     [references]
   );
 
+  const adScripts = useMemo(
+    () => scripts.filter((s) => s.category === 'Anúncio'),
+    [scripts]
+  );
+
+  const organicScripts = useMemo(
+    () => scripts.filter((s) => s.category !== 'Anúncio'),
+    [scripts]
+  );
+
   const counts = useMemo(() => {
     const answeredKickoff = questions.filter(
       (q) => (answersMap[q.id]?.answer_text ?? '').trim().length > 0
@@ -161,7 +172,8 @@ export const App: React.FC = () => {
       answeredKickoff,
       totalKickoff: questions.length,
       curations: curations.length,
-      scripts: scripts.length,
+      scripts: organicScripts.length,
+      ads: adScripts.length,
       references: creativeReferences.length,
     };
   }, [
@@ -169,9 +181,31 @@ export const App: React.FC = () => {
     questions,
     answersMap,
     curations.length,
-    scripts.length,
+    organicScripts.length,
+    adScripts.length,
     creativeReferences.length,
   ]);
+
+  const diandraPendingCounts = useMemo(
+    () => ({
+      scriptsPending: organicScripts.filter(
+        (s) => s.status === 'aprovacao' || s.status === 'em_producao'
+      ).length,
+      scriptsTotal: organicScripts.length,
+      adsPending: adScripts.filter(
+        (s) => s.status === 'aprovacao' || s.status === 'em_producao'
+      ).length,
+      adsTotal: adScripts.length,
+      radarPending: curations.filter(
+        (c) => c.status === 'proposta' || c.status === 'pesquisa'
+      ).length,
+      radarTotal: curations.length,
+      docsTotal: projectDocs.length,
+      answeredKickoff: counts.answeredKickoff,
+      totalKickoff: counts.totalKickoff,
+    }),
+    [organicScripts, adScripts, curations, projectDocs.length, counts.answeredKickoff, counts.totalKickoff]
+  );
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -271,20 +305,34 @@ export const App: React.FC = () => {
             </div>
           ) : (
             <>
-              {activeSection === 'overview' && (
-                <OverviewSection
-                  client={selectedClient}
-                  isAdmin={isAdmin}
-                  onSelectSection={setActiveSection}
-                  counts={counts}
-                  onClientUpdated={(updated) => {
-                    setSelectedClient(updated);
-                    setClients((prev) =>
-                      prev.map((c) => (c.id === updated.id ? updated : c))
-                    );
-                  }}
-                />
-              )}
+              {activeSection === 'overview' &&
+                (selectedClient.slug === 'diandra-santos' ? (
+                  <EditorialEmbroideryHome
+                    client={selectedClient}
+                    isAdmin={isAdmin}
+                    onSelectSection={setActiveSection}
+                    onClientUpdated={(updated) => {
+                      setSelectedClient(updated);
+                      setClients((prev) =>
+                        prev.map((c) => (c.id === updated.id ? updated : c))
+                      );
+                    }}
+                    pendingCounts={diandraPendingCounts}
+                  />
+                ) : (
+                  <OverviewSection
+                    client={selectedClient}
+                    isAdmin={isAdmin}
+                    onSelectSection={setActiveSection}
+                    counts={counts}
+                    onClientUpdated={(updated) => {
+                      setSelectedClient(updated);
+                      setClients((prev) =>
+                        prev.map((c) => (c.id === updated.id ? updated : c))
+                      );
+                    }}
+                  />
+                ))}
 
               {activeSection === 'project' && (
                 <ProjectDocsSection
@@ -322,7 +370,18 @@ export const App: React.FC = () => {
                 <ScriptsSection
                   client={selectedClient}
                   isAdmin={isAdmin}
-                  scripts={scripts}
+                  scripts={organicScripts}
+                  mode="scripts"
+                  onRefresh={() => void loadClientData(selectedClient.id)}
+                />
+              )}
+
+              {activeSection === 'ads' && (
+                <ScriptsSection
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  scripts={adScripts}
+                  mode="ads"
                   onRefresh={() => void loadClientData(selectedClient.id)}
                 />
               )}

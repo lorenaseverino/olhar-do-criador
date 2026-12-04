@@ -5,6 +5,7 @@ import {
   ClipboardList,
   Compass,
   FileText,
+  Megaphone,
   Bookmark,
   Plus,
   LogOut,
@@ -31,6 +32,7 @@ interface SidebarProps {
     totalKickoff: number;
     curations: number;
     scripts: number;
+    ads: number;
     references: number;
   };
   onOpenPasswordModal: () => void;
@@ -54,6 +56,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen,
   onCloseMobile,
 }) => {
+  const isDiandra = selectedClient?.slug === 'diandra-santos';
+
   const navItems: {
     id: NavSection;
     label: string;
@@ -62,12 +66,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   }[] = [
     {
       id: 'overview',
-      label: 'Visão Geral',
+      label: isDiandra ? 'Linhas Editoriais' : 'Visão Geral',
       icon: <LayoutDashboard className="w-4 h-4" />,
     },
     {
       id: 'project',
-      label: 'Projeto',
+      label: isDiandra ? 'Docs & Links' : 'Projeto',
       icon: <FolderOpen className="w-4 h-4" />,
       badge: counts.projectDocs > 0 ? String(counts.projectDocs) : undefined,
     },
@@ -82,7 +86,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'curations',
-      label: 'Curadoria',
+      label: isDiandra ? 'Radar' : 'Curadoria',
       icon: <Compass className="w-4 h-4" />,
       badge: counts.curations > 0 ? String(counts.curations) : undefined,
     },
@@ -92,6 +96,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: <FileText className="w-4 h-4" />,
       badge: counts.scripts > 0 ? String(counts.scripts) : undefined,
     },
+    ...(isDiandra || counts.ads > 0
+      ? [
+          {
+            id: 'ads' as NavSection,
+            label: 'Anúncios',
+            icon: <Megaphone className="w-4 h-4" />,
+            badge: counts.ads > 0 ? String(counts.ads) : undefined,
+          },
+        ]
+      : []),
     {
       id: 'references',
       label: 'Referências',

@@ -54,6 +54,8 @@ export type ScriptStatus =
   | 'em_producao'
   | 'aprovacao'
   | 'aprovado'
+  | 'ajustar'
+  | 'reprovado'
   | 'gravado'
   | 'postado';
 
@@ -112,6 +114,7 @@ export type NavSection =
   | 'kickoff'
   | 'curations'
   | 'scripts'
+  | 'ads'
   | 'references';
 
 export const PROJECT_DOC_CATEGORIES = ['Apresentação', 'Contrato', 'Documento'] as const;
