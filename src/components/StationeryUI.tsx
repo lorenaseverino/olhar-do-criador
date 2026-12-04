@@ -101,13 +101,8 @@ export const LaceCard: React.FC<LaceCardProps> = ({
 }) => (
   <div className={`${compact ? 'lace-card-sm' : 'lace-card'} ${className}`}>
     {accent === 'wax' && (
-      <div className="absolute -top-8 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
-        <WaxSeal className="w-12 h-12" />
-      </div>
-    )}
-    {accent === 'clip' && (
-      <div className="absolute -top-8 right-5 z-20 pointer-events-none rotate-[6deg]">
-        <BinderClip className="w-8 h-9" />
+      <div className="absolute -top-9 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+        <WaxSeal className="w-11 h-11" />
       </div>
     )}
     {children}

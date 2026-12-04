@@ -93,16 +93,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   const sidebarContent = (
-    <aside className="h-full w-64 bg-forest-atelier text-[#FAF6EC] flex flex-col border-r border-[#466133] shadow-xl select-none">
+    <aside className="h-full w-64 bg-forest-grid text-[#FAF6EC] flex flex-col border-r border-[#3B572B] shadow-2xl select-none">
       {/* Brand header */}
-      <div className="px-5 pt-6 pb-5 border-b border-dashed border-[#A4B05B]/30 flex items-start justify-between">
+      <div className="px-5 pt-6 pb-5 border-b border-white/12 flex items-start justify-between">
         <div className="flex items-center gap-2.5">
-          <MonsteraPenIcon className="w-8 h-9 text-[#B7C472] shrink-0" />
+          <MonsteraPenIcon className="w-8 h-9 text-[#A4B05B] shrink-0" />
           <div>
-            <div className="font-editorial text-[20px] font-medium tracking-tight leading-tight text-[#FAF6EC]">
+            <div className="font-editorial text-[20px] font-medium tracking-tight leading-tight text-white">
               Olhar do Criador
             </div>
-            <div className="font-poppins text-[8.5px] tracking-[0.22em] uppercase text-[#BCC97D] mt-0.5">
+            <div className="font-poppins text-[8.5px] tracking-[0.22em] uppercase text-[#A4B05B] mt-0.5">
               Por Lorena Severino
             </div>
           </div>
@@ -186,22 +186,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-[#FAF6EC] text-[#263D1A] shadow-sm font-semibold border border-[#D8CEB9]'
-                  : 'text-[#E6EBD9] hover:bg-white/10 hover:text-white'
+                  ? 'bg-[#C5F04A] text-[#1A2C12] shadow-sm font-semibold'
+                  : 'text-[#E3E9DA] hover:bg-white/10 hover:text-white'
               }`}
             >
               <span className="flex items-center gap-2.5">
-                <span className={isActive ? 'text-[#4A6D38]' : 'text-[#B5C374]'}>
+                <span className={isActive ? 'text-[#1A2C12]' : 'text-[#A4B05B]'}>
                   {item.icon}
                 </span>
                 {item.label}
               </span>
               {item.badge && (
                 <span
-                  className={`text-[10.5px] px-2 py-0.5 rounded-full font-typewriter ${
+                  className={`text-[10.5px] px-2 py-0.5 rounded-full font-poppins ${
                     isActive
-                      ? 'bg-[#E2E8C7] text-[#263D1A] font-bold'
-                      : 'bg-white/10 text-[#D4DEC4]'
+                      ? 'bg-[#1A2C12]/15 text-[#1A2C12] font-semibold'
+                      : 'bg-white/10 text-[#C9D4BD]'
                   }`}
                 >
                   {item.badge}

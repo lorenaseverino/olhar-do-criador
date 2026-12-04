@@ -162,7 +162,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                     {counts.answeredKickoff}/{counts.totalKickoff} ({pct}%)
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-[#E4E7D3] overflow-hidden">
+                <div className="h-2 rounded-full bg-[#DCE4C4] overflow-hidden">
                   <div
                     className="h-full rounded-full bg-[#4A6D38] transition-all duration-500"
                     style={{ width: `${pct}%` }}
@@ -173,7 +173,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectSection('kickoff')}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] font-medium text-xs sm:text-sm transition-all cursor-pointer shadow-xs"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#C5F04A] font-semibold text-xs sm:text-sm transition-all cursor-pointer shadow-xs"
               >
                 {counts.answeredKickoff === 0
                   ? 'Começar o kickoff'

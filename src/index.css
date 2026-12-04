@@ -1,35 +1,36 @@
 @import "tailwindcss";
 
 :root {
-  --matcha-bg: #c6cf9e;
-  --matcha-soft: #d7deb8;
-  --paper-cream: #faf6ec;
-  --paper-warm: #f3ecdc;
-  --linen-border: #d5cbb5;
+  --paper-cream: #fbf8f1;
+  --paper-warm: #f3efe4;
+  --sage-border: #d4dac7;
   --verde-1: #a4b05b;
   --verde-2: #799349;
   --verde-3: #4a6d38;
   --verde-4: #263d1a;
-  --verde-olive: #354c25;
-  --ink: #1e2817;
-  --ink-muted: #55614a;
+  --verde-deep: #1a2c12;
+  --lime: #c5f04a;
+  --ink: #182113;
+  --ink-muted: #505c48;
 }
 
+/* Standardized, dreamy blurred green impressionist painting backdrop across the entire site */
 body {
   font-family: 'DM Sans', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--ink);
-  background-color: var(--matcha-bg);
+  background-color: #2f4521;
   background-image:
     linear-gradient(
       180deg,
-      rgba(202, 210, 165, 0.42) 0%,
-      rgba(176, 189, 130, 0.36) 50%,
-      rgba(195, 206, 152, 0.45) 100%
+      rgba(38, 61, 26, 0.34) 0%,
+      rgba(45, 70, 31, 0.26) 45%,
+      rgba(26, 44, 18, 0.42) 100%
     ),
-    url('./assets/textures/matcha-canvas.jpg');
-  background-size: cover, 620px auto;
+    url('./assets/textures/meadow-green-blur.jpg');
+  background-size: cover;
+  background-position: center;
   background-attachment: fixed;
-  background-repeat: no-repeat, repeat;
+  background-repeat: no-repeat;
 }
 
 .font-editorial {
@@ -48,73 +49,69 @@ body {
   font-family: 'Courier Prime', 'Courier New', monospace;
 }
 
-/* Signature Victorian paper-doily lace border card (bordinha de renda) */
+/* Exact photographed filigree paper-doily embroidery border (9-slice PNG with transparent eyelets) */
 .lace-card {
   position: relative;
   border: 22px solid transparent;
-  border-image-source: url('./assets/textures/lace-frame.svg');
-  border-image-slice: 60 fill;
-  border-image-width: 24px;
+  border-image-source: url('./assets/textures/doily-frame.png');
+  border-image-slice: 76 66 76 66 fill;
+  border-image-width: 38px 34px 38px 34px;
   border-image-repeat: round;
-  filter: drop-shadow(0 8px 18px rgba(34, 52, 22, 0.16));
+  filter: drop-shadow(0 10px 24px rgba(16, 28, 10, 0.28));
 }
 
 .lace-card-sm {
   position: relative;
   border: 18px solid transparent;
-  border-image-source: url('./assets/textures/lace-frame.svg');
-  border-image-slice: 60 fill;
-  border-image-width: 20px;
+  border-image-source: url('./assets/textures/doily-frame.png');
+  border-image-slice: 76 66 76 66 fill;
+  border-image-width: 32px 28px 32px 28px;
   border-image-repeat: round;
-  filter: drop-shadow(0 6px 14px rgba(34, 52, 22, 0.14));
+  filter: drop-shadow(0 8px 18px rgba(16, 28, 10, 0.24));
 }
 
-/* Subtle stitched linen inner accent (inspired by cream cotton patch reference) */
+/* Subtle stitched inner box */
 .stitched-inner {
-  border: 1px dashed #cfc3a9;
-  background-color: rgba(250, 246, 236, 0.72);
+  border: 1px dashed #c8d1b5;
+  background-color: rgba(244, 245, 236, 0.78);
 }
 
-/* Deep olive-forest sidebar with tactile editorial paper-grid feel */
-.bg-forest-atelier {
-  background-color: #293e1d;
+/* Rich deep forest green sidebar with subtle Brandbook grid (v1 green aesthetic!) */
+.bg-forest-grid {
+  background-color: #213616;
   background-image:
-    linear-gradient(180deg, rgba(35, 55, 24, 0.94), rgba(45, 67, 30, 0.92)),
-    url('./assets/textures/matcha-canvas.jpg');
-  background-size: cover;
-  background-blend-mode: multiply;
+    linear-gradient(to right, rgba(164, 176, 91, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(164, 176, 91, 0.11) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
+/* Same standardized blurred green backdrop on login screen */
 .bg-meadow-canvas {
-  background-color: #3f5530;
+  background-color: #2f4521;
   background-image:
-    linear-gradient(180deg, rgba(240, 242, 228, 0.18), rgba(38, 61, 26, 0.35)),
-    url('./assets/textures/meadow-bg.jpg');
+    linear-gradient(
+      180deg,
+      rgba(38, 61, 26, 0.28) 0%,
+      rgba(38, 61, 26, 0.22) 50%,
+      rgba(22, 37, 15, 0.42) 100%
+    ),
+    url('./assets/textures/meadow-green-blur.jpg');
   background-size: cover;
   background-position: center;
+  background-attachment: fixed;
 }
 
-.bg-garden-canvas {
-  background-color: #384e2a;
-  background-image:
-    linear-gradient(180deg, rgba(38, 61, 26, 0.22), rgba(38, 61, 26, 0.42)),
-    url('./assets/textures/garden-bg.jpg');
-  background-size: cover;
-  background-position: center;
-}
-
-/* Soft vintage stationery scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(38, 61, 26, 0.08);
+  background: rgba(22, 37, 15, 0.18);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(53, 76, 37, 0.35);
+  background: rgba(164, 176, 91, 0.55);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(38, 61, 26, 0.55);
+  background: rgba(197, 240, 74, 0.75);
 }
