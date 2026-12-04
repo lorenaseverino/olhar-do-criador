@@ -124,8 +124,29 @@ export interface FeedbackItem {
   updated_at: string;
 }
 
+export type ChecklistPriority = 'urgente' | 'alta' | 'normal';
+
+export interface ChecklistItem {
+  id: number;
+  client_id: number;
+  title: string;
+  details: string;
+  source_group: string;
+  requested_by: string;
+  deliverable_type: string;
+  due_label: string;
+  week_label: string;
+  priority: ChecklistPriority;
+  is_done: boolean;
+  completed_at: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export type NavSection =
   | 'overview'
+  | 'checklist'
   | 'project'
   | 'kickoff'
   | 'curations'

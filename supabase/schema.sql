@@ -705,3 +705,67 @@ create policy "client_uploads_delete"
       )
     )
   );
+
+
+-- 11. Checklist & Weekly Deliverables (Pedidos de WhatsApp + Entregas Semanais)
+create table if not exists public.checklist_items (
+  id bigint generated always as identity primary key,
+  client_id bigint not null references public.clients(id) on delete cascade,
+  title text not null,
+  details text not null default '',
+  source_group text not null default 'Grupo VIDI',
+  requested_by text not null default '',
+  deliverable_type text not null default 'Geral',
+  due_label text not null default '',
+  week_label text not null default 'Semana de 04/12',
+  priority text not null default 'normal' check (priority in ('urgente', 'alta', 'normal')),
+  is_done boolean not null default false,
+  completed_at timestamptz,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists checklist_items_client_id_idx on public.checklist_items (client_id, is_done, sort_order, id);
+
+drop trigger if exists trg_checklist_items_updated_at on public.checklist_items;
+create trigger trg_checklist_items_updated_at
+  before update on public.checklist_items
+  for each row execute function public.set_updated_at();
+
+alter table public.checklist_items enable row level security;
+
+drop policy if exists "checklist_items_select" on public.checklist_items;
+create policy "checklist_items_select"
+  on public.checklist_items
+  for select
+  to authenticated
+  using (
+    exists (
+      select 1 from public.clients c
+      where c.id = checklist_items.client_id
+        and c.user_id = (select auth.uid())
+    )
+    or exists (
+      select 1 from public.admin_users au
+      where au.user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "checklist_items_admin_all" on public.checklist_items;
+create policy "checklist_items_admin_all"
+  on public.checklist_items
+  for all
+  to authenticated
+  using (
+    exists (
+      select 1 from public.admin_users au
+      where au.user_id = (select auth.uid())
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.admin_users au
+      where au.user_id = (select auth.uid())
+    )
+  );

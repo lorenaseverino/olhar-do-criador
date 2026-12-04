@@ -76,6 +76,17 @@ body {
   filter: drop-shadow(0 8px 18px rgba(16, 28, 10, 0.24));
 }
 
+/* Photographed square raw-linen hand-stitched patch frame (for Checklist & Notas) */
+.stitched-patch-card {
+  position: relative;
+  border: 24px solid transparent;
+  border-image-source: url('./assets/textures/stitched-patch-frame.webp');
+  border-image-slice: 62 56 62 56 fill;
+  border-image-width: 34px 30px 34px 30px;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 10px 24px rgba(16, 28, 10, 0.3));
+}
+
 /* Subtle stitched inner box */
 .stitched-inner {
   border: 1px dashed #c8d1b5;

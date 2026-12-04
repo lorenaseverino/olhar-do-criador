@@ -15,9 +15,10 @@ import {
   X,
   MessageSquareHeart,
 } from 'lucide-react';
-import type { Client, NavSection } from '../types';
+import type { ChecklistItem, Client, NavSection } from '../types';
 import { supabase } from '../lib/supabase';
 import { LaceCard } from './StationeryUI';
+import { HomeChecklistCorner } from './ChecklistSection';
 import heroTresLinhasImg from '../assets/threads/hero-tres-linhas.webp';
 import swatchDemandaImg from '../assets/threads/swatch-demanda-verde-claro.webp';
 import swatchDecifraImg from '../assets/threads/swatch-decifra-verde-escuro.webp';
@@ -133,6 +134,8 @@ const EDITORIAL_LINES: EditorialLineInfo[] = [
 interface EditorialEmbroideryHomeProps {
   client: Client;
   isAdmin: boolean;
+  checklistItems: ChecklistItem[];
+  onRefreshChecklist: () => void;
   onSelectSection: (section: NavSection) => void;
   onClientUpdated?: (updated: Client) => void;
   pendingCounts: {
@@ -152,6 +155,8 @@ interface EditorialEmbroideryHomeProps {
 export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = ({
   client,
   isAdmin,
+  checklistItems,
+  onRefreshChecklist,
   onSelectSection,
   onClientUpdated,
   pendingCounts,
@@ -505,6 +510,14 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
           </button>
         </LaceCard>
       )}
+
+      {/* Photographed Embroidered Square Patch Checklist Corner (NOT lace!) */}
+      <HomeChecklistCorner
+        items={checklistItems}
+        isAdmin={isAdmin}
+        onRefresh={onRefreshChecklist}
+        onOpenFullChecklist={() => onSelectSection('checklist')}
+      />
 
       {/* Action Hub Cards: Tinder Scripts, Ads, Personal Brand Radar, Kickoff, Docs */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">

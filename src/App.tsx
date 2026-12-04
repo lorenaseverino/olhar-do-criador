@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { Menu, Loader2, Sparkles } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import type {
+  ChecklistItem,
   Client,
   CurationItem,
   FeedbackItem,
@@ -17,6 +18,7 @@ import { AuthScreen } from './components/AuthScreen';
 import { Sidebar } from './components/Sidebar';
 import { OverviewSection } from './components/OverviewSection';
 import { EditorialEmbroideryHome } from './components/EditorialEmbroideryHome';
+import { ChecklistSection } from './components/ChecklistSection';
 import { ProjectDocsSection } from './components/ProjectDocsSection';
 import { KickoffSection } from './components/KickoffSection';
 import { CurationsSection } from './components/CurationsSection';
@@ -45,6 +47,7 @@ export const App: React.FC = () => {
   const [curations, setCurations] = useState<CurationItem[]>([]);
   const [scripts, setScripts] = useState<ScriptItem[]>([]);
   const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>([]);
+  const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([]);
   const [references, setReferences] = useState<ReferenceItem[]>([]);
 
   useEffect(() => {
@@ -94,7 +97,7 @@ export const App: React.FC = () => {
   }, [session?.user?.id, loadClientsAndRole]);
 
   const loadClientData = useCallback(async (clientId: number) => {
-    const [qRes, aRes, cRes, sRes, rRes, fRes] = await Promise.all([
+    const [qRes, aRes, cRes, sRes, rRes, fRes, chRes] = await Promise.all([
       supabase
         .from('kickoff_questions')
         .select('*')
@@ -125,6 +128,12 @@ export const App: React.FC = () => {
         .eq('client_id', clientId)
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false }),
+      supabase
+        .from('checklist_items')
+        .select('*')
+        .eq('client_id', clientId)
+        .order('sort_order', { ascending: true })
+        .order('id', { ascending: true }),
     ]);
 
     setQuestions((qRes.data as KickoffQuestion[] | null) ?? []);
@@ -139,6 +148,7 @@ export const App: React.FC = () => {
     setScripts((sRes.data as ScriptItem[] | null) ?? []);
     setReferences((rRes.data as ReferenceItem[] | null) ?? []);
     setFeedbacks((fRes.data as FeedbackItem[] | null) ?? []);
+    setChecklistItems((chRes.data as ChecklistItem[] | null) ?? []);
   }, []);
 
   useEffect(() => {
@@ -185,6 +195,7 @@ export const App: React.FC = () => {
       scripts: organicScripts.length,
       ads: adScripts.length,
       feedbacks: feedbacks.length,
+      checklistOpen: checklistItems.filter((i) => !i.is_done).length,
       references: creativeReferences.length,
     };
   }, [
@@ -195,6 +206,7 @@ export const App: React.FC = () => {
     organicScripts.length,
     adScripts.length,
     feedbacks.length,
+    checklistItems,
     creativeReferences.length,
   ]);
 
@@ -331,6 +343,8 @@ export const App: React.FC = () => {
                   <EditorialEmbroideryHome
                     client={selectedClient}
                     isAdmin={isAdmin}
+                    checklistItems={checklistItems}
+                    onRefreshChecklist={() => void loadClientData(selectedClient.id)}
                     onSelectSection={setActiveSection}
                     onClientUpdated={(updated) => {
                       setSelectedClient(updated);
@@ -354,6 +368,16 @@ export const App: React.FC = () => {
                     }}
                   />
                 ))}
+
+              {activeSection === 'checklist' && (
+                <ChecklistSection
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  items={checklistItems}
+                  scripts={scripts}
+                  onRefresh={() => void loadClientData(selectedClient.id)}
+                />
+              )}
 
               {activeSection === 'project' && (
                 <ProjectDocsSection

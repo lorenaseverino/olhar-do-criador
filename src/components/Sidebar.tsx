@@ -8,6 +8,7 @@ import {
   Megaphone,
   MessageSquareHeart,
   Bookmark,
+  CheckSquare,
   Plus,
   LogOut,
   KeyRound,
@@ -35,6 +36,7 @@ interface SidebarProps {
     scripts: number;
     ads: number;
     feedbacks: number;
+    checklistOpen: number;
     references: number;
   };
   onOpenPasswordModal: () => void;
@@ -71,6 +73,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: isDiandra ? 'Linhas Editoriais' : 'Visão Geral',
       icon: <LayoutDashboard className="w-4 h-4" />,
     },
+    ...(isDiandra || counts.checklistOpen > 0
+      ? [
+          {
+            id: 'checklist' as NavSection,
+            label: 'Checklist & Semana',
+            icon: <CheckSquare className="w-4 h-4" />,
+            badge: counts.checklistOpen > 0 ? String(counts.checklistOpen) : undefined,
+          },
+        ]
+      : []),
     {
       id: 'project',
       label: isDiandra ? 'Docs & Links' : 'Projeto',
