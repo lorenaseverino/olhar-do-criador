@@ -183,13 +183,19 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
 
               <form onSubmit={handleSubmit} className="space-y-3">
                 <div>
-                  <label className="block font-typewriter text-[11px] uppercase tracking-wider text-[#55614A] mb-1">
+                  <label
+                    htmlFor="auth-email"
+                    className="block font-typewriter text-[11px] uppercase tracking-wider text-[#55614A] mb-1"
+                  >
                     E-mail
                   </label>
                   <div className="relative">
                     <Mail className="w-4 h-4 text-[#799349] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
+                      id="auth-email"
+                      name="email"
                       type="email"
+                      autoComplete="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -200,13 +206,19 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                 </div>
 
                 <div>
-                  <label className="block font-typewriter text-[11px] uppercase tracking-wider text-[#55614A] mb-1">
+                  <label
+                    htmlFor="auth-password"
+                    className="block font-typewriter text-[11px] uppercase tracking-wider text-[#55614A] mb-1"
+                  >
                     {mode === 'login' ? 'Senha' : 'Crie sua senha'}
                   </label>
                   <div className="relative">
                     <Lock className="w-4 h-4 text-[#799349] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
+                      id="auth-password"
+                      name="password"
                       type="password"
+                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -218,12 +230,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
 
                 {mode === 'first-access' && (
                   <div>
-                    <label className="block font-typewriter text-[11px] uppercase tracking-wider text-[#55614A] mb-1">
+                    <label
+                      htmlFor="auth-invite"
+                      className="block font-typewriter text-[11px] uppercase tracking-wider text-[#55614A] mb-1"
+                    >
                       Código de convite
                     </label>
                     <div className="relative">
                       <KeyRound className="w-4 h-4 text-[#799349] absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
+                        id="auth-invite"
+                        name="inviteCode"
                         type="text"
                         required
                         value={inviteCode}

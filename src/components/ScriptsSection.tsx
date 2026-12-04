@@ -348,12 +348,19 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
         </LaceCard>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-          {filtered.map((item) => {
+          {filtered.map((item, idx) => {
             const st = STATUS_META[item.status] || STATUS_META.em_producao;
             const currentNote = noteDrafts[item.id] ?? item.client_notes ?? '';
+            const isOddLast = filtered.length % 2 === 1 && idx === filtered.length - 1;
 
             return (
-              <LaceCard key={item.id} compact className="p-4 sm:p-5 flex flex-col justify-between gap-4">
+              <LaceCard
+                key={item.id}
+                compact
+                className={`p-4 sm:p-5 flex flex-col justify-between gap-4 ${
+                  isOddLast ? 'md:col-span-2 md:w-[calc(50%-0.625rem)] md:mx-auto w-full' : ''
+                }`}
+              >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">

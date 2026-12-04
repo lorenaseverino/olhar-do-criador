@@ -233,7 +233,7 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
         ...prev,
         [questionId]: {
           state: 'error',
-          errorMsg: 'Sem conexão — salvo no navegador, tentando sincronizar.',
+          errorMsg: 'Sem conexão, salvo no navegador e tentando sincronizar.',
         },
       }));
       return;
@@ -357,7 +357,7 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
 
   const buildMarkdownExport = () => {
     const lines: string[] = [
-      `# [Kickoff] ${client.name} — ${client.project_name}`,
+      `# [Kickoff] ${client.name} | ${client.project_name}`,
       '',
       `Exportado do Olhar do Criador em ${new Date().toLocaleString('pt-BR')}`,
       '',
@@ -452,9 +452,9 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
     .filter((s) => s.items.length > 0);
 
   return (
-    <div className="space-y-6 max-w-[680px] mx-auto">
-      {/* Compact Sticky Stationery Header */}
-      <div className="sticky top-0 z-20 py-2.5">
+    <div className="space-y-6 max-w-[740px] mx-auto">
+      {/* Compact Stationery Header */}
+      <div>
         <LaceCard compact className="px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
           <div>
             <h1 className="font-editorial text-2xl text-[#263D1A] leading-tight">
@@ -538,7 +538,7 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
           <div className="flex items-center gap-2.5">
             <img src={asteriscoSvg} alt="" className="w-4 h-4" />
             <span className="font-editorial text-xl font-medium text-[#263D1A]">
-              Antes de começar — objetivos e como responder
+              Antes de começar, objetivos e como responder
             </span>
           </div>
           {showIntro ? (
@@ -817,7 +817,7 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
                         value={val}
                         onChange={(e) => handleTextChange(q.id, e.target.value)}
                         onBlur={() => handleBlurFlush(q.id)}
-                        placeholder="Aperte o microfone do Wispr Flow ou escreva livremente aqui — salva automaticamente na nuvem..."
+                        placeholder="Aperte o microfone do Wispr Flow ou escreva livremente aqui, salva automaticamente na nuvem..."
                         className="w-full p-3.5 rounded-xl bg-white/85 border border-[#D8CEB9] text-sm leading-relaxed text-[#1E2817] placeholder:text-[#969E8C] focus:outline-none focus:bg-white focus:border-[#4A6D38] focus:ring-2 focus:ring-[#4A6D38]/15 transition-all resize-y"
                       />
 
@@ -927,6 +927,28 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
               </div>
             </section>
           ))}
+        </div>
+      )}
+
+      {(anySaving || anyError) && (
+        <div
+          className={`fixed bottom-4 right-4 z-30 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium shadow-lg border ${
+            anyError
+              ? 'bg-amber-50 border-amber-300 text-amber-900'
+              : 'bg-[#263D1A] border-[#4A6D38] text-[#FAF6EC]'
+          }`}
+        >
+          {anyError ? (
+            <>
+              <CloudOff className="w-3.5 h-3.5" />
+              Salvo localmente, tentando sincronizar...
+            </>
+          ) : (
+            <>
+              <CloudUpload className="w-3.5 h-3.5 animate-pulse text-[#C5F04A]" />
+              Salvando na nuvem...
+            </>
+          )}
         </div>
       )}
     </div>

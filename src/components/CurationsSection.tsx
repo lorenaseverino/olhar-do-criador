@@ -274,12 +274,19 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
         </LaceCard>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-          {curations.map((item) => {
+          {curations.map((item, idx) => {
             const st = CURATION_STATUS[item.status] || CURATION_STATUS.proposta;
             const currentReaction = reactionDrafts[item.id] ?? item.client_reaction ?? '';
+            const isOddLast = curations.length % 2 === 1 && idx === curations.length - 1;
 
             return (
-              <LaceCard key={item.id} compact className="p-4 sm:p-5 flex flex-col justify-between gap-4">
+              <LaceCard
+                key={item.id}
+                compact
+                className={`p-4 sm:p-5 flex flex-col justify-between gap-4 ${
+                  isOddLast ? 'md:col-span-2 md:w-[calc(50%-0.625rem)] md:mx-auto w-full' : ''
+                }`}
+              >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">

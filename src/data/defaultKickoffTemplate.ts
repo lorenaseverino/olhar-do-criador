@@ -2,7 +2,7 @@ import type { KickoffIntro } from '../types';
 
 export const DEFAULT_KICKOFF_INTRO: KickoffIntro = {
   objectives: [
-    'Coletar informações de negócio — será a nossa Bíblia do Conteúdo;',
+    'Coletar informações de negócio, será a nossa Bíblia do Conteúdo;',
     'Alinhar expectativas e objetivos a curto, médio e longo prazo;',
     'Coletar histórias para a construção da Jornada do Herói;',
     'Documentar tom de voz e escolhas linguísticas.',
@@ -13,7 +13,7 @@ export const DEFAULT_KICKOFF_INTRO: KickoffIntro = {
     'NÃO USAR IAS PARA GERAR A RESPOSTA, APENAS PARA A TRANSCRIÇÃO DA SUA RESPOSTA.',
   intro_paragraphs: [
     'Esse espaço está mais perto de uma sessão com psicóloga do que de um formulário de briefing: é um lugar intencionalmente criado para você parar, respirar e pensar com calma sobre o que você quer, de onde veio e para onde está indo na Criação de Conteúdo.',
-    'Numa reunião, eu te conduzo — tem a câmera, o horário, a interação, eu do outro lado da tela… Já num áudio, você responde rápido demais também. Aqui, é um espaço para documentarmos a sua cabeça da forma mais fidedigna possível!',
+    'Numa reunião, eu te conduzo, tem a câmera, o horário, a interação, eu do outro lado da tela… Já num áudio, você responde rápido demais também. Aqui, é um espaço para documentarmos a sua cabeça da forma mais fidedigna possível!',
     'O objetivo é capturar também o seu jeito de pensar e de falar, as expressões que só você usa, a maneira como você constrói uma frase, o que você enfatiza e o que você ignora. É isso que vai virar conteúdo que soa como você.',
     'Tudo o que você escrever aqui é salvo automaticamente na nuvem.',
   ],

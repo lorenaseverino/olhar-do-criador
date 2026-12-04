@@ -223,9 +223,17 @@ export const ReferencesSection: React.FC<ReferencesSectionProps> = ({
           </p>
         </LaceCard>
       ) : (
-        <div className="grid sm:grid-cols-2 gap-5">
-          {references.map((item) => (
-            <LaceCard key={item.id} compact className="p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div className="grid sm:grid-cols-2 gap-5 items-start">
+          {references.map((item, idx) => {
+            const isOddLast = references.length % 2 === 1 && idx === references.length - 1;
+            return (
+            <LaceCard
+              key={item.id}
+              compact
+              className={`p-4 sm:p-5 flex flex-col justify-between gap-4 ${
+                isOddLast ? 'sm:col-span-2 sm:w-[calc(50%-0.625rem)] sm:mx-auto w-full' : ''
+              }`}
+            >
               <div className="space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <span className="px-2 py-0.5 rounded bg-[#E6EAD2] text-[#263D1A] font-typewriter text-[10.5px] font-bold">
@@ -274,7 +282,8 @@ export const ReferencesSection: React.FC<ReferencesSectionProps> = ({
                 </a>
               )}
             </LaceCard>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

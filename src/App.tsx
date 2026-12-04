@@ -147,6 +147,10 @@ export const App: React.FC = () => {
     };
   }, [questions, answersMap, curations.length, scripts.length, references.length]);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [activeSection, selectedClient?.id]);
+
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     setActiveSection('overview');
@@ -171,7 +175,7 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen w-full flex">
       <Sidebar
         isAdmin={isAdmin}
         userEmail={session.user.email || ''}
@@ -192,7 +196,7 @@ export const App: React.FC = () => {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-64 min-w-0 flex flex-col">
+      <div className="flex-1 lg:pl-64 min-w-0 w-full flex flex-col">
         {/* Mobile top bar */}
         <header className="lg:hidden sticky top-0 z-30 bg-[#293E1D] text-[#FAF6EC] px-4 py-3 flex items-center justify-between shadow-sm">
           <button

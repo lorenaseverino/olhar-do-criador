@@ -138,7 +138,7 @@ export function parseMilestonesFromNote(note: string): {
     const trimmed = raw.trim();
     if (trimmed.startsWith('•') || trimmed.startsWith('- ')) {
       const clean = trimmed.replace(/^[•-]\s*/, '');
-      const sepIdx = clean.includes('|') ? clean.indexOf('|') : clean.indexOf('—');
+      const sepIdx = clean.indexOf('|');
       if (sepIdx !== -1) {
         const left = clean.slice(0, sepIdx).trim();
         const right = clean.slice(sepIdx + 1).trim();
@@ -192,7 +192,7 @@ export const BrandCalendar: React.FC<BrandCalendarProps> = ({ milestones }) => {
 
   return (
     <div className="grid md:grid-cols-12 gap-5 items-start">
-      {/* Mini Editorial Calendar — Dezembro 2026 */}
+      {/* Mini Editorial Calendar, Dezembro 2026 */}
       <div className="md:col-span-5 rounded-xl stitched-inner p-4">
         <div className="flex items-center justify-between border-b border-[#D5CBB5] pb-2 mb-3">
           <span className="font-typewriter text-[11px] uppercase tracking-widest text-[#4A6D38] font-bold">
@@ -222,7 +222,7 @@ export const BrandCalendar: React.FC<BrandCalendarProps> = ({ milestones }) => {
               <div
                 key={idx}
                 title={mark ? `${mark.dateLabel} · ${mark.title}` : isTripDay ? 'Viagem Índia' : undefined}
-                className={`h-8 rounded-lg flex flex-col items-center justify-center relative text-[11px] transition-all ${
+                className={`h-9 rounded-lg flex flex-col items-center justify-center relative text-[11px] transition-all ${
                   mark
                     ? 'bg-[#263D1A] text-[#FAF6EC] font-semibold shadow-xs ring-1 ring-[#A4B05B]'
                     : isTripDay
@@ -235,7 +235,7 @@ export const BrandCalendar: React.FC<BrandCalendarProps> = ({ milestones }) => {
                   <img
                     src={SYMBOL_SRC[mark.symbol].src}
                     alt={SYMBOL_SRC[mark.symbol].alt}
-                    className="w-3 h-3 object-contain brightness-0 invert opacity-90 mt-0.5"
+                    className="w-3.5 h-3.5 object-contain brightness-0 invert opacity-95 mt-0.5"
                   />
                 )}
               </div>
@@ -271,7 +271,9 @@ export const BrandCalendar: React.FC<BrandCalendarProps> = ({ milestones }) => {
                 <img
                   src={sym.src}
                   alt={sym.alt}
-                  className="w-full h-full object-contain"
+                  className={`w-full h-full object-contain ${
+                    m.symbol === 'estatua' ? 'brightness-75 contrast-125' : ''
+                  }`}
                 />
               </div>
               <div className="min-w-0">

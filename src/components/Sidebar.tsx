@@ -184,7 +184,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onSelectSection(item.id);
                 onCloseMobile();
               }}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all cursor-pointer ${
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5F04A]/70 ${
                 isActive
                   ? 'bg-[#C5F04A] text-[#1A2C12] shadow-sm font-semibold'
                   : 'text-[#E3E9DA] hover:bg-white/10 hover:text-white'

@@ -154,7 +154,7 @@ export const NewClientModal: React.FC<NewClientModalProps> = ({ onClose, onCreat
               type="text"
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
-              placeholder="Ex: Janeiro — Março 2027"
+              placeholder="Ex: Janeiro a Março 2027"
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4D9C8] text-sm"
             />
           </div>
@@ -179,7 +179,7 @@ export const NewClientModal: React.FC<NewClientModalProps> = ({ onClose, onCreat
               className="mt-0.5 accent-[#263D1A]"
             />
             <span className="text-xs text-[#313B2B] leading-relaxed">
-              Já preencher com o <strong>modelo base de Kickoff Zampri (23 perguntas)</strong> — você
+              Já preencher com o <strong>modelo base de Kickoff Zampri (23 perguntas)</strong>, você
               pode editar ou adicionar perguntas específicas depois.
             </span>
           </label>

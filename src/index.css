@@ -14,6 +14,12 @@
   --ink-muted: #505c48;
 }
 
+html,
+body {
+  overflow-x: hidden;
+  width: 100%;
+}
+
 /* Standardized, dreamy blurred green impressionist painting backdrop across the entire site */
 body {
   font-family: 'DM Sans', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -102,16 +108,16 @@ body {
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(22, 37, 15, 0.18);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(164, 176, 91, 0.55);
+  background: rgba(164, 176, 91, 0.35);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(197, 240, 74, 0.75);
+  background: rgba(197, 240, 74, 0.65);
 }
