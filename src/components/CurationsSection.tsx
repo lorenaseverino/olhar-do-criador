@@ -230,7 +230,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
           </h1>
           <p className="text-xs text-[#55614A] mt-0.5">
             {isDiandra
-              ? 'Casos reais de fundadores, criadores e líderes usando o próprio nome para crescer — sem marcas genéricas e sem texto de IA.'
+              ? 'Casos de fundadores, criadores e líderes usando o próprio nome para crescer, sem marcas genéricas e sem texto de IA.'
               : `Histórias e teses garimpadas para ${client.project_name}.`}
           </p>
         </div>

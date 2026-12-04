@@ -168,7 +168,7 @@ begin
 
   -- 3B. Kickoff (8 perguntas + respostas documentadas das reuniões)
   insert into public.kickoff_questions (client_id, section_key, section_title, question_order, prompt_markdown, helper_text, allows_attachments)
-  values (v_diandra_id, $t$parte-1$t$, $t$Parte 1 | História Real e Viradas de Chave$t$, 1, $t$Quais histórias reais da sua trajetória mostram quem você é como empresária e quebram a imagem de "menininha da internet"?$t$, $t$Base registrada do nosso Kickoff de 23/10. Pode editar ou incluir episódios novos quando lembrar.$t$, false)
+  values (v_diandra_id, $t$parte-1$t$, $t$Parte 1 | História e Viradas de Chave$t$, 1, $t$Quais histórias da sua trajetória mostram quem você é como empresária e quebram a imagem de "menininha da internet"?$t$, $t$Base registrada do nosso Kickoff de 23/10. Pode editar ou incluir episódios novos quando lembrar.$t$, false)
   returning id into v_q_id;
   insert into public.kickoff_answers (client_id, question_id, answer_text)
   values (v_diandra_id, v_q_id, $t$- Começou cedo: menor aprendiz em farmácia aos 14 (criou método de checar estoque por foto), reabriu e geriu o bar da escola no ensino médio para bancar parte da formatura, trabalhou no clube Recreio da Juventude em Caxias do Sul (primeiro contato com a elite econômica).
@@ -177,7 +177,7 @@ begin
 - VIDI e BTG: fundou a agência para sentar à mesa com grandes líderes (como Marta no BTG, onde aprendeu diplomacia corporativa).
 - Virada com Hyeser e sociedade com Braz: saiu do burnout de operar para os outros, enxergou o potencial do Braz e montou a própria empresa com ele.$t$);
   insert into public.kickoff_questions (client_id, section_key, section_title, question_order, prompt_markdown, helper_text, allows_attachments)
-  values (v_diandra_id, $t$parte-1$t$, $t$Parte 1 | História Real e Viradas de Chave$t$, 2, $t$Quais são as 4 grandes bandeiras que sustentam tudo o que você defende no perfil?$t$, $t$Essas 4 teses guiam os roteiros de Reels, Carrosséis e YouTube.$t$, false)
+  values (v_diandra_id, $t$parte-1$t$, $t$Parte 1 | História e Viradas de Chave$t$, 2, $t$Quais são as 4 grandes bandeiras que sustentam tudo o que você defende no perfil?$t$, $t$Essas 4 teses guiam os roteiros de Reels, Carrosséis e YouTube.$t$, false)
   returning id into v_q_id;
   insert into public.kickoff_answers (client_id, question_id, answer_text)
   values (v_diandra_id, v_q_id, $t$1. Todo mundo tem uma marca pessoal. A única escolha é se ela será intencional ou se os outros vão definir quem você é.
@@ -210,7 +210,7 @@ begin
   values (v_diandra_id, $t$parte-3$t$, $t$Parte 3 | Produtos, Formatos e Combinado de Dezembro$t$, 6, $t$Qual é o combinado de formatos e divisão de revisões para dezembro?$t$, $t$Fechado na call de 27/11.$t$, false)
   returning id into v_q_id;
   insert into public.kickoff_answers (client_id, question_id, answer_text)
-  values (v_diandra_id, v_q_id, $t$- Reels em dezembro (Janela de Previsibilidade): 80% focados em Segredinhos Sujos (Linha 2 — Decifra, começando pela Série de IA em Tela Verde 4 fotos ou Formato Isabela Matte) e 20% em Lo-Fi e bastidores.
+  values (v_diandra_id, v_q_id, $t$- Reels em dezembro (Janela de Previsibilidade): 80% focados em Segredinhos Sujos (Linha 2: Decifra, começando pela Série de IA em Tela Verde 4 fotos ou Formato Isabela Matte) e 20% em Lo-Fi e bastidores.
 - Carrossel: 1 formato fixo (sem estética de Twitter) + frases estilo Pinterest.
 - YouTube: Diandra professoral e técnica (vídeos de 15 a 20 min, sem vlog solto de rotina).
 - Revisões: Diandra aprova todo conteúdo orgânico (Instagram e YouTube). Braz revisa e aprova Anúncios / Funil.$t$);
@@ -991,7 +991,7 @@ Pergunta para a Diandra: vale usar esse caso para explicar a diferença entre us
 Pergunta para a Diandra: faz sentido gravar um Reels comparando garota-propaganda dos anos 90 com esse modelo de sociedade?$ths$, $t$https://variety.com/2026/shopping/news/kim-kardashian-olympians-chloe-kim-nikeskims-campaign-1236866038/$t$, 'proposta', '', 20
   );
   insert into public.curations (client_id, title, tag, summary, thesis, source_url, status, client_reaction, sort_order) values (
-    v_diandra_id, $t$WePink de Virgínia Fonseca fechou acordo de 5 milhões de reais após 120 mil reclamações$t$, $t$Linha 2: Decifra$t$, $sum$A empresa de cosméticos da influenciadora Virgínia Fonseca assinou acordo com o Ministério Público de Goiás para pagar 5 milhões de reais de indenização por atrasos nas entregas, falta de reembolso e vendas em live sem estoque pronto. Agora a marca precisa provar que tem estoque antes de abrir carrinho.$sum$, $ths$Vender rápido usando o próprio rosto é possível, mas quando a operação de entrega e atendimento fica atrás da fama, a conta cai direto no nome da fundadora. O público mistura o erro da logística com o caráter de quem aparece na tela.
+    v_diandra_id, $t$WePink de Virgínia Fonseca fechou acordo de R$ 5 milhões após 120 mil reclamações$t$, $t$Linha 2: Decifra$t$, $sum$A empresa de cosméticos da influenciadora Virgínia Fonseca assinou acordo com o Ministério Público de Goiás para pagar R$ 5 milhões de indenização por atrasos nas entregas, falta de reembolso e vendas em live sem estoque pronto. Agora a marca precisa provar que tem estoque antes de abrir carrinho.$sum$, $ths$Vender rápido usando o próprio rosto é possível, mas quando a operação de entrega e atendimento fica atrás da fama, a conta cai direto no nome da fundadora. O público mistura o erro da logística com o caráter de quem aparece na tela.
 
 Pergunta para a Diandra: quer usar esse caso em um Segredinhos Sujos sobre o risco de escalar vendas na internet antes de arrumar a casa?$ths$, $t$https://g1.globo.com/go/goias/noticia/2025/11/18/wepink-empresa-de-virginia-devera-pagar-r-5-milhoes-em-indenizacao-por-dano-moral-coletivo.ghtml$t$, 'proposta', '', 30
   );

@@ -615,7 +615,7 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
               {history[0].item.code ? `${history[0].item.code} · ` : ''}
               {history[0].item.title}
             </strong>{' '}
-            —{' '}
+            ·{' '}
             {history[0].decision === 'approve'
               ? 'Aprovado'
               : history[0].decision === 'adjust'

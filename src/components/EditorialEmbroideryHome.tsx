@@ -99,12 +99,12 @@ const EDITORIAL_LINES: EditorialLineInfo[] = [
     threadLight: '#D4474C',
     badgeBg: 'bg-[#F9E3E4]',
     badgeText: 'text-[#7F171B]',
-    shareLabel: 'Bastidores reais + YouTube + Lo-Fi',
+    shareLabel: 'Bastidores + YouTube + Lo-Fi',
     plainSummary:
-      'Traz a Diandra empresária sem personagem: decisões difíceis de time, dinheiro, rotina real de quem lidera empresa, erros de percurso e conversas francas com quem já fatura e quer subir de nível.',
+      'Traz a Diandra empresária sem personagem: decisões difíceis de time, dinheiro, rotina de quem lidera empresa, erros de percurso e conversas francas com quem já fatura e quer subir de nível.',
     formats: [
       'Vídeos soltos no carro ou no escritório (sem roteiro engessado)',
-      'Cortes de reuniões reais e bastidores de viagem/empresa',
+      'Cortes de reuniões e bastidores de viagem/empresa',
       'YouTube sobre mentalidade e liderança feminina',
     ],
     examples: [
@@ -272,7 +272,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
 
               {/* ================= BACK PASSES (for true over/under weaving) ================= */}
 
-              {/* LINHA 1 (Verde-musgo claro — Demanda) — full flowing thread */}
+              {/* LINHA 1 (Verde-musgo claro: Demanda) */}
               <g
                 style={{ opacity: getOpacity('linha-1'), transition: 'opacity 260ms ease' }}
                 className="cursor-pointer"
@@ -308,7 +308,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 />
               </g>
 
-              {/* LINHA 2 (Verde-floresta profundo — Decifra / Segredinhos Sujos) */}
+              {/* LINHA 2 (Verde-floresta profundo: Decifra / Segredinhos Sujos) */}
               <g
                 style={{ opacity: getOpacity('linha-2'), transition: 'opacity 260ms ease' }}
                 className="cursor-pointer"
@@ -341,7 +341,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 />
               </g>
 
-              {/* LINHA 3 (Vermelho-bordô Diandra — A Empresária Decide) */}
+              {/* LINHA 3 (Vermelho-bordô Diandra: A Empresária Decide) */}
               <g
                 style={{ opacity: getOpacity('linha-3'), transition: 'opacity 260ms ease' }}
                 className="cursor-pointer"
@@ -447,7 +447,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
               </g>
 
               {/* ================= 3 METALLIC EMBROIDERY NEEDLES (right side, pulling each thread) ================= */}
-              {/* Needle 1 (Linha 1 — angled slightly upward) */}
+              {/* Needle 1 (Linha 1: angled slightly upward) */}
               <g
                 transform="translate(736, 65) rotate(-14)"
                 style={{ opacity: getOpacity('linha-1'), transition: 'opacity 260ms ease' }}
@@ -474,7 +474,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 />
               </g>
 
-              {/* Needle 2 (Linha 2 — horizontal steady stitch) */}
+              {/* Needle 2 (Linha 2: horizontal steady stitch) */}
               <g
                 transform="translate(740, 128) rotate(-2)"
                 style={{ opacity: getOpacity('linha-2'), transition: 'opacity 260ms ease' }}
@@ -498,7 +498,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 />
               </g>
 
-              {/* Needle 3 (Linha 3 — Vermelha, angled slightly downward) */}
+              {/* Needle 3 (Linha 3: Vermelha, angled slightly downward) */}
               <g
                 transform="translate(738, 190) rotate(11)"
                 style={{ opacity: getOpacity('linha-3'), transition: 'opacity 260ms ease' }}
@@ -649,7 +649,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
 
               <div className="rounded-xl stitched-inner p-3.5 space-y-1.5">
                 <p className="font-typewriter text-[10.5px] uppercase tracking-wider font-bold text-[#4A6D38]">
-                  Exemplos reais do seu perfil
+                  Exemplos do seu perfil
                 </p>
                 <ul className="space-y-1 text-xs text-[#2D3826]">
                   {selectedLineObj.examples.map((ex) => (
@@ -877,7 +877,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
               </h3>
               <p className="text-xs text-[#55614A] mt-1">
-                Casos reais de fundadores, criadores e líderes usando o próprio nome, em texto simples.
+                Casos de fundadores, criadores e líderes usando o próprio nome, em texto simples.
               </p>
             </div>
           </LaceCard>
@@ -930,7 +930,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                   Kickoff & Bíblia da Marca
                 </h3>
                 <p className="text-xs text-[#55614A] mt-0.5">
-                  Histórias reais, bandeiras, regras de posicionamento e espaço para você adicionar o que lembrar de mentorias, reuniões ou da semana.
+                  Histórias, bandeiras, regras de posicionamento e espaço para você adicionar o que lembrar de mentorias, reuniões ou da semana.
                 </p>
               </div>
             </div>
