@@ -615,7 +615,7 @@ create policy "client_uploads_select"
       or exists (
         select 1 from public.clients c
         where c.user_id = (select auth.uid())
-          and (storage.foldername(name))[1] = c.id::text
+          and (storage.foldername(storage.objects.name))[1] = c.id::text
       )
     )
   );
@@ -635,7 +635,7 @@ create policy "client_uploads_insert"
       or exists (
         select 1 from public.clients c
         where c.user_id = (select auth.uid())
-          and (storage.foldername(name))[1] = c.id::text
+          and (storage.foldername(storage.objects.name))[1] = c.id::text
       )
     )
   );
@@ -655,7 +655,7 @@ create policy "client_uploads_update"
       or exists (
         select 1 from public.clients c
         where c.user_id = (select auth.uid())
-          and (storage.foldername(name))[1] = c.id::text
+          and (storage.foldername(storage.objects.name))[1] = c.id::text
       )
     )
   )
@@ -669,7 +669,7 @@ create policy "client_uploads_update"
       or exists (
         select 1 from public.clients c
         where c.user_id = (select auth.uid())
-          and (storage.foldername(name))[1] = c.id::text
+          and (storage.foldername(storage.objects.name))[1] = c.id::text
       )
     )
   );
@@ -689,7 +689,7 @@ create policy "client_uploads_delete"
       or exists (
         select 1 from public.clients c
         where c.user_id = (select auth.uid())
-          and (storage.foldername(name))[1] = c.id::text
+          and (storage.foldername(storage.objects.name))[1] = c.id::text
       )
     )
   );
