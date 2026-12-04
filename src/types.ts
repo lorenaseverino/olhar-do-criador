@@ -1,0 +1,114 @@
+export interface KickoffIntro {
+  objectives?: string[];
+  wispr_tip?: string;
+  no_ai_warning?: string;
+  intro_paragraphs?: string[];
+}
+
+export interface Client {
+  id: number;
+  slug: string;
+  name: string;
+  handle: string;
+  project_name: string;
+  subtitle: string;
+  client_email: string;
+  user_id: string | null;
+  invite_code: string | null;
+  welcome_note: string;
+  kickoff_intro_json: KickoffIntro;
+  status: 'ativo' | 'concluido' | 'pausado';
+  created_at: string;
+  updated_at: string;
+}
+
+export interface KickoffQuestion {
+  id: number;
+  client_id: number;
+  section_key: string;
+  section_title: string;
+  question_order: number;
+  prompt_markdown: string;
+  helper_text: string;
+  allows_attachments: boolean;
+}
+
+export interface AttachmentItem {
+  name: string;
+  path?: string;
+  url?: string;
+  uploaded_at: string;
+}
+
+export interface KickoffAnswer {
+  id?: number;
+  client_id: number;
+  question_id: number;
+  answer_text: string;
+  attachment_urls: AttachmentItem[];
+  updated_at?: string;
+}
+
+export type ScriptStatus =
+  | 'ideia'
+  | 'em_producao'
+  | 'aprovacao'
+  | 'aprovado'
+  | 'gravado'
+  | 'postado';
+
+export interface ScriptItem {
+  id: number;
+  client_id: number;
+  code: string;
+  title: string;
+  category: string;
+  body_text: string;
+  docs_url: string;
+  status: ScriptStatus;
+  client_notes: string;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type CurationStatus =
+  | 'pesquisa'
+  | 'proposta'
+  | 'aprovada'
+  | 'virou_roteiro'
+  | 'arquivada';
+
+export interface CurationItem {
+  id: number;
+  client_id: number;
+  title: string;
+  tag: string;
+  summary: string;
+  thesis: string;
+  source_url: string;
+  status: CurationStatus;
+  client_reaction: string;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ReferenceItem {
+  id: number;
+  client_id: number;
+  title: string;
+  category: string;
+  url: string;
+  notes: string;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type NavSection =
+  | 'overview'
+  | 'kickoff'
+  | 'curations'
+  | 'scripts'
+  | 'references';

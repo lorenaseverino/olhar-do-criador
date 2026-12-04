@@ -1,0 +1,322 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { Menu, Loader2, Sparkles } from 'lucide-react';
+import { supabase } from './lib/supabase';
+import type {
+  Client,
+  CurationItem,
+  KickoffAnswer,
+  KickoffQuestion,
+  NavSection,
+  ReferenceItem,
+  ScriptItem,
+} from './types';
+import { AuthScreen } from './components/AuthScreen';
+import { Sidebar } from './components/Sidebar';
+import { OverviewSection } from './components/OverviewSection';
+import { KickoffSection } from './components/KickoffSection';
+import { CurationsSection } from './components/CurationsSection';
+import { ScriptsSection } from './components/ScriptsSection';
+import { ReferencesSection } from './components/ReferencesSection';
+import { ChangePasswordModal, NewClientModal } from './components/Modals';
+import { MonsteraPenIcon } from './components/BrandMarks';
+
+export const App: React.FC = () => {
+  const [session, setSession] = useState<Session | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  const [loadingWorkspace, setLoadingWorkspace] = useState(false);
+
+  const [activeSection, setActiveSection] = useState<NavSection>('overview');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showNewClientModal, setShowNewClientModal] = useState(false);
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+
+  const [questions, setQuestions] = useState<KickoffQuestion[]>([]);
+  const [answersMap, setAnswersMap] = useState<Record<number, KickoffAnswer>>({});
+  const [curations, setCurations] = useState<CurationItem[]>([]);
+  const [scripts, setScripts] = useState<ScriptItem[]>([]);
+  const [references, setReferences] = useState<ReferenceItem[]>([]);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setAuthReady(true);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setAuthReady(true);
+    });
+
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  const loadClientsAndRole = useCallback(async (userId: string) => {
+    setLoadingWorkspace(true);
+
+    const [{ data: adminRow }, { data: clientRows }] = await Promise.all([
+      supabase.from('admin_users').select('user_id').eq('user_id', userId).maybeSingle(),
+      supabase.from('clients').select('*').order('created_at', { ascending: true }),
+    ]);
+
+    const adminFlag = Boolean(adminRow);
+    setIsAdmin(adminFlag);
+
+    const list = (clientRows as Client[] | null) ?? [];
+    setClients(list);
+    setSelectedClient((prev) => {
+      if (prev && list.some((c) => c.id === prev.id)) {
+        return list.find((c) => c.id === prev.id) ?? list[0] ?? null;
+      }
+      return list[0] ?? null;
+    });
+    setLoadingWorkspace(false);
+  }, []);
+
+  useEffect(() => {
+    if (session?.user?.id) {
+      void loadClientsAndRole(session.user.id);
+    } else {
+      setIsAdmin(false);
+      setClients([]);
+      setSelectedClient(null);
+    }
+  }, [session?.user?.id, loadClientsAndRole]);
+
+  const loadClientData = useCallback(async (clientId: number) => {
+    const [qRes, aRes, cRes, sRes, rRes] = await Promise.all([
+      supabase
+        .from('kickoff_questions')
+        .select('*')
+        .eq('client_id', clientId)
+        .order('question_order', { ascending: true }),
+      supabase.from('kickoff_answers').select('*').eq('client_id', clientId),
+      supabase
+        .from('curations')
+        .select('*')
+        .eq('client_id', clientId)
+        .order('sort_order', { ascending: true })
+        .order('id', { ascending: true }),
+      supabase
+        .from('scripts')
+        .select('*')
+        .eq('client_id', clientId)
+        .order('sort_order', { ascending: true })
+        .order('id', { ascending: true }),
+      supabase
+        .from('references_items')
+        .select('*')
+        .eq('client_id', clientId)
+        .order('sort_order', { ascending: true })
+        .order('id', { ascending: true }),
+    ]);
+
+    setQuestions((qRes.data as KickoffQuestion[] | null) ?? []);
+
+    const map: Record<number, KickoffAnswer> = {};
+    for (const ans of (aRes.data as KickoffAnswer[] | null) ?? []) {
+      map[ans.question_id] = ans;
+    }
+    setAnswersMap(map);
+
+    setCurations((cRes.data as CurationItem[] | null) ?? []);
+    setScripts((sRes.data as ScriptItem[] | null) ?? []);
+    setReferences((rRes.data as ReferenceItem[] | null) ?? []);
+  }, []);
+
+  useEffect(() => {
+    if (selectedClient?.id) {
+      void loadClientData(selectedClient.id);
+    }
+  }, [selectedClient?.id, loadClientData]);
+
+  const counts = useMemo(() => {
+    const answeredKickoff = questions.filter(
+      (q) => (answersMap[q.id]?.answer_text ?? '').trim().length > 0
+    ).length;
+    return {
+      answeredKickoff,
+      totalKickoff: questions.length,
+      curations: curations.length,
+      scripts: scripts.length,
+      references: references.length,
+    };
+  }, [questions, answersMap, curations.length, scripts.length, references.length]);
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    setActiveSection('overview');
+  };
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-7 h-7 animate-spin text-[#4A6D38]" />
+      </div>
+    );
+  }
+
+  if (!session) {
+    return (
+      <AuthScreen
+        onAuthenticated={() => {
+          void supabase.auth.getSession().then(({ data }) => setSession(data.session));
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex">
+      <Sidebar
+        isAdmin={isAdmin}
+        userEmail={session.user.email || ''}
+        clients={clients}
+        selectedClient={selectedClient}
+        onSelectClient={(c) => {
+          setSelectedClient(c);
+          setActiveSection('overview');
+        }}
+        onOpenNewClientModal={() => setShowNewClientModal(true)}
+        activeSection={activeSection}
+        onSelectSection={setActiveSection}
+        counts={counts}
+        onOpenPasswordModal={() => setShowPasswordModal(true)}
+        onSignOut={handleSignOut}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+      />
+
+      {/* Main Content Area */}
+      <div className="flex-1 lg:pl-72 min-w-0 flex flex-col">
+        {/* Mobile top bar */}
+        <header className="lg:hidden sticky top-0 z-30 bg-[#263D1A] text-white px-4 py-3 flex items-center justify-between shadow-sm">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="p-2 rounded-xl hover:bg-white/10 cursor-pointer"
+            aria-label="Abrir menu"
+          >
+            <Menu className="w-5 h-5 text-[#C5F04A]" />
+          </button>
+          <div className="flex items-center gap-2">
+            <MonsteraPenIcon className="w-5 h-6 text-[#A4B05B]" />
+            <span className="font-editorial text-lg">Olhar do Criador</span>
+          </div>
+          <div className="w-9" />
+        </header>
+
+        <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-10">
+          {loadingWorkspace ? (
+            <div className="py-24 flex flex-col items-center gap-3 text-[#4A6D38]">
+              <Loader2 className="w-7 h-7 animate-spin" />
+              <span className="text-sm">Carregando seu espaço criativo...</span>
+            </div>
+          ) : !selectedClient ? (
+            <div className="rounded-3xl bg-white border border-[#D4D9C8] p-10 text-center space-y-4">
+              <Sparkles className="w-8 h-8 text-[#799349] mx-auto" />
+              <h2 className="font-editorial text-2xl text-[#141A10]">
+                {isAdmin
+                  ? 'Nenhum cliente cadastrado ainda'
+                  : 'Nenhum espaço vinculado a este e-mail'}
+              </h2>
+              <p className="text-sm text-[#505B49] max-w-md mx-auto">
+                {isAdmin
+                  ? 'Crie o primeiro espaço de cliente para começar.'
+                  : 'Se você recebeu um código de convite da Lorena, saia e entre pela aba "Primeiro acesso".'}
+              </p>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => setShowNewClientModal(true)}
+                  className="px-5 py-2.5 rounded-xl bg-[#263D1A] text-white text-sm font-semibold cursor-pointer"
+                >
+                  + Criar primeiro cliente
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              {activeSection === 'overview' && (
+                <OverviewSection
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  onSelectSection={setActiveSection}
+                  counts={counts}
+                  onClientUpdated={(updated) => {
+                    setSelectedClient(updated);
+                    setClients((prev) =>
+                      prev.map((c) => (c.id === updated.id ? updated : c))
+                    );
+                  }}
+                />
+              )}
+
+              {activeSection === 'kickoff' && (
+                <KickoffSection
+                  client={selectedClient}
+                  userId={session.user.id}
+                  isAdmin={isAdmin}
+                  questions={questions}
+                  answersMap={answersMap}
+                  onAnswerUpdated={(qId, ans) =>
+                    setAnswersMap((prev) => ({ ...prev, [qId]: ans }))
+                  }
+                  onQuestionsChanged={() => void loadClientData(selectedClient.id)}
+                />
+              )}
+
+              {activeSection === 'curations' && (
+                <CurationsSection
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  curations={curations}
+                  onRefresh={() => void loadClientData(selectedClient.id)}
+                />
+              )}
+
+              {activeSection === 'scripts' && (
+                <ScriptsSection
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  scripts={scripts}
+                  onRefresh={() => void loadClientData(selectedClient.id)}
+                />
+              )}
+
+              {activeSection === 'references' && (
+                <ReferencesSection
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  references={references}
+                  onRefresh={() => void loadClientData(selectedClient.id)}
+                />
+              )}
+            </>
+          )}
+        </main>
+      </div>
+
+      {showNewClientModal && (
+        <NewClientModal
+          onClose={() => setShowNewClientModal(false)}
+          onCreated={(created) => {
+            setClients((prev) => [...prev, created]);
+            setSelectedClient(created);
+            setActiveSection('overview');
+          }}
+        />
+      )}
+
+      {showPasswordModal && (
+        <ChangePasswordModal onClose={() => setShowPasswordModal(false)} />
+      )}
+    </div>
+  );
+};
+
+export default App;
