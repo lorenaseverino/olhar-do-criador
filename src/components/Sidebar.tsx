@@ -6,6 +6,7 @@ import {
   Compass,
   FileText,
   Megaphone,
+  MessageSquareHeart,
   Bookmark,
   Plus,
   LogOut,
@@ -33,6 +34,7 @@ interface SidebarProps {
     curations: number;
     scripts: number;
     ads: number;
+    feedbacks: number;
     references: number;
   };
   onOpenPasswordModal: () => void;
@@ -103,6 +105,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
             label: 'Anúncios',
             icon: <Megaphone className="w-4 h-4" />,
             badge: counts.ads > 0 ? String(counts.ads) : undefined,
+          },
+        ]
+      : []),
+    ...(isDiandra || counts.feedbacks > 0
+      ? [
+          {
+            id: 'feedbacks' as NavSection,
+            label: 'Feedbacks',
+            icon: <MessageSquareHeart className="w-4 h-4" />,
+            badge: counts.feedbacks > 0 ? String(counts.feedbacks) : undefined,
           },
         ]
       : []),

@@ -15,6 +15,11 @@ import {
 import type { Client, CurationItem, CurationStatus } from '../types';
 import { supabase } from '../lib/supabase';
 import { LaceCard } from './StationeryUI';
+import { AudioNoteRecorder } from './AudioNoteRecorder';
+import {
+  parseReactionWithAudio,
+  serializeReactionWithAudio,
+} from '../lib/audioNotes';
 import {
   TinderReviewDeck,
   type TinderCardData,
@@ -409,12 +414,14 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
       {viewMode === 'tinder' && curations.length > 0 ? (
         <TinderReviewDeck
           items={tinderCards}
+          clientId={client.id}
           emptyTitle="Radar em dia!"
           emptySubtitle="Você já avaliou todas as pautas novas. As aprovadas ficam separadas para virar roteiro."
           approveLabel="Quero falar"
           rejectLabel="Descartar"
           showAdjustButton={false}
           enableLineComments
+          enableAudioNote={isDiandra}
           onDecide={(card, decision, note) => handleDecideCuration(card.id, decision, note)}
           onSaveNote={(card, note) => handleSaveReactionDirect(card.id, note)}
           onUndo={handleUndoCuration}
@@ -615,8 +622,24 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                     </div>
                   </div>
 
-                  {/* Client comment box */}
-                  <div className="pt-3 border-t border-dashed border-[#D8CEB9]">
+                  {/* Client audio & comment box */}
+                  <div className="pt-3 border-t border-dashed border-[#D8CEB9] space-y-2.5">
+                    {isDiandra && (() => {
+                      const parsed = parseReactionWithAudio(currentReaction);
+                      return (
+                        <AudioNoteRecorder
+                          clientId={client.id}
+                          audioPaths={parsed.audioPaths}
+                          onAudioPathsChange={async (nextPaths) => {
+                            const merged = serializeReactionWithAudio(nextPaths, parsed.textNote);
+                            setReactionDrafts((p) => ({ ...p, [item.id]: merged }));
+                            await handleSaveReactionDirect(item.id, merged);
+                          }}
+                          label="Seu áudio sobre esse tema"
+                          compact
+                        />
+                      );
+                    })()}
                     <div className="flex items-center justify-between mb-1.5">
                       <label className="text-[11px] font-semibold text-[#55614A] inline-flex items-center gap-1">
                         <MessageSquare className="w-3 h-3 text-[#799349]" />
@@ -629,32 +652,41 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                         </span>
                       )}
                     </div>
-                    <div className="flex gap-1.5">
-                      <input
-                        type="text"
-                        value={currentReaction}
-                        onChange={(e) =>
-                          setReactionDrafts((p) => ({ ...p, [item.id]: e.target.value }))
-                        }
-                        onBlur={() => {
-                          if (
-                            reactionDrafts[item.id] !== undefined &&
-                            reactionDrafts[item.id] !== item.client_reaction
-                          ) {
-                            void handleSaveReaction(item);
-                          }
-                        }}
-                        placeholder="O que você achou? Algum exemplo da VIDI?"
-                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#4A6D38]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => void handleSaveReaction(item)}
-                        className="px-3 py-1.5 rounded-lg bg-[#E6EAD2] hover:bg-[#D8DFBC] text-[#263D1A] text-xs font-semibold cursor-pointer shrink-0"
-                      >
-                        Salvar
-                      </button>
-                    </div>
+                    {(() => {
+                      const parsed = parseReactionWithAudio(currentReaction);
+                      return (
+                        <div className="flex gap-1.5">
+                          <input
+                            type="text"
+                            value={parsed.textNote}
+                            onChange={(e) => {
+                              const merged = serializeReactionWithAudio(
+                                parsed.audioPaths,
+                                e.target.value
+                              );
+                              setReactionDrafts((p) => ({ ...p, [item.id]: merged }));
+                            }}
+                            onBlur={() => {
+                              if (
+                                reactionDrafts[item.id] !== undefined &&
+                                reactionDrafts[item.id] !== item.client_reaction
+                              ) {
+                                void handleSaveReaction(item);
+                              }
+                            }}
+                            placeholder="O que você achou? Algum exemplo da VIDI?"
+                            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#4A6D38]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => void handleSaveReaction(item)}
+                            className="px-3 py-1.5 rounded-lg bg-[#E6EAD2] hover:bg-[#D8DFBC] text-[#263D1A] text-xs font-semibold cursor-pointer shrink-0"
+                          >
+                            Salvar
+                          </button>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </LaceCard>
               );

@@ -273,6 +273,7 @@ create table if not exists public.scripts (
   category text not null default 'Furar Bolha (FCN)',
   body_text text not null default '',
   docs_url text not null default '',
+  design_url text not null default '',
   status text not null default 'em_producao' check (status in ('ideia', 'em_producao', 'aprovacao', 'aprovado', 'ajustar', 'reprovado', 'gravado', 'postado')),
   client_notes text not null default '',
   sort_order integer not null default 0,
@@ -360,6 +361,7 @@ begin
     new.category := old.category;
     new.body_text := old.body_text;
     new.docs_url := old.docs_url;
+    new.design_url := old.design_url;
     new.sort_order := old.sort_order;
     if new.status not in ('aprovacao', 'aprovado', 'ajustar', 'reprovado') then
       new.status := old.status;
@@ -599,8 +601,8 @@ values (
   'client-uploads',
   'client-uploads',
   false,
-  10485760,
-  array['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf']
+  26214400,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf', 'audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/mp3', 'audio/ogg', 'audio/wav', 'audio/x-m4a', 'audio/aac']
 )
 on conflict (id) do nothing;
 

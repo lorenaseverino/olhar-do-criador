@@ -67,6 +67,7 @@ export interface ScriptItem {
   category: string;
   body_text: string;
   docs_url: string;
+  design_url?: string;
   status: ScriptStatus;
   client_notes: string;
   sort_order: number;
@@ -108,6 +109,21 @@ export interface ReferenceItem {
   updated_at: string;
 }
 
+export type FeedbackStatus = 'aberto' | 'aplicado';
+
+export interface FeedbackItem {
+  id: number;
+  client_id: number;
+  author_name: string;
+  topic: string;
+  content: string;
+  audio_path: string;
+  status: FeedbackStatus;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export type NavSection =
   | 'overview'
   | 'project'
@@ -115,6 +131,7 @@ export type NavSection =
   | 'curations'
   | 'scripts'
   | 'ads'
+  | 'feedbacks'
   | 'references';
 
 export const PROJECT_DOC_CATEGORIES = ['Apresentação', 'Contrato', 'Documento'] as const;

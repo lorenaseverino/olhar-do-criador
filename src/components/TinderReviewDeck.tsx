@@ -14,11 +14,16 @@ import {
 } from 'lucide-react';
 import { LaceCard } from './StationeryUI';
 import { FormattedScriptDoc } from './FormattedScriptDoc';
+import { AudioNoteRecorder } from './AudioNoteRecorder';
 import {
   countLineComments,
   parseClientNotes,
   serializeClientNotes,
 } from '../lib/lineComments';
+import {
+  parseReactionWithAudio,
+  serializeReactionWithAudio,
+} from '../lib/audioNotes';
 
 export interface TinderCardData {
   id: number;
@@ -31,6 +36,8 @@ export interface TinderCardData {
   extraText?: string;
   externalUrl?: string;
   externalLabel?: string;
+  secondaryUrl?: string;
+  secondaryLabel?: string;
   existingNote?: string;
   currentStatus: string;
 }
@@ -39,6 +46,7 @@ export type TinderDecision = 'approve' | 'adjust' | 'reject';
 
 interface TinderReviewDeckProps {
   items: TinderCardData[];
+  clientId?: number;
   emptyTitle?: string;
   emptySubtitle?: string;
   approveLabel?: string;
@@ -46,6 +54,7 @@ interface TinderReviewDeckProps {
   rejectLabel?: string;
   showAdjustButton?: boolean;
   enableLineComments?: boolean;
+  enableAudioNote?: boolean;
   onDecide: (item: TinderCardData, decision: TinderDecision, note: string) => Promise<boolean>;
   onSaveNote?: (item: TinderCardData, note: string) => Promise<boolean>;
   onUndo?: (item: TinderCardData) => Promise<boolean>;
@@ -54,6 +63,7 @@ interface TinderReviewDeckProps {
 
 export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
   items,
+  clientId,
   emptyTitle = 'Fila zerada!',
   emptySubtitle = 'Você já passou por todos os itens pendentes. Suas respostas foram salvas na nuvem para a Lorena.',
   approveLabel = 'Aprovar',
@@ -61,6 +71,7 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
   rejectLabel = 'Reprovar',
   showAdjustButton = true,
   enableLineComments = true,
+  enableAudioNote = false,
   onDecide,
   onSaveNote,
   onUndo,
@@ -96,8 +107,10 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
   const currentNotes = current
     ? (liveNotesMap[current.id] ?? current.existingNote ?? '')
     : '';
-  const lineCommentCount = useMemo(() => countLineComments(currentNotes), [currentNotes]);
-  const parsedCurrentNotes = useMemo(() => parseClientNotes(currentNotes), [currentNotes]);
+  const parsedAudio = useMemo(() => parseReactionWithAudio(currentNotes), [currentNotes]);
+  const textOnlyNotes = parsedAudio.textNote;
+  const lineCommentCount = useMemo(() => countLineComments(textOnlyNotes), [textOnlyNotes]);
+  const parsedCurrentNotes = useMemo(() => parseClientNotes(textOnlyNotes), [textOnlyNotes]);
 
   useEffect(() => {
     setGeneralNoteOpen(false);
@@ -105,16 +118,26 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
     setExpanded(false);
   }, [current?.id]);
 
-  const handlePersistNotes = async (nextNotes: string) => {
+  const handlePersistNotes = async (nextFullNotes: string) => {
     if (!current) return;
-    setLiveNotesMap((prev) => ({ ...prev, [current.id]: nextNotes }));
+    setLiveNotesMap((prev) => ({ ...prev, [current.id]: nextFullNotes }));
     if (onSaveNote) {
-      const ok = await onSaveNote(current, nextNotes);
+      const ok = await onSaveNote(current, nextFullNotes);
       if (ok) {
         setJustSavedNote(true);
         setTimeout(() => setJustSavedNote(false), 2000);
       }
     }
+  };
+
+  const handlePersistTextNotes = async (nextTextNotes: string) => {
+    const merged = serializeReactionWithAudio(parsedAudio.audioPaths, nextTextNotes);
+    await handlePersistNotes(merged);
+  };
+
+  const handlePersistAudioPaths = async (nextAudioPaths: string[]) => {
+    const merged = serializeReactionWithAudio(nextAudioPaths, textOnlyNotes);
+    await handlePersistNotes(merged);
   };
 
   const triggerDecision = async (decision: TinderDecision, overrideNotes?: string) => {
@@ -369,17 +392,30 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
                   )}
                 </div>
 
-                {current.externalUrl && (
-                  <a
-                    href={current.externalUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECEFD9] hover:bg-[#DFE6C3] text-[#263D1A] text-xs font-semibold transition-colors"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    {current.externalLabel || 'Abrir no Docs'}
-                  </a>
-                )}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {current.secondaryUrl && (
+                    <a
+                      href={current.secondaryUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F9E3E4] hover:bg-[#F3CFD1] text-[#8B181D] text-xs font-semibold transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      {current.secondaryLabel || 'Abrir Design'}
+                    </a>
+                  )}
+                  {current.externalUrl && (
+                    <a
+                      href={current.externalUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECEFD9] hover:bg-[#DFE6C3] text-[#263D1A] text-xs font-semibold transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      {current.externalLabel || 'Abrir no Docs'}
+                    </a>
+                  )}
+                </div>
               </div>
 
               <h2 className="font-editorial text-2xl sm:text-[26px] font-medium text-[#1E2817] leading-snug">
@@ -439,15 +475,29 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
                 >
                   <FormattedScriptDoc
                     bodyText={current.body}
-                    clientNotes={currentNotes}
+                    clientNotes={textOnlyNotes}
                     enableLineComments={enableLineComments}
-                    onNotesChange={(nextNotes) =>
-                      setLiveNotesMap((prev) => ({ ...prev, [current.id]: nextNotes }))
+                    onNotesChange={(nextText) =>
+                      setLiveNotesMap((prev) => ({
+                        ...prev,
+                        [current.id]: serializeReactionWithAudio(parsedAudio.audioPaths, nextText),
+                      }))
                     }
-                    onSaveNotes={handlePersistNotes}
+                    onSaveNotes={handlePersistTextNotes}
                   />
                 </div>
               </div>
+            )}
+
+            {/* Audio Note Recorder directly on Tinder card (e.g. Radar de Marcas Pessoais) */}
+            {enableAudioNote && clientId && (
+              <AudioNoteRecorder
+                clientId={clientId}
+                audioPaths={parsedAudio.audioPaths}
+                onAudioPathsChange={handlePersistAudioPaths}
+                label="Mande um áudio reagindo a esse caso (ou suba do gravador)"
+                compact
+              />
             )}
 
             {/* Existing general note preview (if any non-line note exists) */}

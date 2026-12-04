@@ -13,6 +13,7 @@ import {
   Sparkles,
   Pencil,
   X,
+  MessageSquareHeart,
 } from 'lucide-react';
 import type { Client, NavSection } from '../types';
 import { supabase } from '../lib/supabase';
@@ -130,6 +131,7 @@ interface EditorialEmbroideryHomeProps {
     radarPending: number;
     radarTotal: number;
     docsTotal: number;
+    feedbacksTotal: number;
     answeredKickoff: number;
     totalKickoff: number;
   };
@@ -914,31 +916,60 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
 
         <button
           type="button"
-          onClick={() => onSelectSection('kickoff')}
-          className="text-left group cursor-pointer flex sm:col-span-2 lg:col-span-2"
+          onClick={() => onSelectSection('feedbacks')}
+          className="text-left group cursor-pointer flex"
         >
           <LaceCard
             compact
-            className="w-full p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
+            className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
           >
-            <div className="flex items-start gap-3">
-              <span className="p-2 rounded-xl bg-[#E9EDD8] shrink-0">
+            <div className="flex items-center justify-between">
+              <span className="p-2 rounded-xl bg-[#F9E3E4]">
+                <MessageSquareHeart className="w-4 h-4 text-[#9E1F24]" />
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#F9E3E4] text-[#8B181D] text-[11px] font-bold">
+                {pendingCounts.feedbacksTotal} notas
+              </span>
+            </div>
+            <div>
+              <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
+                Caixinha de Feedbacks
+                <ArrowRight className="w-4 h-4 text-[#9E1F24]" />
+              </h3>
+              <p className="text-xs text-[#55614A] mt-1">
+                Todos os ajustes das reuniões e espaço aberto para você mandar novos feedbacks em texto ou áudio.
+              </p>
+            </div>
+          </LaceCard>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelectSection('kickoff')}
+          className="text-left group cursor-pointer flex"
+        >
+          <LaceCard
+            compact
+            className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
+          >
+            <div className="flex items-center justify-between">
+              <span className="p-2 rounded-xl bg-[#E9EDD8]">
                 <ClipboardList className="w-4 h-4 text-[#4A6D38]" />
               </span>
-              <div>
-                <h3 className="font-editorial text-xl text-[#1E2817]">
-                  Kickoff & Bíblia da Marca
-                </h3>
-                <p className="text-xs text-[#55614A] mt-0.5">
-                  Histórias, bandeiras, regras de posicionamento e espaço para você adicionar o que lembrar de mentorias, reuniões ou da semana.
-                </p>
-              </div>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#263D1A] text-[#FAF6EC] text-[11px] font-bold">
+                <Sparkles className="w-3 h-3 text-[#C5F04A]" />
+                {pendingCounts.answeredKickoff}/{pendingCounts.totalKickoff}
+              </span>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#263D1A] text-[#FAF6EC] text-xs font-semibold shrink-0 self-start sm:self-center">
-              <Sparkles className="w-3.5 h-3.5 text-[#C5F04A]" />
-              {pendingCounts.answeredKickoff}/{pendingCounts.totalKickoff}
-              <ArrowRight className="w-3.5 h-3.5" />
-            </span>
+            <div>
+              <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
+                Kickoff & Bíblia da Marca
+                <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
+              </h3>
+              <p className="text-xs text-[#55614A] mt-1">
+                Suas respostas completas do Kickoff, histórias, bandeiras e espaço aberto para complementar.
+              </p>
+            </div>
           </LaceCard>
         </button>
       </div>

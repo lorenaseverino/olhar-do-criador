@@ -106,6 +106,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     category: categoriesList[0],
     body_text: '',
     docs_url: '',
+    design_url: '',
     status: 'aprovacao' as ScriptStatus,
   });
 
@@ -122,6 +123,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       category: categoriesList[0],
       body_text: '',
       docs_url: '',
+      design_url: '',
       status: 'aprovacao',
     });
     setShowForm(true);
@@ -135,6 +137,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       category: item.category,
       body_text: item.body_text,
       docs_url: item.docs_url,
+      design_url: item.design_url ?? '',
       status: item.status,
     });
     setShowForm(true);
@@ -154,6 +157,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
           category: isAdsMode ? 'Anúncio' : form.category,
           body_text: form.body_text,
           docs_url: form.docs_url.trim(),
+          design_url: form.design_url.trim(),
           status: form.status,
         })
         .eq('id', editingId);
@@ -165,6 +169,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
         category: isAdsMode ? 'Anúncio' : form.category,
         body_text: form.body_text,
         docs_url: form.docs_url.trim(),
+        design_url: form.design_url.trim(),
         status: form.status,
         sort_order: scripts.length + 1,
       });
@@ -252,6 +257,8 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
         body: s.body_text,
         externalUrl: s.docs_url,
         externalLabel: 'Abrir aba no Google Docs',
+        secondaryUrl: s.design_url || undefined,
+        secondaryLabel: 'Abrir Design',
         existingNote: s.client_notes,
         currentStatus: s.status,
       })),
@@ -458,17 +465,31 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#55614A] mb-1">
-                Link direto da aba no Google Docs
-              </label>
-              <input
-                type="url"
-                value={form.docs_url}
-                onChange={(e) => setForm({ ...form, docs_url: e.target.value })}
-                placeholder="https://docs.google.com/document/d/..."
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-sm"
-              />
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#55614A] mb-1">
+                  Link direto da aba no Google Docs
+                </label>
+                <input
+                  type="url"
+                  value={form.docs_url}
+                  onChange={(e) => setForm({ ...form, docs_url: e.target.value })}
+                  placeholder="https://docs.google.com/document/d/..."
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#55614A] mb-1">
+                  Link do Design pronto (Figma / Canva / Drive)
+                </label>
+                <input
+                  type="url"
+                  value={form.design_url}
+                  onChange={(e) => setForm({ ...form, design_url: e.target.value })}
+                  placeholder="https://www.figma.com/... ou Drive dos slides"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-sm"
+                />
+              </div>
             </div>
 
             <div>
@@ -731,16 +752,31 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                         </button>
                       </div>
 
-                      {item.docs_url && (
-                        <a
-                          href={item.docs_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold transition-colors"
-                        >
-                          Abrir no Google Docs
-                          <ExternalLink className="w-3.5 h-3.5 text-[#C5F04A]" />
-                        </a>
+                      {(item.docs_url || item.design_url) && (
+                        <div className="flex flex-wrap gap-2">
+                          {item.docs_url && (
+                            <a
+                              href={item.docs_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold transition-colors"
+                            >
+                              Abrir no Docs
+                              <ExternalLink className="w-3.5 h-3.5 text-[#C5F04A]" />
+                            </a>
+                          )}
+                          {item.design_url && (
+                            <a
+                              href={item.design_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold transition-colors"
+                            >
+                              Abrir Design
+                              <ExternalLink className="w-3.5 h-3.5 text-[#F8D08B]" />
+                            </a>
+                          )}
+                        </div>
                       )}
                     </div>
 

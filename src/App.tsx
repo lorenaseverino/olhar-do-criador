@@ -5,6 +5,7 @@ import { supabase } from './lib/supabase';
 import type {
   Client,
   CurationItem,
+  FeedbackItem,
   KickoffAnswer,
   KickoffQuestion,
   NavSection,
@@ -20,6 +21,7 @@ import { ProjectDocsSection } from './components/ProjectDocsSection';
 import { KickoffSection } from './components/KickoffSection';
 import { CurationsSection } from './components/CurationsSection';
 import { ScriptsSection } from './components/ScriptsSection';
+import { FeedbacksSection } from './components/FeedbacksSection';
 import { ReferencesSection } from './components/ReferencesSection';
 import { ChangePasswordModal, NewClientModal } from './components/Modals';
 import { MonsteraPenIcon } from './components/BrandMarks';
@@ -42,6 +44,7 @@ export const App: React.FC = () => {
   const [answersMap, setAnswersMap] = useState<Record<number, KickoffAnswer>>({});
   const [curations, setCurations] = useState<CurationItem[]>([]);
   const [scripts, setScripts] = useState<ScriptItem[]>([]);
+  const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>([]);
   const [references, setReferences] = useState<ReferenceItem[]>([]);
 
   useEffect(() => {
@@ -91,7 +94,7 @@ export const App: React.FC = () => {
   }, [session?.user?.id, loadClientsAndRole]);
 
   const loadClientData = useCallback(async (clientId: number) => {
-    const [qRes, aRes, cRes, sRes, rRes] = await Promise.all([
+    const [qRes, aRes, cRes, sRes, rRes, fRes] = await Promise.all([
       supabase
         .from('kickoff_questions')
         .select('*')
@@ -116,6 +119,12 @@ export const App: React.FC = () => {
         .eq('client_id', clientId)
         .order('sort_order', { ascending: true })
         .order('id', { ascending: true }),
+      supabase
+        .from('feedback_items')
+        .select('*')
+        .eq('client_id', clientId)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false }),
     ]);
 
     setQuestions((qRes.data as KickoffQuestion[] | null) ?? []);
@@ -129,6 +138,7 @@ export const App: React.FC = () => {
     setCurations((cRes.data as CurationItem[] | null) ?? []);
     setScripts((sRes.data as ScriptItem[] | null) ?? []);
     setReferences((rRes.data as ReferenceItem[] | null) ?? []);
+    setFeedbacks((fRes.data as FeedbackItem[] | null) ?? []);
   }, []);
 
   useEffect(() => {
@@ -174,6 +184,7 @@ export const App: React.FC = () => {
       curations: curations.length,
       scripts: organicScripts.length,
       ads: adScripts.length,
+      feedbacks: feedbacks.length,
       references: creativeReferences.length,
     };
   }, [
@@ -183,6 +194,7 @@ export const App: React.FC = () => {
     curations.length,
     organicScripts.length,
     adScripts.length,
+    feedbacks.length,
     creativeReferences.length,
   ]);
 
@@ -201,10 +213,19 @@ export const App: React.FC = () => {
       ).length,
       radarTotal: curations.length,
       docsTotal: projectDocs.length,
+      feedbacksTotal: feedbacks.length,
       answeredKickoff: counts.answeredKickoff,
       totalKickoff: counts.totalKickoff,
     }),
-    [organicScripts, adScripts, curations, projectDocs.length, counts.answeredKickoff, counts.totalKickoff]
+    [
+      organicScripts,
+      adScripts,
+      curations,
+      projectDocs.length,
+      feedbacks.length,
+      counts.answeredKickoff,
+      counts.totalKickoff,
+    ]
   );
 
   useEffect(() => {
@@ -382,6 +403,15 @@ export const App: React.FC = () => {
                   isAdmin={isAdmin}
                   scripts={adScripts}
                   mode="ads"
+                  onRefresh={() => void loadClientData(selectedClient.id)}
+                />
+              )}
+
+              {activeSection === 'feedbacks' && (
+                <FeedbacksSection
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  feedbacks={feedbacks}
                   onRefresh={() => void loadClientData(selectedClient.id)}
                 />
               )}
