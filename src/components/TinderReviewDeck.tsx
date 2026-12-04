@@ -11,6 +11,7 @@ import {
   ChevronDown,
   ChevronUp,
   Cloud,
+  Calendar,
 } from 'lucide-react';
 import { LaceCard } from './StationeryUI';
 import { FormattedScriptDoc } from './FormattedScriptDoc';
@@ -31,6 +32,9 @@ export interface TinderCardData {
   title: string;
   badge: string;
   subBadge?: string;
+  dateBadge?: string;
+  originBadge?: string;
+  originTone?: 'media' | 'instagram';
   body: string;
   extraLabel?: string;
   extraText?: string;
@@ -378,6 +382,23 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
                   <span className="px-2.5 py-0.5 rounded-full bg-[#E6EAD2] text-[#263D1A] text-[11px] font-semibold">
                     {current.badge}
                   </span>
+                  {current.originBadge && (
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                        current.originTone === 'instagram'
+                          ? 'bg-[#F9E3E4] text-[#8B181D] border border-[#E5B8BA]'
+                          : 'bg-[#F2EFE4] text-[#3F4A36] border border-[#D8CEB9]'
+                      }`}
+                    >
+                      {current.originBadge}
+                    </span>
+                  )}
+                  {current.dateBadge && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FAF2D6] border border-[#E4C97A] text-[#5C4600] text-[11px] font-semibold">
+                      <Calendar className="w-3 h-3" />
+                      {current.dateBadge}
+                    </span>
+                  )}
                   {lineCommentCount > 0 && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF3C7] border border-[#F59E0B]/40 text-[#92400E] text-[11px] font-semibold">
                       <MessageSquare className="w-3 h-3" />

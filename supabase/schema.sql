@@ -351,6 +351,9 @@ language plpgsql
 set search_path = ''
 as $$
 begin
+  if current_user in ('postgres', 'supabase_admin', 'service_role') then
+    return new;
+  end if;
   if not exists (
     select 1 from public.admin_users au
     where au.user_id = (select auth.uid())
@@ -462,6 +465,9 @@ language plpgsql
 set search_path = ''
 as $$
 begin
+  if current_user in ('postgres', 'supabase_admin', 'service_role') then
+    return new;
+  end if;
   if not exists (
     select 1 from public.admin_users au
     where au.user_id = (select auth.uid())
