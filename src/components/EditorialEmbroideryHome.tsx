@@ -19,10 +19,6 @@ import type { ChecklistItem, Client, NavSection } from '../types';
 import { supabase } from '../lib/supabase';
 import { LaceCard } from './StationeryUI';
 import { HomeChecklistCorner } from './ChecklistSection';
-import heroTresLinhasImg from '../assets/threads/hero-tres-linhas.webp';
-import swatchDemandaImg from '../assets/threads/swatch-demanda-verde-claro.webp';
-import swatchDecifraImg from '../assets/threads/swatch-decifra-verde-escuro.webp';
-import swatchDecideImg from '../assets/threads/swatch-decide-vermelho.webp';
 
 interface EditorialLineInfo {
   id: 'linha-1' | 'linha-2' | 'linha-3';
@@ -34,8 +30,6 @@ interface EditorialLineInfo {
   threadLight: string;
   badgeBg: string;
   badgeText: string;
-  swatchImage: string;
-  swatchAlt: string;
   shareLabel: string;
   plainSummary: string;
   formats: string[];
@@ -51,12 +45,10 @@ const EDITORIAL_LINES: EditorialLineInfo[] = [
     name: 'Demanda',
     shortRole: 'Marca Pessoal & Posicionamento',
     googleTag: 'Hub · Gera desejo de compra',
-    threadColor: '#6F8E3E',
+    threadColor: '#7E9A46',
     threadLight: '#B6CE78',
     badgeBg: 'bg-[#E9F0D6]',
     badgeText: 'text-[#354E1C]',
-    swatchImage: swatchDemandaImg,
-    swatchAlt: 'Amostra de lã tricotada verde claro com agulhas de madeira representando a Linha 1 Demanda',
     shareLabel: 'Carrosséis + YouTube + Lo-Fi',
     plainSummary:
       'Mostra como construir nome próprio, cobrar caro sem brigar por preço e virar primeira escolha do cliente. É a linha que transforma seguidor em comprador do Gênesis e do AMP.',
@@ -79,12 +71,10 @@ const EDITORIAL_LINES: EditorialLineInfo[] = [
     name: 'Decifra',
     shortRole: 'Segredinhos Sujos & Comportamento',
     googleTag: 'Hero · Fura bolha e traz gente nova',
-    threadColor: '#26461D',
+    threadColor: '#263D1A',
     threadLight: '#4E7439',
     badgeBg: 'bg-[#DCE6CF]',
     badgeText: 'text-[#1D3014]',
-    swatchImage: swatchDecifraImg,
-    swatchAlt: 'Amostra de lã tricotada verde escuro com agulhas de madeira representando a Linha 2 Decifra',
     shareLabel: 'Foco 80% dos Reels em Dezembro',
     plainSummary:
       'Desmascara bastidores sujos do mercado, das big techs e de marcas pessoais famosas, sempre fechando com uma aplicação prática e ética para o negócio de quem assiste. A opinião técnica entra só no final.',
@@ -111,8 +101,6 @@ const EDITORIAL_LINES: EditorialLineInfo[] = [
     threadLight: '#D4474C',
     badgeBg: 'bg-[#F9E3E4]',
     badgeText: 'text-[#7F171B]',
-    swatchImage: swatchDecideImg,
-    swatchAlt: 'Amostra de lã tricotada vermelho escuro com agulhas de madeira representando a Linha 3 A Empresária Decide',
     shareLabel: 'Bastidores + YouTube + Lo-Fi',
     plainSummary:
       'Traz a Diandra empresária sem personagem: decisões difíceis de time, dinheiro, rotina de quem lidera empresa, erros de percurso e conversas francas com quem já fatura e quer subir de nível.',
@@ -204,6 +192,9 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
     setTimeout(() => setCopiedInvite(false), 2500);
   };
 
+  const getOpacity = (lineId: 'linha-1' | 'linha-2' | 'linha-3') =>
+    activeLine === 'all' || activeLine === lineId ? 1 : 0.22;
+
   return (
     <div className="space-y-6 max-w-[860px] mx-auto">
       {/* Main Embroidery Hero Card */}
@@ -242,66 +233,375 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
           )}
         </div>
 
-        {/* Ultra-Realistic Studio Photography of the 3 Intertwined Yarn Threads & Wooden Needles */}
-        <div className="rounded-2xl border border-[#E5DEC9] bg-[#FBF8F1] px-4 py-5 sm:px-6 sm:py-6 space-y-4">
-          <div className="flex flex-col items-center justify-center">
-            {selectedLineObj ? (
-              <div className="flex flex-col items-center gap-2 py-1">
-                <img
-                  src={selectedLineObj.swatchImage}
-                  alt={selectedLineObj.swatchAlt}
-                  className="w-48 h-48 sm:w-56 sm:h-56 object-contain mix-blend-multiply select-none transition-all duration-300"
-                />
-                <p className="font-typewriter text-[11px] uppercase tracking-widest text-[#55614A]">
-                  {selectedLineObj.number} · {selectedLineObj.name}
-                </p>
-              </div>
-            ) : (
-              <img
-                src={heroTresLinhasImg}
-                alt="Três fios de lã ultrarrealistas em dois tons de verde e vermelho escuro entrelaçados com agulhas de madeira"
-                className="w-full max-w-[740px] h-auto object-contain mix-blend-multiply select-none transition-all duration-300"
-              />
-            )}
-          </div>
+        {/* Artisanal Interlacing Embroidery Canvas with 3 Needles (2 Greens + 1 Red) */}
+        <div className="relative rounded-2xl border border-[#D8CFB8] bg-[#F7F2E4] overflow-hidden shadow-inner">
+          {/* Subtle linen weave pattern */}
+          <div
+            className="absolute inset-0 opacity-35 pointer-events-none"
+            style={{
+              backgroundImage:
+                'radial-gradient(rgba(74, 109, 56, 0.14) 1px, transparent 1px), radial-gradient(rgba(158, 31, 36, 0.08) 1px, transparent 1px)',
+              backgroundSize: '14px 14px',
+              backgroundPosition: '0 0, 7px 7px',
+            }}
+          />
 
-          {/* Quick line filter pills */}
-          <div className="pt-2 border-t border-dashed border-[#E2D9C4] flex flex-wrap items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveLine('all')}
-              className={`px-3.5 py-1.5 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
-                activeLine === 'all'
-                  ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
-                  : 'bg-white border border-[#D4CBB6] text-[#4E5A45] hover:border-[#799349]'
-              }`}
+          <div className="relative p-3 sm:p-5">
+            <svg
+              viewBox="0 0 820 250"
+              className="w-full h-auto select-none"
+              role="img"
+              aria-label="Bordado interativo com três linhas editoriais entrelaçadas puxadas por agulhas: verde claro Demanda, verde escuro Decifra e vermelho A Empresária Decide"
             >
-              Ver os 3 fios juntos
-            </button>
-            {EDITORIAL_LINES.map((line) => (
-              <button
-                key={line.id}
-                type="button"
-                onClick={() => setActiveLine(activeLine === line.id ? 'all' : line.id)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
-                  activeLine === line.id
-                    ? 'text-white shadow-xs'
-                    : 'bg-white text-[#2E3827] hover:bg-[#FAF6EC]'
-                }`}
-                style={{
-                  backgroundColor: activeLine === line.id ? line.threadColor : undefined,
-                  borderColor: line.threadColor,
-                }}
+              <defs>
+                {/* Metallic needle gradient */}
+                <linearGradient id="needleSteel" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#F5F6F2" />
+                  <stop offset="45%" stopColor="#9FA69E" />
+                  <stop offset="75%" stopColor="#5D645D" />
+                  <stop offset="100%" stopColor="#D6DCD5" />
+                </linearGradient>
+
+                {/* Thread soft drop shadow */}
+                <filter id="threadShadow" x="-10%" y="-20%" width="120%" height="140%">
+                  <feDropShadow dx="0" dy="2.2" stdDeviation="1.8" floodColor="#1E2817" floodOpacity="0.22" />
+                </filter>
+              </defs>
+
+              {/* Subtle embroidery hoop arcs in corners */}
+              <path
+                d="M 18 22 H 802 M 18 228 H 802"
+                stroke="#C9BFA5"
+                strokeWidth="1"
+                strokeDasharray="4 6"
+                opacity="0.7"
+              />
+
+              {/* ================= BACK PASSES (for true over/under weaving) ================= */}
+
+              {/* LINHA 1 (Verde-musgo claro: Demanda) */}
+              <g
+                style={{ opacity: getOpacity('linha-1'), transition: 'opacity 260ms ease' }}
+                className="cursor-pointer"
+                onClick={() => setActiveLine(activeLine === 'linha-1' ? 'all' : 'linha-1')}
               >
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{
-                    backgroundColor: activeLine === line.id ? '#FAF6EC' : line.threadColor,
-                  }}
+                {/* Base cotton cord */}
+                <path
+                  d="M 46 62 C 145 55, 195 162, 305 148 C 415 134, 465 48, 575 76 C 655 96, 695 72, 742 64"
+                  fill="none"
+                  stroke="#7E9A46"
+                  strokeWidth="7.5"
+                  strokeLinecap="round"
+                  filter="url(#threadShadow)"
                 />
-                {line.number}: {line.name}
+                {/* Embroidered twist highlights */}
+                <path
+                  d="M 46 62 C 145 55, 195 162, 305 148 C 415 134, 465 48, 575 76 C 655 96, 695 72, 742 64"
+                  fill="none"
+                  stroke="#C4DA8A"
+                  strokeWidth="2.4"
+                  strokeDasharray="7 8"
+                  strokeLinecap="round"
+                />
+                {/* Fine stitch marks on fabric */}
+                <path
+                  d="M 46 62 C 145 55, 195 162, 305 148 C 415 134, 465 48, 575 76 C 655 96, 695 72, 742 64"
+                  fill="none"
+                  stroke="#4E6623"
+                  strokeWidth="1.2"
+                  strokeDasharray="2 13"
+                  strokeLinecap="round"
+                  opacity="0.75"
+                />
+              </g>
+
+              {/* LINHA 2 (Verde-floresta profundo: Decifra / Segredinhos Sujos) */}
+              <g
+                style={{ opacity: getOpacity('linha-2'), transition: 'opacity 260ms ease' }}
+                className="cursor-pointer"
+                onClick={() => setActiveLine(activeLine === 'linha-2' ? 'all' : 'linha-2')}
+              >
+                <path
+                  d="M 46 130 C 145 144, 210 62, 325 84 C 440 106, 478 188, 592 152 C 668 128, 700 132, 746 128"
+                  fill="none"
+                  stroke="#263D1A"
+                  strokeWidth="8.5"
+                  strokeLinecap="round"
+                  filter="url(#threadShadow)"
+                />
+                <path
+                  d="M 46 130 C 145 144, 210 62, 325 84 C 440 106, 478 188, 592 152 C 668 128, 700 132, 746 128"
+                  fill="none"
+                  stroke="#6A9250"
+                  strokeWidth="2.6"
+                  strokeDasharray="8 7"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 46 130 C 145 144, 210 62, 325 84 C 440 106, 478 188, 592 152 C 668 128, 700 132, 746 128"
+                  fill="none"
+                  stroke="#13210C"
+                  strokeWidth="1.2"
+                  strokeDasharray="3 12"
+                  strokeLinecap="round"
+                  opacity="0.8"
+                />
+              </g>
+
+              {/* LINHA 3 (Vermelho-bordô Diandra: A Empresária Decide) */}
+              <g
+                style={{ opacity: getOpacity('linha-3'), transition: 'opacity 260ms ease' }}
+                className="cursor-pointer"
+                onClick={() => setActiveLine(activeLine === 'linha-3' ? 'all' : 'linha-3')}
+              >
+                <path
+                  d="M 46 194 C 155 190, 222 108, 338 168 C 445 224, 495 104, 608 112 C 676 117, 706 184, 744 190"
+                  fill="none"
+                  stroke="#9E1F24"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  filter="url(#threadShadow)"
+                />
+                <path
+                  d="M 46 194 C 155 190, 222 108, 338 168 C 445 224, 495 104, 608 112 C 676 117, 706 184, 744 190"
+                  fill="none"
+                  stroke="#E57277"
+                  strokeWidth="2.4"
+                  strokeDasharray="6 8"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 46 194 C 155 190, 222 108, 338 168 C 445 224, 495 104, 608 112 C 676 117, 706 184, 744 190"
+                  fill="none"
+                  stroke="#630E12"
+                  strokeWidth="1.2"
+                  strokeDasharray="2 12"
+                  strokeLinecap="round"
+                  opacity="0.8"
+                />
+              </g>
+
+              {/* ================= OVER-WEAVE CROSSINGS (makes the threads truly interlace!) ================= */}
+              {/* Crossing 1: Linha 1 passes OVER Linha 2 around x=200 */}
+              <g style={{ opacity: getOpacity('linha-1'), transition: 'opacity 260ms ease', pointerEvents: 'none' }}>
+                <path
+                  d="M 168 95 C 188 114, 212 136, 240 146"
+                  fill="none"
+                  stroke="#7E9A46"
+                  strokeWidth="7.8"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 168 95 C 188 114, 212 136, 240 146"
+                  fill="none"
+                  stroke="#C4DA8A"
+                  strokeWidth="2.4"
+                  strokeDasharray="7 8"
+                  strokeLinecap="round"
+                />
+              </g>
+
+              {/* Crossing 2: Linha 2 passes OVER Linha 3 around x=470 */}
+              <g style={{ opacity: getOpacity('linha-2'), transition: 'opacity 260ms ease', pointerEvents: 'none' }}>
+                <path
+                  d="M 432 136 C 460 156, 488 168, 518 166"
+                  fill="none"
+                  stroke="#263D1A"
+                  strokeWidth="8.8"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 432 136 C 460 156, 488 168, 518 166"
+                  fill="none"
+                  stroke="#6A9250"
+                  strokeWidth="2.6"
+                  strokeDasharray="8 7"
+                  strokeLinecap="round"
+                />
+              </g>
+
+              {/* Crossing 3: Linha 3 (vermelha) passes OVER Linha 1 around x=585 */}
+              <g style={{ opacity: getOpacity('linha-3'), transition: 'opacity 260ms ease', pointerEvents: 'none' }}>
+                <path
+                  d="M 548 124 C 570 112, 594 110, 622 114"
+                  fill="none"
+                  stroke="#9E1F24"
+                  strokeWidth="8.2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 548 124 C 570 112, 594 110, 622 114"
+                  fill="none"
+                  stroke="#E57277"
+                  strokeWidth="2.4"
+                  strokeDasharray="6 8"
+                  strokeLinecap="round"
+                />
+              </g>
+
+              {/* ================= STARTING KNOTS (left side) ================= */}
+              <g style={{ opacity: getOpacity('linha-1') }}>
+                <circle cx="44" cy="62" r="6" fill="#7E9A46" stroke="#4E6623" strokeWidth="1.5" />
+                <circle cx="43" cy="61" r="2" fill="#D2E49D" />
+              </g>
+              <g style={{ opacity: getOpacity('linha-2') }}>
+                <circle cx="44" cy="130" r="6.5" fill="#263D1A" stroke="#13210C" strokeWidth="1.5" />
+                <circle cx="43" cy="129" r="2" fill="#82AD66" />
+              </g>
+              <g style={{ opacity: getOpacity('linha-3') }}>
+                <circle cx="44" cy="194" r="6.2" fill="#9E1F24" stroke="#630E12" strokeWidth="1.5" />
+                <circle cx="43" cy="193" r="2" fill="#EB8C90" />
+              </g>
+
+              {/* ================= 3 METALLIC EMBROIDERY NEEDLES (right side, pulling each thread) ================= */}
+              {/* Needle 1 (Linha 1: angled slightly upward) */}
+              <g
+                transform="translate(736, 65) rotate(-14)"
+                style={{ opacity: getOpacity('linha-1'), transition: 'opacity 260ms ease' }}
+                className="cursor-pointer"
+                onClick={() => setActiveLine(activeLine === 'linha-1' ? 'all' : 'linha-1')}
+              >
+                {/* Needle body */}
+                <path
+                  d="M -6 -2.6 L 42 -1.8 L 62 0 L 42 1.8 L -6 2.6 C -11 2.6 -11 -2.6 -6 -2.6 Z"
+                  fill="url(#needleSteel)"
+                  stroke="#4B524B"
+                  strokeWidth="0.8"
+                  filter="url(#threadShadow)"
+                />
+                {/* Needle eye */}
+                <ellipse cx="1.5" cy="0" rx="5.2" ry="1.2" fill="#F7F2E4" stroke="#5D645D" strokeWidth="0.6" />
+                {/* Thread loop passing through eye */}
+                <path
+                  d="M -12 0 C -6 -3.5, 2 -2.2, 4 0"
+                  fill="none"
+                  stroke="#7E9A46"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                />
+              </g>
+
+              {/* Needle 2 (Linha 2: horizontal steady stitch) */}
+              <g
+                transform="translate(740, 128) rotate(-2)"
+                style={{ opacity: getOpacity('linha-2'), transition: 'opacity 260ms ease' }}
+                className="cursor-pointer"
+                onClick={() => setActiveLine(activeLine === 'linha-2' ? 'all' : 'linha-2')}
+              >
+                <path
+                  d="M -6 -2.8 L 44 -1.9 L 65 0 L 44 1.9 L -6 2.8 C -11 2.8 -11 -2.8 -6 -2.8 Z"
+                  fill="url(#needleSteel)"
+                  stroke="#4B524B"
+                  strokeWidth="0.8"
+                  filter="url(#threadShadow)"
+                />
+                <ellipse cx="1.5" cy="0" rx="5.5" ry="1.25" fill="#F7F2E4" stroke="#5D645D" strokeWidth="0.6" />
+                <path
+                  d="M -12 0 C -6 -3.5, 2 -2.2, 4 0"
+                  fill="none"
+                  stroke="#263D1A"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                />
+              </g>
+
+              {/* Needle 3 (Linha 3: Vermelha, angled slightly downward) */}
+              <g
+                transform="translate(738, 190) rotate(11)"
+                style={{ opacity: getOpacity('linha-3'), transition: 'opacity 260ms ease' }}
+                className="cursor-pointer"
+                onClick={() => setActiveLine(activeLine === 'linha-3' ? 'all' : 'linha-3')}
+              >
+                <path
+                  d="M -6 -2.7 L 43 -1.8 L 63 0 L 43 1.8 L -6 2.7 C -11 2.7 -11 -2.7 -6 -2.7 Z"
+                  fill="url(#needleSteel)"
+                  stroke="#4B524B"
+                  strokeWidth="0.8"
+                  filter="url(#threadShadow)"
+                />
+                <ellipse cx="1.5" cy="0" rx="5.3" ry="1.2" fill="#F7F2E4" stroke="#5D645D" strokeWidth="0.6" />
+                <path
+                  d="M -12 0 C -6 -3.5, 2 -2.2, 4 0"
+                  fill="none"
+                  stroke="#9E1F24"
+                  strokeWidth="3.4"
+                  strokeLinecap="round"
+                />
+              </g>
+
+              {/* Clean floating fabric labels */}
+              <g
+                className="cursor-pointer"
+                style={{ opacity: getOpacity('linha-1') }}
+                onClick={() => setActiveLine(activeLine === 'linha-1' ? 'all' : 'linha-1')}
+              >
+                <rect x="64" y="32" width="138" height="22" rx="11" fill="#FBF8F1" stroke="#7E9A46" strokeWidth="1.1" />
+                <text x="133" y="47" textAnchor="middle" fill="#354E1C" fontSize="10.5" fontWeight="700" fontFamily="DM Sans, sans-serif">
+                  1 · DEMANDA
+                </text>
+              </g>
+
+              <g
+                className="cursor-pointer"
+                style={{ opacity: getOpacity('linha-2') }}
+                onClick={() => setActiveLine(activeLine === 'linha-2' ? 'all' : 'linha-2')}
+              >
+                <rect x="266" y="42" width="174" height="22" rx="11" fill="#FBF8F1" stroke="#263D1A" strokeWidth="1.2" />
+                <text x="353" y="57" textAnchor="middle" fill="#1D3014" fontSize="10.5" fontWeight="700" fontFamily="DM Sans, sans-serif">
+                  2 · DECIFRA (80% DEZ)
+                </text>
+              </g>
+
+              <g
+                className="cursor-pointer"
+                style={{ opacity: getOpacity('linha-3') }}
+                onClick={() => setActiveLine(activeLine === 'linha-3' ? 'all' : 'linha-3')}
+              >
+                <rect x="242" y="196" width="194" height="22" rx="11" fill="#FBF8F1" stroke="#9E1F24" strokeWidth="1.2" />
+                <text x="339" y="211" textAnchor="middle" fill="#8B181D" fontSize="10.5" fontWeight="700" fontFamily="DM Sans, sans-serif">
+                  3 · A EMPRESÁRIA DECIDE
+                </text>
+              </g>
+            </svg>
+
+            {/* Quick line filter pills */}
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveLine('all')}
+                className={`px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
+                  activeLine === 'all'
+                    ? 'bg-[#263D1A] text-[#FAF6EC]'
+                    : 'bg-white/80 border border-[#D4CBB6] text-[#4E5A45] hover:bg-white'
+                }`}
+              >
+                Ver os 3 fios juntos
               </button>
-            ))}
+              {EDITORIAL_LINES.map((line) => (
+                <button
+                  key={line.id}
+                  type="button"
+                  onClick={() => setActiveLine(activeLine === line.id ? 'all' : line.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
+                    activeLine === line.id
+                      ? 'text-white shadow-xs'
+                      : 'bg-white/90 text-[#2E3827] hover:bg-white'
+                  }`}
+                  style={{
+                    backgroundColor: activeLine === line.id ? line.threadColor : undefined,
+                    borderColor: line.threadColor,
+                  }}
+                >
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{
+                      backgroundColor: activeLine === line.id ? '#FAF6EC' : line.threadColor,
+                    }}
+                  />
+                  {line.number}: {line.name}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -391,10 +691,10 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 key={line.id}
                 type="button"
                 onClick={() => setActiveLine(line.id)}
-                className="group text-left rounded-2xl bg-[#FBF8F1] hover:bg-white border border-[#DDD4BF] p-4 flex flex-col justify-between gap-3 transition-all hover:-translate-y-0.5 shadow-xs cursor-pointer"
-                style={{ borderTopWidth: '3px', borderTopColor: line.threadColor }}
+                className="text-left rounded-2xl bg-white/90 hover:bg-white border border-[#DDD4BF] p-4 flex flex-col justify-between gap-3 transition-all hover:-translate-y-0.5 shadow-xs cursor-pointer"
+                style={{ borderTopWidth: '4px', borderTopColor: line.threadColor }}
               >
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className="text-[10.5px] font-typewriter font-bold uppercase tracking-wider"
@@ -408,16 +708,6 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                       {line.shareLabel.split('+')[0].trim()}
                     </span>
                   </div>
-
-                  {/* Ultra-realistic knitted swatch with wooden needles */}
-                  <div className="py-1 flex items-center justify-center">
-                    <img
-                      src={line.swatchImage}
-                      alt={line.swatchAlt}
-                      className="w-28 h-28 object-contain mix-blend-multiply select-none transition-transform duration-300 group-hover:scale-105"
-                    />
-                  </div>
-
                   <h3 className="font-editorial text-xl font-medium text-[#1E2817] leading-snug">
                     {line.name}
                   </h3>
