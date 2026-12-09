@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa Mental R2#1 · @SEGUEADI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700;1,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #faf6f0;
+      --paper-card: #fffdf9;
+      --paper-warm: #f3ece1;
+      --ink: #141210;
+      --ink-soft: #4e4740;
+      --ink-muted: #7e746a;
+      --crimson: #8c0e0e;
+      --crimson-dark: #680909;
+      --red: #c81919;
+      --red-soft: #fcecec;
+      --red-border: #e5b2b2;
+      --border: #1c1815;
+      --border-soft: #dfd5c8;
+      --green-ok: #1d5b34;
+      --green-bg: #eef7f0;
+      --shadow-hard: 4px 4px 0px #141210;
+      --shadow-red: 5px 5px 0px #5e0808;
+      --shadow-soft: 0 10px 28px rgba(20, 18, 16, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+    }
+
+    /* Editorial paper + subtle keynote grid (Diandra @SEGUEADI signature) */
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      cursor: grab;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(140, 14, 14, 0.045), transparent 55%),
+        linear-gradient(to right, rgba(20, 18, 16, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 18, 16, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    #viewport.dragging {
+      cursor: grabbing;
+    }
+
+    /* Optional split-screen recording guide (bottom half of 9:16 Reels) */
+    body.split-guide #viewport::after {
+      content: 'ÁREA DE ENQUADRAMENTO · METADE INFERIOR DO REELS';
+      position: fixed;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      width: min(92vw, 660px);
+      height: min(64vh, 520px);
+      border: 2.5px dashed rgba(200, 25, 25, 0.55);
+      border-radius: 18px;
+      pointer-events: none;
+      z-index: 40;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: rgba(140, 14, 14, 0.7);
+      box-shadow: 0 0 0 9999px rgba(20, 18, 16, 0.07);
+    }
+
+    /* Top editorial control bar */
+    #toolbar {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(255, 253, 249, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(20, 18, 16, 0.1);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    body.clean-mode #toolbar,
+    body.clean-mode #bottom-dock {
+      transform: translateY(-140%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.clean-mode #bottom-dock {
+      transform: translate(-50%, 160%);
+    }
+
+    .tb-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--crimson);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .prof-btn {
+      appearance: none;
+      border: 1.5px solid var(--border-soft);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .prof-btn:hover {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      background: #fff;
+    }
+
+    .prof-btn.active {
+      background: var(--crimson);
+      border-color: var(--border);
+      color: #fff;
+      box-shadow: 2px 2px 0px var(--border);
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--paper-warm);
+      transform: translateY(-1px);
+    }
+
+    .action-btn.primary {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .action-btn.primary:hover {
+      background: var(--crimson);
+    }
+
+    .action-btn.active-toggle {
+      background: var(--red-soft);
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    /* Subtle clean-mode exit pill (fades out unless hovered) */
+    #clean-exit {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      z-index: 65;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      background: rgba(20, 18, 16, 0.78);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    body.clean-mode #clean-exit {
+      pointer-events: auto;
+      opacity: 0.16;
+    }
+
+    body.clean-mode #clean-exit:hover {
+      opacity: 0.95;
+    }
+
+    /* Watermark @SEGUEADI */
+    #watermark {
+      position: fixed;
+      bottom: 14px;
+      right: 18px;
+      z-index: 45;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: rgba(140, 14, 14, 0.45);
+      pointer-events: none;
+    }
+
+    /* Bottom Stepper Dock */
+    #bottom-dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(20, 18, 16, 0.14);
+      max-width: calc(100vw - 32px);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .nav-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .nav-circle:hover:not(:disabled) {
+      background: var(--crimson);
+      color: #fff;
+    }
+
+    .nav-circle:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .nav-next {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--crimson);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 2px 2px 0px var(--border);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-next:hover {
+      background: var(--red);
+      transform: translateY(-1px);
+    }
+
+    #step-caption {
+      display: flex;
+      flex-direction: column;
+      min-width: 190px;
+      max-width: 470px;
+      padding: 0 4px;
+    }
+
+    #step-badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--crimson);
+    }
+
+    #step-desc {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kbd-hint {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: var(--paper-warm);
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 2px 6px;
+      white-space: nowrap;
+    }
+
+    /* World Stage (Fixed coordinate system, camera pans/zooms smoothly) */
+    #world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2680px;
+      height: 1520px;
+      transform-origin: 0 0;
+      will-change: transform;
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #world.no-anim {
+      transition: none;
+    }
+
+    /* Red Arrows SVG Layer */
+    #arrows-svg {
+      position: absolute;
+      inset: 0;
+      width: 2680px;
+      height: 1520px;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 2;
+    }
+
+    .arrow-path {
+      fill: none;
+      stroke: var(--red);
+      stroke-width: 3.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .arrow-path.thick {
+      stroke-width: 4.2;
+      stroke: var(--crimson);
+    }
+
+    .arrow-path.dashed {
+      stroke-dasharray: 10 8 !important;
+      stroke-dashoffset: 0 !important;
+      transition: opacity 0.55s ease;
+    }
+
+    .arrow-path.visible {
+      opacity: 1;
+    }
+
+    .arrow-label {
+      opacity: 0;
+      transition: opacity 0.45s ease 0.25s;
+    }
+
+    .arrow-label.visible {
+      opacity: 1;
+    }
+
+    /* Base Mind-Map Node */
+    .node {
+      position: absolute;
+      z-index: 5;
+      border-radius: 16px;
+      background: var(--paper-card);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-hard);
+      opacity: 0;
+      transform: scale(0.88) translateY(10px);
+      pointer-events: none;
+      transition:
+        opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+    }
+
+    .node.visible {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+
+    .node.clickable {
+      cursor: pointer;
+    }
+
+    .node.clickable:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 6px 6px 0px var(--crimson);
+    }
+
+    .serif-italic {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 800;
+    }
+
+    .hand-font {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+    }
+
+    /* HERO CENTER NODE */
+    #node-hero {
+      left: 420px;
+      top: 495px;
+      width: 390px;
+      min-height: 210px;
+      background: linear-gradient(155deg, #991010 0%, #7d0a0a 100%);
+      color: #fff;
+      border: 2.5px solid var(--border);
+      box-shadow: 7px 7px 0px var(--border);
+      padding: 20px 24px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-eyebrow {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .hero-handle {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      opacity: 0.78;
+    }
+
+    #hero-title {
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+
+    #hero-title .prof-highlight {
+      display: inline-block;
+      background: #fff;
+      color: var(--crimson);
+      padding: 1px 8px 2px;
+      border-radius: 6px;
+      margin: 2px 0;
+    }
+
+    .hero-sub {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 17px;
+      color: #ffe3e3;
+      letter-spacing: 0.01em;
+    }
+
+    /* COM & SEM SIDE CARDS */
+    #node-com {
+      left: 65px;
+      top: 418px;
+      width: 268px;
+      padding: 15px 17px;
+      background: var(--paper-card);
+    }
+
+    #node-sem {
+      left: 65px;
+      top: 610px;
+      width: 268px;
+      padding: 15px 17px;
+      background: var(--red-soft);
+      border-color: var(--crimson);
+    }
+
+    .pill-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pill-com {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .pill-sem {
+      background: var(--crimson);
+      color: #fff;
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .ic-ok {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--green-bg);
+      border: 1.5px solid var(--green-ok);
+      color: var(--green-ok);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ic-no {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1.5px solid var(--crimson);
+      color: var(--crimson);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* LEGACY 2023 NODE (Visible from Step 0, CLOSED until Step 8!) */
+    #node-legacy2023 {
+      left: 445px;
+      top: 838px;
+      width: 340px;
+      padding: 15px 18px;
+      background: #f1ece4;
+      border: 2px dashed #8a7e72;
+      box-shadow: 3px 3px 0px #8a7e72;
+    }
+
+    #node-legacy2023.unlocked {
+      background: var(--red-soft);
+      border: 2.2px solid var(--crimson);
+      box-shadow: 5px 5px 0px var(--crimson);
+    }
+
+    .legacy-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .legacy-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #6b6156;
+    }
+
+    #node-legacy2023.unlocked .legacy-tag {
+      color: var(--crimson);
+    }
+
+    .lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1.5px solid #998c7f;
+      color: #5e544a;
+    }
+
+    #node-legacy2023.unlocked .lock-pill {
+      background: var(--crimson);
+      border-color: var(--border);
+      color: #fff;
+    }
+
+    .legacy-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #3c352e;
+    }
+
+    #node-legacy2023.unlocked .legacy-title {
+      color: var(--crimson);
+      text-decoration: line-through;
+      text-decoration-thickness: 2.5px;
+    }
+
+    .legacy-sub {
+      margin-top: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #776c60;
+    }
+
+    /* LEGACY 2023 OPENED SUB-BRANCH (Step 8) */
+    #node-legacy2023-open {
+      left: 375px;
+      top: 1030px;
+      width: 455px;
+      padding: 16px 18px;
+      background: #fff;
+      border: 2px solid var(--crimson);
+      box-shadow: 5px 5px 0px var(--crimson);
+    }
+
+    .stamp-obsolete {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 12px;
+      border: 2.5px solid var(--crimson);
+      border-radius: 6px;
+      color: var(--crimson);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      transform: rotate(-2deg);
+      background: var(--red-soft);
+    }
+
+    /* MYSTERY PILLAR NODES (1, 2, 3) */
+    .pillar-node {
+      left: 910px;
+      width: 265px;
+      min-height: 108px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      background: var(--paper-card);
+    }
+
+    #node-p1 { top: 230px; }
+    #node-p2 { top: 546px; }
+    #node-p3 { top: 860px; }
+
+    .pillar-node.mystery {
+      background: #1a1715;
+      color: #fff;
+      border: 2px solid var(--crimson);
+      box-shadow: 5px 5px 0px var(--crimson);
+    }
+
+    .pillar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pillar-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--crimson);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--border);
+    }
+
+    .pillar-node.mystery .pillar-num {
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .pillar-status {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      background: var(--red-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .pillar-node.mystery .pillar-status {
+      background: rgba(200, 25, 25, 0.25);
+      color: #ffb8b8;
+      border: 1px solid rgba(255, 184, 184, 0.3);
+    }
+
+    .pillar-title-real {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .pillar-title-secret {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .pillar-node.mystery .pillar-title-real {
+      display: none;
+    }
+
+    .pillar-node.mystery .pillar-title-secret {
+      display: flex;
+    }
+
+    .redact-bar {
+      height: 18px;
+      border-radius: 5px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.22),
+        rgba(255, 255, 255, 0.22) 6px,
+        rgba(200, 25, 25, 0.32) 6px,
+        rgba(200, 25, 25, 0.32) 12px
+      );
+      flex: 1;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .secret-q {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 16px;
+      color: #ff9c9c;
+    }
+
+    /* Order ribbon floating tag above Pillar 1 in Step 0 */
+    #node-order-hint {
+      left: 910px;
+      top: 178px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--crimson);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1.5px solid var(--border);
+      box-shadow: 2px 2px 0px var(--border);
+    }
+
+    /* PILLAR 1 BRANCHES */
+    .mini-card {
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .tag-wrong {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--crimson);
+    }
+
+    .tag-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--green-ok);
+    }
+
+    #node-p1-wrong {
+      left: 1275px;
+      top: 85px;
+      width: 245px;
+      min-height: 112px;
+      background: var(--red-soft);
+      border-color: var(--crimson);
+    }
+
+    .desiste-badge {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--crimson);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 8px;
+      width: fit-content;
+    }
+
+    #node-p1-wrong-a {
+      left: 1615px;
+      top: 48px;
+      width: 240px;
+      min-height: 70px;
+      background: #fff;
+    }
+
+    #node-p1-wrong-b {
+      left: 1615px;
+      top: 144px;
+      width: 240px;
+      min-height: 70px;
+      background: #fff;
+    }
+
+    .leaf-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    #node-p1-wrong-res {
+      left: 1960px;
+      top: 76px;
+      width: 280px;
+      min-height: 118px;
+      background: var(--crimson);
+      color: #fff;
+      border: 2.5px solid var(--border);
+      box-shadow: 6px 6px 0px var(--border);
+      padding: 16px 18px;
+    }
+
+    .eq-sign {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    .res-big {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    #node-p1-right {
+      left: 1275px;
+      top: 315px;
+      width: 215px;
+      min-height: 92px;
+      background: var(--green-bg);
+      border-color: var(--green-ok);
+      box-shadow: 4px 4px 0px var(--green-ok);
+    }
+
+    #node-p1-right-1 { left: 1590px; top: 248px; width: 265px; min-height: 66px; }
+    #node-p1-right-2 { left: 1590px; top: 332px; width: 265px; min-height: 66px; }
+    #node-p1-right-3 { left: 1590px; top: 416px; width: 265px; min-height: 66px; }
+
+    #node-p1-right-res {
+      left: 1960px;
+      top: 310px;
+      width: 280px;
+      min-height: 112px;
+      background: var(--ink);
+      color: #fff;
+      border: 2.5px solid var(--border);
+      box-shadow: 6px 6px 0px var(--crimson);
+      padding: 16px 18px;
+    }
+
+    /* PILLAR 2: SHEEP + INSTAGRAM CHARACTER */
+    #node-p2-sheep {
+      left: 1275px;
+      top: 520px;
+      width: 335px;
+      height: 230px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--paper-card);
+    }
+
+    #node-p2-wrong {
+      left: 1695px;
+      top: 568px;
+      width: 275px;
+      min-height: 136px;
+      padding: 15px 18px;
+      background: var(--red-soft);
+      border-color: var(--crimson);
+    }
+
+    .sub-pill {
+      display: inline-block;
+      align-self: flex-start;
+      margin-top: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #fff;
+      border: 1.5px solid var(--red-border);
+      color: var(--crimson);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    #node-p2-ig {
+      left: 2055px;
+      top: 525px;
+      width: 445px;
+      min-height: 220px;
+      padding: 16px 20px;
+      background: #fff;
+      border: 2.2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .ig-eq-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .eq-op {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--crimson);
+      flex-shrink: 0;
+    }
+
+    .ig-box-mid {
+      background: var(--paper-warm);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .ig-box-restrict {
+      background: var(--crimson);
+      color: #fff;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      box-shadow: 3px 3px 0px var(--border);
+    }
+
+    /* PILLAR 3: PREREQ + GLASSES ALGO + QUOTA INFOGRAPHIC + IG VS TIKTOK */
+    #node-p3-prereq {
+      left: 1265px;
+      top: 846px;
+      width: 220px;
+      min-height: 136px;
+      padding: 15px 16px;
+      background: var(--paper-card);
+    }
+
+    #node-p3-algo {
+      left: 1560px;
+      top: 822px;
+      width: 250px;
+      height: 184px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      background: #fff;
+    }
+
+    #node-p3-cotas {
+      left: 1885px;
+      top: 792px;
+      width: 375px;
+      min-height: 246px;
+      padding: 16px 18px;
+      background: var(--paper-card);
+      border: 2.2px solid var(--crimson);
+      box-shadow: 5px 5px 0px var(--crimson);
+    }
+
+    .quota-bar-wrap {
+      margin-top: 10px;
+      height: 36px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      display: flex;
+      background: var(--paper-warm);
+    }
+
+    .quota-normal {
+      width: 28%;
+      background: #e2d9cc;
+      color: #4a433c;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 2px solid var(--border);
+    }
+
+    .quota-extra {
+      width: 72%;
+      background: linear-gradient(90deg, #8c0e0e 0%, #cf1b1b 100%);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .quota-slots {
+      margin-top: 11px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .quota-slot {
+      background: var(--red-soft);
+      border: 1.5px solid var(--crimson);
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--crimson);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .quota-slot span {
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .quota-footer {
+      margin-top: 11px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    #node-p3-fight {
+      left: 2335px;
+      top: 808px;
+      width: 295px;
+      height: 214px;
+      padding: 14px 16px;
+      background: #171412;
+      color: #fff;
+      border: 2.2px solid var(--crimson);
+      box-shadow: 5px 5px 0px var(--crimson);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    /* BOTTOM ROW: PRINTS + META 30 + SAIBA MAIS */
+    #node-prints {
+      left: 950px;
+      top: 1142px;
+      width: 575px;
+      min-height: 306px;
+      padding: 16px 18px;
+      background: var(--paper-card);
+    }
+
+    .prints-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .print-frame {
+      border: 2px dashed var(--crimson);
+      border-radius: 12px;
+      background: #fff;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 222px;
+      position: relative;
+    }
+
+    .print-dropzone {
+      flex: 1;
+      border-radius: 8px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #faf6f0,
+        #faf6f0 8px,
+        #f3ebe0 8px,
+        #f3ebe0 16px
+      );
+      border: 1.5px solid #dfd4c6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      margin: 8px 0;
+      gap: 4px;
+    }
+
+    .print-drop-badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      background: #fff;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--red-border);
+    }
+
+    .print-stat {
+      background: var(--crimson);
+      color: #fff;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: -0.01em;
+    }
+
+    /* META 30 INFOGRAPHIC */
+    #node-meta30 {
+      left: 1625px;
+      top: 1142px;
+      width: 465px;
+      min-height: 306px;
+      padding: 18px 20px;
+      background: #fff;
+      border: 2.2px solid var(--border);
+      box-shadow: 6px 6px 0px var(--crimson);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .meta-head-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .meta-big-num {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 0.95;
+      color: var(--crimson);
+      letter-spacing: -0.04em;
+    }
+
+    .meta-people-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+      padding: 10px;
+      background: var(--paper);
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .person-dot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--crimson);
+      opacity: 0.2;
+      transform: scale(0.75);
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #node-meta30.visible .person-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* CTA SAIBA MAIS */
+    #node-cta {
+      left: 2190px;
+      top: 1178px;
+      width: 405px;
+      min-height: 234px;
+      padding: 20px 22px;
+      background: linear-gradient(155deg, #1b1715 0%, #100e0d 100%);
+      color: #fff;
+      border: 2.5px solid var(--crimson);
+      box-shadow: 7px 7px 0px var(--crimson);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .saiba-btn-visual {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #b81414 0%, #8c0e0e 100%);
+      color: #fff;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 14px 28px;
+      border-radius: 12px;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 0 rgba(200, 25, 25, 0.65);
+      animation: pulseCta 1.9s infinite;
+    }
+
+    @keyframes pulseCta {
+      0% { box-shadow: 0 0 0 0 rgba(200, 25, 25, 0.65); transform: scale(1); }
+      55% { box-shadow: 0 0 0 14px rgba(200, 25, 25, 0); transform: scale(1.03); }
+      100% { box-shadow: 0 0 0 0 rgba(200, 25, 25, 0); transform: scale(1); }
+    }
+
+    .cursor-click {
+      position: absolute;
+      right: -18px;
+      bottom: -20px;
+      width: 38px;
+      height: 38px;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+      animation: tapClick 1.6s ease-in-out infinite;
+    }
+
+    @keyframes tapClick {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      45% { transform: translate(-5px, -6px) scale(0.9); }
+    }
+
+    /* Custom Profession Modal */
+    #custom-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(20, 18, 16, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    #custom-modal.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(94vw, 420px);
+      background: var(--paper-card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 6px 6px 0px var(--crimson);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-card input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      background: #fff;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 820px) {
+      .kbd-hint { display: none; }
+      #step-caption { min-width: 120px; max-width: 190px; }
+      #toolbar { top: 8px; left: 8px; right: 8px; padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Controls -->
+  <header id="toolbar">
+    <div class="tb-group">
+      <span class="brand-pill"><span class="brand-dot"></span>@SEGUEADI · R2#1</span>
+      <button class="prof-btn active" data-prof="medico">Médico</button>
+      <button class="prof-btn" data-prof="dentista">Dentista</button>
+      <button class="prof-btn" data-prof="advogado">Advogado</button>
+      <button class="prof-btn" data-prof="harmonizacao">Harmonização</button>
+      <button class="prof-btn" data-prof="estetica">Estética</button>
+      <button class="prof-btn" id="btn-custom-prof">+ Outra</button>
+    </div>
+
+    <div class="tb-group">
+      <button class="action-btn" id="btn-fit" title="Mostrar o mapa completo (Tecla M)">Mapa completo</button>
+      <button class="action-btn" id="btn-reset" title="Voltar para a cena inicial (Tecla R)">Início</button>
+      <button class="action-btn" id="btn-split" title="Guia de enquadramento da metade inferior do Reels">Guia 9:16</button>
+      <button class="action-btn primary" id="btn-clean" title="Esconder controles para gravar tela (Tecla H)">Modo gravação (H)</button>
+    </div>
+  </header>
+
+  <button id="clean-exit">Mostrar controles (H)</button>
+  <div id="watermark">@SEGUEADI</div>
+
+  <!-- Bottom Stepper -->
+  <nav id="bottom-dock" aria-label="Navegação das cenas do mapa mental">
+    <button class="nav-circle" id="btn-prev" title="Passo anterior (Seta esquerda)">←</button>
+    <div id="step-caption">
+      <span id="step-badge">CENA 0 / 11</span>
+      <span id="step-desc">Abertura: Hook + COM / SEM + 3 blocos fechados</span>
+    </div>
+    <button class="nav-next" id="btn-next">Próximo passo →</button>
+    <span class="kbd-hint">Espaço</span>
+  </nav>
+
+  <!-- Interactive Infinite Canvas -->
+  <main id="viewport">
+    <div id="world">
+
+      <!-- RED ARROWS SVG LAYER -->
+      <svg id="arrows-svg" viewBox="0 0 2680 1520">
+        <defs>
+          <marker id="red-arrow" viewBox="0 0 12 12" refX="9.5" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#c81919" />
+          </marker>
+          <marker id="crimson-arrow" viewBox="0 0 12 12" refX="9.5" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.2 6 Z" fill="#8c0e0e" />
+          </marker>
+        </defs>
+
+        <!-- STEP 0 ARROWS: Hero -> COM, SEM, Legacy 2023 (closed), Mystery Pillars 1, 2, 3 -->
+        <path class="arrow-path" data-step="0" marker-end="url(#red-arrow)" d="M 420 562 C 378 562, 372 490, 336 490" />
+        <path class="arrow-path" data-step="0" marker-end="url(#red-arrow)" d="M 420 640 C 378 640, 372 706, 336 706" />
+        <path class="arrow-path dashed" data-step="0" marker-end="url(#crimson-arrow)" d="M 615 705 C 615 758, 615 788, 615 833" />
+
+        <!-- Hero -> 1, 2, 3 -->
+        <path class="arrow-path thick" data-step="0" marker-end="url(#crimson-arrow)" d="M 810 550 C 862 550, 845 284, 905 284" />
+        <path class="arrow-path thick" data-step="0" marker-end="url(#crimson-arrow)" d="M 810 600 C 855 600, 868 600, 905 600" />
+        <path class="arrow-path thick" data-step="0" marker-end="url(#crimson-arrow)" d="M 810 650 C 862 650, 845 914, 905 914" />
+
+        <!-- STEP 2 ARROWS: Planejamento -> Faz errado -> Postar todo dia / Edição cheia -> Cansaço -->
+        <path class="arrow-path" data-step="2" marker-end="url(#red-arrow)" d="M 1175 262 C 1222 262, 1222 141, 1270 141" />
+        <path class="arrow-path" data-step="2" marker-end="url(#red-arrow)" d="M 1520 124 C 1564 124, 1566 84, 1610 84" />
+        <path class="arrow-path" data-step="2" marker-end="url(#red-arrow)" d="M 1520 158 C 1564 158, 1566 180, 1610 180" />
+        <path class="arrow-path thick" data-step="2" marker-end="url(#crimson-arrow)" d="M 1855 84 C 1912 84, 1906 122, 1955 122" />
+        <path class="arrow-path thick" data-step="2" marker-end="url(#crimson-arrow)" d="M 1855 180 C 1912 180, 1906 150, 1955 150" />
+
+        <!-- STEP 3 ARROWS: Planejamento -> Faz certo -> 3 habits -> Básico que funciona -->
+        <path class="arrow-path" data-step="3" marker-end="url(#red-arrow)" d="M 1175 304 C 1222 304, 1222 361, 1270 361" />
+        <path class="arrow-path" data-step="3" marker-end="url(#red-arrow)" d="M 1490 344 C 1538 344, 1540 281, 1585 281" />
+        <path class="arrow-path" data-step="3" marker-end="url(#red-arrow)" d="M 1490 361 C 1538 361, 1540 365, 1585 365" />
+        <path class="arrow-path" data-step="3" marker-end="url(#red-arrow)" d="M 1490 378 C 1538 378, 1540 449, 1585 449" />
+        <path class="arrow-path thick" data-step="3" marker-end="url(#crimson-arrow)" d="M 1855 281 C 1912 281, 1906 348, 1955 348" />
+        <path class="arrow-path thick" data-step="3" marker-end="url(#crimson-arrow)" d="M 1855 365 C 1906 365, 1910 366, 1955 366" />
+        <path class="arrow-path thick" data-step="3" marker-end="url(#crimson-arrow)" d="M 1855 449 C 1912 449, 1906 384, 1955 384" />
+
+        <!-- STEP 4 ARROW: Posicionamento -> Ovelhinhas -->
+        <path class="arrow-path thick" data-step="4" marker-end="url(#crimson-arrow)" d="M 1175 600 C 1220 600, 1230 635, 1270 635" />
+
+        <!-- STEP 5 ARROWS: Ovelhinhas -> Faz errado -> Boneco Instagram -->
+        <path class="arrow-path" data-step="5" marker-end="url(#red-arrow)" d="M 1610 636 C 1650 636, 1656 636, 1690 636" />
+        <path class="arrow-path thick" data-step="5" marker-end="url(#crimson-arrow)" d="M 1970 636 C 2008 636, 2018 636, 2050 636" />
+
+        <!-- STEP 6 ARROWS: Microviralizações -> Pré-requisitos -> Algoritmo com óculos -> Cotas de Alcance -->
+        <path class="arrow-path" data-step="6" marker-end="url(#red-arrow)" d="M 1175 914 C 1216 914, 1224 914, 1260 914" />
+        <path class="arrow-path" data-step="6" marker-end="url(#red-arrow)" d="M 1485 914 C 1520 914, 1526 914, 1555 914" />
+        <path class="arrow-path thick" data-step="6" marker-end="url(#crimson-arrow)" d="M 1810 914 C 1844 914, 1852 914, 1880 914" />
+
+        <!-- STEP 7 ARROW: Cotas de Alcance -> Luta Instagram vs TikTok -->
+        <path class="arrow-path thick" data-step="7" marker-end="url(#crimson-arrow)" d="M 2260 915 C 2292 915, 2302 915, 2330 915" />
+
+        <!-- STEP 8 ARROWS: Volta lá pra setinha "Funcionava só em 2023" + abre o ramo fechado! -->
+        <path class="arrow-path dashed thick" data-step="8" marker-end="url(#crimson-arrow)" d="M 2482 1022 C 2482 1086, 2410 1086, 1690 1086 C 950 1086, 868 1086, 868 968 C 868 908, 838 900, 790 900" />
+        <g class="arrow-label" data-step="8">
+          <rect x="1500" y="1068" width="238" height="32" rx="16" fill="#8c0e0e" stroke="#141210" stroke-width="1.5" />
+          <text x="1619" y="1089" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1.2">↩ VOLTA PARA 2023</text>
+        </g>
+        <path class="arrow-path thick" data-step="8" marker-end="url(#crimson-arrow)" d="M 615 960 C 615 992, 615 1002, 615 1025" />
+
+        <!-- STEP 9 ARROW: 2023 aberto -> Prints Dr. Tiago & Dra. Priscila -->
+        <path class="arrow-path thick" data-step="9" marker-end="url(#crimson-arrow)" d="M 830 1126 C 895 1126, 882 1295, 945 1295" />
+
+        <!-- STEP 10 ARROW: Prints -> Meta 30 pessoas -->
+        <path class="arrow-path thick" data-step="10" marker-end="url(#crimson-arrow)" d="M 1525 1295 C 1568 1295, 1580 1295, 1620 1295" />
+
+        <!-- STEP 11 ARROW: Meta 30 -> Clica no botão de Saiba Mais! -->
+        <path class="arrow-path thick" data-step="11" marker-end="url(#crimson-arrow)" d="M 2090 1295 C 2135 1295, 2145 1295, 2185 1295" />
+      </svg>
+
+      <!-- ===================== SCENE 0: HOOK ===================== -->
+
+      <!-- COM -->
+      <section class="node" id="node-com" data-step="0">
+        <div class="pill-head pill-com">✓ COM</div>
+        <ul class="check-list">
+          <li><span class="ic-ok">✓</span><span>Celular</span></li>
+          <li><span class="ic-ok">✓</span><span>Gravando 1 vez na semana</span></li>
+        </ul>
+      </section>
+
+      <!-- SEM -->
+      <section class="node" id="node-sem" data-step="0">
+        <div class="pill-head pill-sem">✕ SEM</div>
+        <ul class="check-list">
+          <li><span class="ic-no">✕</span><span>Trendzinha</span></li>
+          <li><span class="ic-no">✕</span><span>Tráfego pago sem retorno</span></li>
+          <li><span class="ic-no">✕</span><span>Postar todo dia</span></li>
+        </ul>
+      </section>
+
+      <!-- HERO CENTER -->
+      <section class="node" id="node-hero" data-step="0">
+        <div class="hero-top-row">
+          <span class="hero-eyebrow">Mapa Mental · 2027</span>
+          <span class="hero-handle">@SEGUEADI</span>
+        </div>
+        <h1 id="hero-title">
+          CRESCENDO PERFIL DE <span class="prof-highlight" id="prof-slot">MÉDICO</span> DO 0 AO CARNAVAL
+        </h1>
+        <div class="hero-sub">Os 3 blocos na ordem certa</div>
+      </section>
+
+      <!-- FUNCIONAVA SÓ EM 2023 (Visible in Step 0, CLOSED until Step 8) -->
+      <section class="node clickable" id="node-legacy2023" data-step="0" data-jump="8" title="Abre na Cena 8">
+        <div class="legacy-top">
+          <span class="legacy-tag">Armadilha comum</span>
+          <span class="lock-pill" id="legacy-lock-label">🔒 Setinhas fechadas</span>
+        </div>
+        <div class="legacy-title">Funcionava só em 2023</div>
+        <div class="legacy-sub" id="legacy-sub-text">Ramo recolhido · voltamos aqui já já</div>
+      </section>
+
+      <!-- ORDER MYSTERY TAG -->
+      <div class="node" id="node-order-hint" data-step="0">A ordem importa ↓</div>
+
+      <!-- 3 MYSTERIOUS PILLARS (Visible locked in Step 0, reveal titles in Step 1) -->
+      <section class="node pillar-node mystery clickable" id="node-p1" data-step="0" data-jump="2" title="Clique para abrir Planejamento">
+        <div class="pillar-head">
+          <span class="pillar-num">1</span>
+          <span class="pillar-status" id="p1-badge">🔒 Bloco 1</span>
+        </div>
+        <div class="pillar-title-secret">
+          <span class="redact-bar"></span>
+          <span class="secret-q">???</span>
+        </div>
+        <div class="pillar-title-real">Planejamento</div>
+      </section>
+
+      <section class="node pillar-node mystery clickable" id="node-p2" data-step="0" data-jump="4" title="Clique para abrir Posicionamento">
+        <div class="pillar-head">
+          <span class="pillar-num">2</span>
+          <span class="pillar-status" id="p2-badge">🔒 Bloco 2</span>
+        </div>
+        <div class="pillar-title-secret">
+          <span class="redact-bar"></span>
+          <span class="secret-q">???</span>
+        </div>
+        <div class="pillar-title-real">Posicionamento</div>
+      </section>
+
+      <section class="node pillar-node mystery clickable" id="node-p3" data-step="0" data-jump="6" title="Clique para abrir Microviralizações">
+        <div class="pillar-head">
+          <span class="pillar-num">3</span>
+          <span class="pillar-status" id="p3-badge">🔒 Bloco 3</span>
+        </div>
+        <div class="pillar-title-secret">
+          <span class="redact-bar"></span>
+          <span class="secret-q">???</span>
+        </div>
+        <div class="pillar-title-real">Microviralizações</div>
+      </section>
+
+      <!-- ===================== SCENE 2: PLANEJAMENTO ERRADO ===================== -->
+      <section class="node mini-card" id="node-p1-wrong" data-step="2">
+        <span class="tag-wrong">✕ Faz errado</span>
+        <div class="desiste-badge">→ Desiste</div>
+      </section>
+
+      <section class="node mini-card" id="node-p1-wrong-a" data-step="2">
+        <span class="tag-wrong">Erro 1</span>
+        <div class="leaf-title">Postar todo dia</div>
+      </section>
+
+      <section class="node mini-card" id="node-p1-wrong-b" data-step="2">
+        <span class="tag-wrong">Erro 2</span>
+        <div class="leaf-title">Edição cheia de efeitos</div>
+      </section>
+
+      <section class="node mini-card" id="node-p1-wrong-res" data-step="2">
+        <div class="eq-sign">Resultado</div>
+        <div class="res-big">= CANSAÇO!<br />INSUSTENTÁVEL.</div>
+      </section>
+
+      <!-- ===================== SCENE 3: PLANEJAMENTO CERTO ===================== -->
+      <section class="node mini-card" id="node-p1-right" data-step="3">
+        <span class="tag-right">✓ Faz certo</span>
+        <div class="leaf-title" style="color: var(--green-ok); font-size: 18px;">Ritmo possível</div>
+      </section>
+
+      <section class="node mini-card" id="node-p1-right-1" data-step="3">
+        <div class="leaf-title">Escolher um dia para gravar</div>
+      </section>
+
+      <section class="node mini-card" id="node-p1-right-2" data-step="3">
+        <div class="leaf-title">Sempre no mesmo cenário</div>
+      </section>
+
+      <section class="node mini-card" id="node-p1-right-3" data-step="3">
+        <div class="leaf-title">Edição simples</div>
+      </section>
+
+      <section class="node mini-card" id="node-p1-right-res" data-step="3">
+        <div class="eq-sign" style="color: #ffb8b8;">Resultado</div>
+        <div class="res-big">= BÁSICO QUE<br /><span class="serif-italic" style="color: #ff6b6b; font-size: 23px;">FUNCIONA</span></div>
+      </section>
+
+      <!-- ===================== SCENE 4: POSICIONAMENTO (OVELHINHAS + 1 VERMELHA) ===================== -->
+      <section class="node" id="node-p2-sheep" data-step="4">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span class="tag-wrong" style="color: var(--ink);">Sair do rebanho</span>
+          <span style="font-size:10.5px; font-weight:800; color:var(--crimson); background:var(--red-soft); padding:2px 8px; border-radius:999px;">Destaque único</span>
+        </div>
+
+        <!-- Hand-sketched editorial SVG: several sketchy white sheep + 1 bold crimson sheep -->
+        <svg viewBox="0 0 300 135" width="100%" height="135" aria-label="Várias ovelhinhas rabiscadas e apenas uma vermelha em destaque">
+          <!-- Subtle pasture scribble lines -->
+          <path d="M 10 120 Q 75 116 145 120 T 292 119" fill="none" stroke="#d9cfc2" stroke-width="2" stroke-linecap="round" />
+
+          <!-- Reusable Sketchy White Sheep Group -->
+          <defs>
+            <g id="sheep-white">
+              <!-- Legs -->
+              <path d="M -11 10 L -12 22 M -5 11 L -5 22 M 6 11 L 7 22 M 12 10 L 13 22" stroke="#5b534b" stroke-width="2" stroke-linecap="round" />
+              <!-- Fluffy scribbled wool body -->
+              <path d="M -18 2 C -22 -6, -14 -14, -6 -12 C -2 -18, 8 -17, 12 -11 C 21 -12, 24 -2, 19 4 C 22 10, 14 14, 7 11 C 2 15, -7 14, -11 10 C -19 12, -22 6, -18 2 Z" fill="#ffffff" stroke="#5b534b" stroke-width="1.9" stroke-linejoin="round" />
+              <!-- Inner wool scribble -->
+              <path d="M -9 -2 C -6 -6, -1 -4, 2 -7 C 6 -4, 9 -7, 11 -2" fill="none" stroke="#b9afa4" stroke-width="1.3" stroke-linecap="round" />
+              <!-- Head facing left -->
+              <ellipse cx="-21" cy="-2" rx="7" ry="5.5" fill="#f3ede4" stroke="#5b534b" stroke-width="1.8" />
+              <path d="M -17 -6 Q -14 -10 -12 -6" fill="#f3ede4" stroke="#5b534b" stroke-width="1.5" />
+              <circle cx="-23.5" cy="-3" r="1.2" fill="#3a342e" />
+            </g>
+          </defs>
+
+          <!-- Background row of sketchy white sheep -->
+          <use href="#sheep-white" transform="translate(46, 52) scale(0.82)" opacity="0.88" />
+          <use href="#sheep-white" transform="translate(104, 46) scale(0.84)" opacity="0.92" />
+          <use href="#sheep-white" transform="translate(162, 54) scale(0.82)" opacity="0.88" />
+          <use href="#sheep-white" transform="translate(262, 52) scale(0.8)" opacity="0.85" />
+
+          <!-- Foreground white sheep -->
+          <use href="#sheep-white" transform="translate(58, 96) scale(0.95)" />
+          <use href="#sheep-white" transform="translate(124, 98) scale(0.95)" />
+          <use href="#sheep-white" transform="translate(264, 98) scale(0.92)" />
+
+          <!-- Hand-drawn red highlight halo behind the ONE RED SHEEP -->
+          <ellipse cx="198" cy="86" rx="41" ry="34" fill="#fcecec" stroke="#c81919" stroke-width="2" stroke-dasharray="6 4" />
+
+          <!-- THE ONE RED SHEEP (proud, facing forward/right, standing out!) -->
+          <g transform="translate(196, 86) scale(1.16)">
+            <path d="M -12 10 L -13 23 M -5 11 L -5 23 M 6 11 L 7 23 M 12 10 L 13 23" stroke="#141210" stroke-width="2.3" stroke-linecap="round" />
+            <path d="M -19 2 C -23 -7, -15 -15, -6 -13 C -2 -19, 9 -18, 13 -12 C 22 -13, 25 -2, 20 4 C 23 11, 15 15, 7 12 C 2 16, -8 15, -12 11 C -20 13, -23 6, -19 2 Z" fill="#b81414" stroke="#141210" stroke-width="2" stroke-linejoin="round" />
+            <path d="M -9 -3 C -6 -7, -1 -4, 3 -8 C 7 -4, 10 -7, 12 -2" fill="none" stroke="#ff9d9d" stroke-width="1.5" stroke-linecap="round" />
+            <!-- Head turned proudly -->
+            <ellipse cx="22" cy="-3" rx="7.5" ry="6" fill="#8c0e0e" stroke="#141210" stroke-width="2" />
+            <path d="M 18 -8 Q 14 -12 12 -7" fill="#8c0e0e" stroke="#141210" stroke-width="1.7" />
+            <circle cx="24.5" cy="-4" r="1.4" fill="#ffffff" />
+            <!-- Little crown / sparkle above red sheep -->
+            <path d="M 16 -17 L 19 -24 L 22 -18 L 26 -24 L 28 -16 Z" fill="#c81919" stroke="#141210" stroke-width="1.3" stroke-linejoin="round" />
+          </g>
+        </svg>
+
+        <div style="font-size:12.5px; font-weight:800; color:var(--ink); text-align:center;">
+          Quem atrair + <span class="serif-italic" style="color:var(--crimson); font-size:14.5px;">como ser lembrado</span>
+        </div>
+      </section>
+
+      <!-- ===================== SCENE 5: POSICIONAMENTO ERRADO + BONECO INSTAGRAM ===================== -->
+      <section class="node mini-card" id="node-p2-wrong" data-step="5">
+        <span class="tag-wrong">✕ Faz errado</span>
+        <div class="leaf-title" style="font-size:17px; margin-top:4px;">Não consegue manter a pessoa</div>
+        <span class="sub-pill">Sai nos 3 primeiros segundos</span>
+      </section>
+
+      <section class="node" id="node-p2-ig" data-step="5">
+        <div style="font-size:10.5px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--crimson);">
+          O que acontece nos bastidores do app
+        </div>
+        <div class="ig-eq-row">
+          <!-- Custom SVG Boneco Instagram (grumpy character with IG head!) -->
+          <div style="display:flex; flex-direction:column; align-items:center; gap:4px; flex-shrink:0;">
+            <svg viewBox="0 0 92 104" width="84" height="94" aria-label="Boneco Instagram reprovando conteúdo">
+              <!-- Body -->
+              <path d="M 46 60 L 46 82" stroke="#141210" stroke-width="4" stroke-linecap="round" />
+              <!-- Legs -->
+              <path d="M 46 82 L 34 98 M 46 82 L 58 98" stroke="#141210" stroke-width="3.8" stroke-linecap="round" />
+              <!-- Crossed/Grumpy Arms + red thumbs down -->
+              <path d="M 46 66 L 24 72 M 46 66 L 68 62" stroke="#141210" stroke-width="3.6" stroke-linecap="round" />
+              <!-- Red X sign in right hand -->
+              <circle cx="75" cy="57" r="10" fill="#c81919" stroke="#141210" stroke-width="1.8" />
+              <path d="M 71 53 L 79 61 M 79 53 L 71 61" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
+              <!-- Instagram Head -->
+              <defs>
+                <linearGradient id="igGrad" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#f58529" />
+                  <stop offset="50%" stop-color="#dd2a7b" />
+                  <stop offset="100%" stop-color="#8134af" />
+                </linearGradient>
+              </defs>
+              <rect x="20" y="10" width="52" height="52" rx="14" fill="url(#igGrad)" stroke="#141210" stroke-width="2.4" />
+              <rect x="26" y="16" width="40" height="40" rx="10" fill="none" stroke="#fff" stroke-width="2.6" />
+              <!-- Angry eyebrows + lens eyes -->
+              <path d="M 32 28 L 41 32 M 60 28 L 51 32" stroke="#fff" stroke-width="2.6" stroke-linecap="round" />
+              <circle cx="38" cy="36" r="3" fill="#fff" />
+              <circle cx="54" cy="36" r="3" fill="#fff" />
+              <!-- Frown mouth -->
+              <path d="M 38 48 Q 46 42 54 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+            <span style="font-size:11px; font-weight:800; color:var(--ink);">Instagram</span>
+          </div>
+
+          <span class="eq-op">=</span>
+          <div class="ig-box-mid">Conteúdo<br />ruim</div>
+          <span class="eq-op">=</span>
+          <div class="ig-box-restrict">⛔ RESTRIÇÃO<br />DE ALCANCE</div>
+        </div>
+      </section>
+
+      <!-- ===================== SCENE 6: MICROVIRALIZAÇÕES -> PRÉ-REQUISITOS -> ALGORITMO COM ÓCULOS -> COTAS ===================== -->
+      <section class="node mini-card" id="node-p3-prereq" data-step="6">
+        <span class="tag-wrong">Etapa 1</span>
+        <div class="leaf-title" style="font-size:18px; margin-bottom:6px;">Pré-requisitos</div>
+        <div style="font-size:12px; font-weight:700; color:var(--ink-soft); line-height:1.45;">
+          ✓ Gancho nos 3s<br />
+          ✓ Retenção alta<br />
+          ✓ Sinais no vídeo
+        </div>
+      </section>
+
+      <section class="node" id="node-p3-algo" data-step="6">
+        <span style="font-size:10px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--crimson);">Confere seu vídeo</span>
+        <!-- Custom SVG Algorithm with Glasses -->
+        <svg viewBox="0 0 150 105" width="142" height="100" aria-label="Algoritmo de óculos analisando vídeo">
+          <!-- Antenna -->
+          <line x1="75" y1="10" x2="75" y2="23" stroke="#141210" stroke-width="2.6" stroke-linecap="round" />
+          <circle cx="75" cy="8" r="4.5" fill="#c81919" stroke="#141210" stroke-width="2" />
+          <!-- Robot / Brain Head -->
+          <rect x="34" y="23" width="82" height="60" rx="16" fill="#faf6f0" stroke="#141210" stroke-width="2.5" />
+          <!-- Ear bolts -->
+          <rect x="26" y="42" width="8" height="20" rx="3" fill="#8c0e0e" stroke="#141210" stroke-width="2" />
+          <rect x="116" y="42" width="8" height="20" rx="3" fill="#8c0e0e" stroke="#141210" stroke-width="2" />
+          <!-- Stylish Round Red-Rimmed Glasses -->
+          <circle cx="57" cy="49" r="14" fill="#ffffff" stroke="#8c0e0e" stroke-width="3.6" />
+          <circle cx="93" cy="49" r="14" fill="#ffffff" stroke="#8c0e0e" stroke-width="3.6" />
+          <path d="M 71 49 Q 75 45 79 49" fill="none" stroke="#8c0e0e" stroke-width="3.4" />
+          <!-- Glint on glasses -->
+          <path d="M 50 42 L 54 39 M 86 42 L 90 39" stroke="#e5b2b2" stroke-width="2" stroke-linecap="round" />
+          <!-- Focused pupils -->
+          <circle cx="59" cy="50" r="4" fill="#141210" />
+          <circle cx="95" cy="50" r="4" fill="#141210" />
+          <!-- Analytical mouth -->
+          <path d="M 66 71 L 84 71" stroke="#141210" stroke-width="2.6" stroke-linecap="round" />
+          <!-- Magnifying Glass / Check badge on right -->
+          <circle cx="127" cy="79" r="13" fill="#8c0e0e" stroke="#141210" stroke-width="2" />
+          <path d="M 121 79 L 125.5 83.5 L 134 74.5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="leaf-title" style="font-size:16.5px;">Algoritmo analisa</div>
+      </section>
+
+      <!-- INFOGRÁFICO COTAS DE ALCANCE + ALCANCE EXTRA -->
+      <section class="node" id="node-p3-cotas" data-step="6">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:11px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--crimson);">Infográfico · Reserva Diária</span>
+          <span style="font-size:10.5px; font-weight:800; background:var(--crimson); color:#fff; padding:2px 8px; border-radius:999px;">+ ALCANCE EXTRA</span>
+        </div>
+        <div style="font-size:20px; font-weight:800; letter-spacing:-0.025em; margin-top:4px;">Cotas de Alcance</div>
+
+        <!-- Stacked Distribution Bar -->
+        <div class="quota-bar-wrap">
+          <div class="quota-normal">Base</div>
+          <div class="quota-extra">▲ COTA DE ALCANCE EXTRA</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:700; color:var(--ink-soft); margin-top:4px;">
+          <span>Seus seguidores</span>
+          <span style="color:var(--crimson); font-weight:800;">Liberado todo dia p/ perfis pequenos</span>
+        </div>
+
+        <!-- 5 Extra Quota Tickets -->
+        <div class="quota-slots">
+          <div class="quota-slot"><span>▲</span>Cota 1</div>
+          <div class="quota-slot"><span>▲</span>Cota 2</div>
+          <div class="quota-slot"><span>▲</span>Cota 3</div>
+          <div class="quota-slot"><span>▲</span>Cota 4</div>
+          <div class="quota-slot"><span>▲</span>Cota +</div>
+        </div>
+
+        <div class="quota-footer">Começar do zero hoje = <span style="color:#ff8a8a;">VANTAGEM</span></div>
+      </section>
+
+      <!-- ===================== SCENE 7: LUTA INSTAGRAM VS TIKTOK ===================== -->
+      <section class="node" id="node-p3-fight" data-step="7">
+        <span style="font-size:10px; font-weight:800; letter-spacing:0.16em; text-transform:uppercase; color:#ff9c9c;">Guerra por atenção</span>
+
+        <!-- SVG Battle: Instagram vs TikTok with boxing gloves -->
+        <svg viewBox="0 0 260 116" width="256" height="114" aria-label="Luta das logos Instagram contra TikTok">
+          <!-- Subtle ring glow -->
+          <ellipse cx="130" cy="98" rx="108" ry="12" fill="rgba(255,255,255,0.08)" />
+
+          <!-- INSTAGRAM FIGHTER (Left) -->
+          <g transform="translate(20, 22) rotate(-7 32 32)">
+            <defs>
+              <linearGradient id="igFight" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0%" stop-color="#feda75" />
+                <stop offset="35%" stop-color="#fa7e1e" />
+                <stop offset="68%" stop-color="#d62976" />
+                <stop offset="100%" stop-color="#962fbf" />
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="60" height="60" rx="16" fill="url(#igFight)" stroke="#fff" stroke-width="2.4" />
+            <rect x="9" y="9" width="42" height="42" rx="11" fill="none" stroke="#fff" stroke-width="3.2" />
+            <circle cx="30" cy="30" r="10.5" fill="none" stroke="#fff" stroke-width="3.2" />
+            <circle cx="42" cy="18" r="2.8" fill="#fff" />
+            <!-- Boxing Glove punching right -->
+            <ellipse cx="73" cy="36" rx="15" ry="11.5" fill="#d91e1e" stroke="#fff" stroke-width="2" />
+            <rect x="57" y="30" width="8" height="12" rx="3" fill="#ffffff" />
+          </g>
+
+          <!-- IMPACT BOLT + VS -->
+          <g transform="translate(130, 54)">
+            <polygon points="0,-32 10,-12 28,-16 14,2 24,22 2,14 -12,30 -10,8 -28,4 -12,-10" fill="#c81919" stroke="#fff" stroke-width="2" />
+            <text x="0" y="6" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" letter-spacing="0.5">VS</text>
+          </g>
+
+          <!-- TIKTOK FIGHTER (Right) -->
+          <g transform="translate(178, 22) rotate(7 32 32)">
+            <rect x="0" y="0" width="60" height="60" rx="16" fill="#0b0b0c" stroke="#25f4ee" stroke-width="2.4" />
+            <!-- TikTok Music Note (cyan + magenta + white offset) -->
+            <path d="M 35 15 L 35 37 A 8.5 8.5 0 1 1 28 29" fill="none" stroke="#25f4ee" stroke-width="4.2" stroke-linecap="round" transform="translate(-2.2, -1.5)" />
+            <path d="M 35 16 C 37 22, 41 24, 46 24" fill="none" stroke="#25f4ee" stroke-width="4.2" stroke-linecap="round" transform="translate(-2.2, -1.5)" />
+            <path d="M 35 15 L 35 37 A 8.5 8.5 0 1 1 28 29" fill="none" stroke="#fe2c55" stroke-width="4.2" stroke-linecap="round" transform="translate(2.2, 1.5)" />
+            <path d="M 35 16 C 37 22, 41 24, 46 24" fill="none" stroke="#fe2c55" stroke-width="4.2" stroke-linecap="round" transform="translate(2.2, 1.5)" />
+            <path d="M 35 15 L 35 37 A 8.5 8.5 0 1 1 28 29" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+            <path d="M 35 16 C 37 22, 41 24, 46 24" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+            <!-- Boxing Glove punching left -->
+            <ellipse cx="-13" cy="36" rx="15" ry="11.5" fill="#25f4ee" stroke="#141210" stroke-width="2" />
+            <rect x="-4" y="30" width="8" height="12" rx="3" fill="#fe2c55" />
+          </g>
+        </svg>
+
+        <div style="font-size:13px; font-weight:800; line-height:1.25;">
+          Instagram vs. TikTok
+          <div style="font-size:11px; font-weight:600; color:#d8cfc6; margin-top:3px;">Por isso o alcance extra existe hoje</div>
+        </div>
+      </section>
+
+      <!-- ===================== SCENE 8: RAMO 2023 ABERTO ===================== -->
+      <section class="node" id="node-legacy2023-open" data-step="8">
+        <div style="font-size:11px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--crimson); margin-bottom:8px;">
+          O que travou no algoritmo antigo
+        </div>
+        <ul class="check-list">
+          <li><span class="ic-no">✕</span><span style="text-decoration:line-through; color:var(--ink-soft);">Fórmulas antigas de 2023 sem microviralização</span></li>
+          <li><span class="ic-no">✕</span><span style="text-decoration:line-through; color:var(--ink-soft);">Postar sem gancho esperando o alcance cair do céu</span></li>
+        </ul>
+        <span class="stamp-obsolete">NÃO FUNCIONA MAIS EM 2027</span>
+      </section>
+
+      <!-- ===================== SCENE 9: PRINTS EDITOR (DR. TIAGO & DRA. PRISCILA) ===================== -->
+      <section class="node" id="node-prints" data-step="9">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:11px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--crimson);">Provas · Espaço para o Editor</span>
+          <span style="font-size:10.5px; font-weight:800; color:var(--ink-soft);">Subir prints aqui na edição</span>
+        </div>
+        <div class="prints-grid">
+          <div class="print-frame">
+            <div style="font-size:15px; font-weight:800; letter-spacing:-0.02em;">Dr. Tiago <span style="font-weight:600; color:var(--ink-muted); font-size:12px;">(Oftalmo)</span></div>
+            <div class="print-dropzone">
+              <span class="print-drop-badge">Print · Editor</span>
+              <span style="font-size:11.5px; font-weight:700; color:var(--ink-muted);">Inserir print do perfil<br />Dr. Tiago aqui</span>
+            </div>
+            <div class="print-stat">+250 mil seguidores · 4 meses</div>
+          </div>
+          <div class="print-frame">
+            <div style="font-size:15px; font-weight:800; letter-spacing:-0.02em;">Dra. Priscila <span style="font-weight:600; color:var(--ink-muted); font-size:12px;">(Dir. Imobiliário)</span></div>
+            <div class="print-dropzone">
+              <span class="print-drop-badge">Print · Editor</span>
+              <span style="font-size:11.5px; font-weight:700; color:var(--ink-muted);">Inserir print do perfil<br />Dra. Priscila aqui</span>
+            </div>
+            <div class="print-stat">+5M views · quase 200 mil seg.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== SCENE 10: INFOGRÁFICO META 30 PESSOAS ===================== -->
+      <section class="node" id="node-meta30" data-step="10">
+        <div>
+          <span style="font-size:10.5px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:var(--crimson);">Infográfico · Meta da Diandra</span>
+          <div class="meta-head-row">
+            <span class="meta-big-num">30</span>
+            <div>
+              <div style="font-size:18px; font-weight:800; letter-spacing:-0.025em; line-height:1.1;">profissionais até o Carnaval</div>
+              <div style="font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-top:2px;">batendo o 1º vídeo de até <strong style="color:var(--crimson);">100 mil views</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 30 People Grid (populated via JS with staggered reveal!) -->
+        <div class="meta-people-grid" id="meta-people-grid" aria-label="30 profissionais representados visualmente"></div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--red-soft); border:1.5px solid var(--red-border); border-radius:9px; padding:8px 12px;">
+          <span style="font-size:11.5px; font-weight:800; color:var(--crimson);">Aula gratuita no ar até bater a meta</span>
+          <span style="font-size:11.5px; font-weight:800; color:var(--ink);">0 → 30</span>
+        </div>
+      </section>
+
+      <!-- ===================== SCENE 11: CTA SAIBA MAIS ===================== -->
+      <section class="node" id="node-cta" data-step="11">
+        <span style="font-size:11px; font-weight:800; letter-spacing:0.16em; text-transform:uppercase; color:#ffb8b8;">Próximo passo agora</span>
+        <div style="font-size:21px; font-weight:800; line-height:1.15; letter-spacing:-0.025em;">
+          Clica no botão de<br /><span class="serif-italic" style="color:#ff7070; font-size:26px;">Saiba Mais!</span>
+        </div>
+        <div class="saiba-btn-visual">
+          <span>SAIBA MAIS</span>
+          <span>→</span>
+          <!-- Animated Hand Cursor -->
+          <svg class="cursor-click" viewBox="0 0 36 36" fill="none">
+            <path d="M 10 5 L 28 19 L 19 20.5 L 23.5 30 L 19.5 32 L 15 22.5 L 10 27 Z" fill="#ffffff" stroke="#141210" stroke-width="2.2" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div style="font-size:12px; font-weight:600; color:#d7cec5;">Dá o play na aula gratuita com os 3 blocos</div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Custom Profession Modal -->
+  <div id="custom-modal" role="dialog" aria-modal="true" aria-label="Personalizar profissão">
+    <div class="modal-card">
+      <div style="font-size:11px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--crimson);">Personalizar título central</div>
+      <div style="font-size:17px; font-weight:800; letter-spacing:-0.02em;">Qual profissão ou nicho colocar?</div>
+      <input type="text" id="custom-prof-input" placeholder="Ex: PSICÓLOGO, NUTRICIONISTA, ARQUITETO..." maxlength="40" />
+      <div style="font-size:11.5px; color:var(--ink-soft);">Vai aparecer como: <strong>CRESCENDO PERFIL DE [TEXTO] DO 0 AO CARNAVAL</strong></div>
+      <div class="modal-actions">
+        <button class="action-btn" id="custom-cancel">Cancelar</button>
+        <button class="action-btn primary" id="custom-apply">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PROFESSIONS = {
+        medico: {
+          label: 'Médico',
+          html: 'CRESCENDO PERFIL DE <span class="prof-highlight">MÉDICO</span> DO 0 AO CARNAVAL'
+        },
+        dentista: {
+          label: 'Dentista',
+          html: 'CRESCENDO PERFIL DE <span class="prof-highlight">DENTISTA</span> DO 0 AO CARNAVAL'
+        },
+        advogado: {
+          label: 'Advogado',
+          html: 'CRESCENDO PERFIL DE <span class="prof-highlight">ADVOGADO</span> DO 0 AO CARNAVAL'
+        },
+        harmonizacao: {
+          label: 'Harmonização',
+          html: 'CRESCENDO PERFIL DE <span class="prof-highlight">HARMONIZAÇÃO</span> DO 0 AO CARNAVAL'
+        },
+        estetica: {
+          label: 'Estética',
+          html: 'CRESCENDO PERFIL NA <span class="prof-highlight">ESTÉTICA</span> DO 0 AO CARNAVAL'
+        }
+      };
+
+      // 12 choreography beats (0..11) synced 1:1 with R2#1 spoken copy + camera framing boxes
+      const STEPS = [
+        {
+          label: 'Hook inicial: Título + COM / SEM + 2023 fechado + 1, 2, 3 misteriosos',
+          cam: { x: 20, y: 155, w: 1205, h: 830 }
+        },
+        {
+          label: 'Revela os 3 blocos: 1. Planejamento · 2. Posicionamento · 3. Microviralizações',
+          cam: { x: 375, y: 165, w: 860, h: 835 }
+        },
+        {
+          label: '1. Planejamento (Errado): Postar todo dia + efeitos = CANSAÇO! INSUSTENTÁVEL.',
+          cam: { x: 875, y: 20, w: 1410, h: 350 }
+        },
+        {
+          label: '1. Planejamento (Certo): 1 dia · mesmo cenário · edição simples = BÁSICO QUE FUNCIONA',
+          cam: { x: 875, y: 30, w: 1410, h: 480 }
+        },
+        {
+          label: '2. Posicionamento: Ovelhinhas rabiscadas + 1 ovelhinha vermelha',
+          cam: { x: 870, y: 475, w: 790, h: 325 }
+        },
+        {
+          label: '2. Posicionamento (Errado): Não mantém nos 3s → Instagram = restrição de alcance',
+          cam: { x: 1245, y: 485, w: 1290, h: 305 }
+        },
+        {
+          label: '3. Microviralizações: Pré-requisitos → Algoritmo de óculos → Infográfico Cotas de Alcance',
+          cam: { x: 880, y: 760, w: 1425, h: 315 }
+        },
+        {
+          label: 'Luta das logos: Instagram vs. TikTok (por que o alcance extra existe)',
+          cam: { x: 1850, y: 760, w: 815, h: 305 }
+        },
+        {
+          label: 'Volta para a setinha "Funcionava só em 2023" e abre o ramo fechado',
+          cam: { x: 335, y: 785, w: 585, h: 430 }
+        },
+        {
+          label: 'Espaço para prints do editor: Dr. Tiago (+250k) e Dra. Priscila (+5M views)',
+          cam: { x: 880, y: 1110, w: 710, h: 375 }
+        },
+        {
+          label: 'Infográfico da meta: 30 profissionais batendo 100 mil views até o Carnaval',
+          cam: { x: 1555, y: 1105, w: 590, h: 380 }
+        },
+        {
+          label: 'CTA final: Clica no botão de Saiba Mais!',
+          cam: { x: 1600, y: 1110, w: 1040, h: 375 }
+        }
+      ];
+
+      const FULL_CAM = { x: 15, y: 15, w: 2645, h: 1475 };
+
+      let currentStep = 0;
+      let isFullView = false;
+      let camState = { tx: 0, ty: 0, scale: 1 };
+      let isDragging = false;
+      let dragStart = { x: 0, y: 0, tx: 0, ty: 0 };
+
+      const viewport = document.getElementById('viewport');
+      const world = document.getElementById('world');
+      const heroTitle = document.getElementById('hero-title');
+      const stepBadge = document.getElementById('step-badge');
+      const stepDesc = document.getElementById('step-desc');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnFit = document.getElementById('btn-fit');
+      const btnReset = document.getElementById('btn-reset');
+      const btnSplit = document.getElementById('btn-split');
+      const btnClean = document.getElementById('btn-clean');
+      const cleanExit = document.getElementById('clean-exit');
+      const legacyNode = document.getElementById('node-legacy2023');
+      const legacyLockLabel = document.getElementById('legacy-lock-label');
+      const legacySubText = document.getElementById('legacy-sub-text');
+      const pillars = [
+        { el: document.getElementById('node-p1'), badge: document.getElementById('p1-badge'), num: 1 },
+        { el: document.getElementById('node-p2'), badge: document.getElementById('p2-badge'), num: 2 },
+        { el: document.getElementById('node-p3'), badge: document.getElementById('p3-badge'), num: 3 }
+      ];
+
+      // Build 30 people icons inside Meta 30 infographic
+      const peopleGrid = document.getElementById('meta-people-grid');
+      for (let i = 0; i < 30; i++) {
+        const div = document.createElement('div');
+        div.className = 'person-dot';
+        div.style.transitionDelay = (i * 22) + 'ms';
+        div.innerHTML = `
+          <svg viewBox="0 0 24 26" width="22" height="24" fill="currentColor">
+            <circle cx="12" cy="6.5" r="4.5" />
+            <path d="M 4 23 C 4 16.5, 7.5 13, 12 13 C 16.5 13, 20 16.5, 20 23 Z" />
+          </svg>
+        `;
+        peopleGrid.appendChild(div);
+      }
+
+      // Prepare SVG stroke lengths for live drawing animation
+      const arrowPaths = Array.from(document.querySelectorAll('.arrow-path'));
+      arrowPaths.forEach((p) => {
+        if (!p.classList.contains('dashed')) {
+          const len = p.getTotalLength();
+          p.dataset.len = String(len);
+          p.style.strokeDasharray = String(len);
+          p.style.strokeDashoffset = String(len);
+        }
+      });
+
+      const arrowLabels = Array.from(document.querySelectorAll('.arrow-label'));
+      const allNodes = Array.from(document.querySelectorAll('.node'));
+
+      function applyTransform(instant) {
+        if (instant) {
+          world.classList.add('no-anim');
+        } else {
+          world.classList.remove('no-anim');
+        }
+        world.style.transform = `translate3d(${camState.tx}px, ${camState.ty}px, 0) scale(${camState.scale})`;
+      }
+
+      function focusBox(box, instant) {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const isClean = document.body.classList.contains('clean-mode');
+        const isSplit = document.body.classList.contains('split-guide');
+
+        let padTop = isClean ? 26 : 82;
+        let padBottom = isClean ? 28 : 88;
+        let padSide = 28;
+
+        let targetW = vw - padSide * 2;
+        let targetH = vh - padTop - padBottom;
+        let offsetX = padSide;
+        let offsetY = padTop;
+
+        if (isSplit) {
+          targetW = Math.min(vw * 0.9, 640);
+          targetH = Math.min(vh * 0.6, 490);
+          offsetX = (vw - targetW) / 2;
+          offsetY = vh * 0.52 - targetH / 2;
+        }
+
+        const scale = Math.min(targetW / box.w, targetH / box.h, 1.38);
+        const tx = offsetX + (targetW - box.w * scale) / 2 - box.x * scale;
+        const ty = offsetY + (targetH - box.h * scale) / 2 - box.y * scale;
+
+        camState = { tx, ty, scale };
+        applyTransform(instant);
+      }
+
+      function renderStep(step, instantCamera) {
+        currentStep = Math.max(0, Math.min(STEPS.length - 1, step));
+        isFullView = false;
+        btnFit.classList.remove('active-toggle');
+
+        // Nodes visibility
+        allNodes.forEach((node) => {
+          const req = Number(node.dataset.step || 0);
+          if (req <= currentStep) {
+            node.classList.add('visible');
+          } else {
+            node.classList.remove('visible');
+          }
+        });
+
+        // Pillars 1, 2, 3 mystery state (locked on Step 0, unlocked on Step 1+)
+        pillars.forEach(({ el, badge, num }) => {
+          if (currentStep >= 1) {
+            el.classList.remove('mystery');
+            badge.textContent = 'Bloco ' + num;
+          } else {
+            el.classList.add('mystery');
+            badge.textContent = '🔒 Bloco ' + num;
+          }
+        });
+
+        // Legacy 2023 lock state (closed Steps 0..7, unlocked Step 8+)
+        if (currentStep >= 8) {
+          legacyNode.classList.add('unlocked');
+          legacyLockLabel.textContent = '🔓 Aberto agora';
+          legacySubText.textContent = 'Preso no algoritmo antigo';
+        } else {
+          legacyNode.classList.remove('unlocked');
+          legacyLockLabel.textContent = '🔒 Setinhas fechadas';
+          legacySubText.textContent = 'Ramo recolhido · voltamos aqui já já';
+        }
+
+        // Arrows live draw
+        arrowPaths.forEach((p) => {
+          const req = Number(p.dataset.step || 0);
+          if (req <= currentStep) {
+            p.classList.add('visible');
+            if (!p.classList.contains('dashed')) {
+              p.style.strokeDashoffset = '0';
+            }
+          } else {
+            p.classList.remove('visible');
+            if (!p.classList.contains('dashed')) {
+              p.style.strokeDashoffset = p.dataset.len || '600';
+            }
+          }
+        });
+
+        arrowLabels.forEach((g) => {
+          const req = Number(g.dataset.step || 0);
+          g.classList.toggle('visible', req <= currentStep);
+        });
+
+        // Stepper UI
+        stepBadge.textContent = `CENA ${currentStep} / ${STEPS.length - 1}`;
+        stepDesc.textContent = STEPS[currentStep].label;
+        btnPrev.disabled = currentStep === 0;
+        btnNext.textContent = currentStep === STEPS.length - 1 ? 'Ver mapa completo ↗' : 'Próximo passo →';
+
+        focusBox(STEPS[currentStep].cam, instantCamera);
+      }
+
+      function showFullMap() {
+        renderStep(STEPS.length - 1, false);
+        isFullView = true;
+        btnFit.classList.add('active-toggle');
+        stepBadge.textContent = 'VISÃO GERAL';
+        stepDesc.textContent = 'Mapa mental completo aberto (arraste ou dê zoom livremente)';
+        btnNext.textContent = 'Reiniciar do zero ↺';
+        focusBox(FULL_CAM, false);
+      }
+
+      // Profession Switcher
+      const profBtns = Array.from(document.querySelectorAll('.prof-btn[data-prof]'));
+      function setProfession(key, customText) {
+        profBtns.forEach((b) => b.classList.toggle('active', b.dataset.prof === key));
+        if (customText) {
+          const safe = customText.replace(/[<>&"]/g, '').trim().toUpperCase();
+          heroTitle.innerHTML = `CRESCENDO PERFIL DE <span class="prof-highlight">${safe}</span> DO 0 AO CARNAVAL`;
+          document.title = `Mapa Mental · ${safe} · @SEGUEADI`;
+          updateUrl('custom', safe);
+          return;
+        }
+        const cfg = PROFESSIONS[key] || PROFESSIONS.medico;
+        heroTitle.innerHTML = cfg.html;
+        document.title = `Mapa Mental · ${cfg.label} · @SEGUEADI`;
+        updateUrl('v', key);
+      }
+
+      function updateUrl(param, val) {
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.delete('v');
+          u.searchParams.delete('custom');
+          u.searchParams.set(param, val);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      }
+
+      profBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setProfession(btn.dataset.prof));
+      });
+
+      // Custom Profession Modal
+      const modal = document.getElementById('custom-modal');
+      const customInput = document.getElementById('custom-prof-input');
+      document.getElementById('btn-custom-prof').addEventListener('click', () => {
+        modal.classList.add('open');
+        setTimeout(() => customInput.focus(), 40);
+      });
+      document.getElementById('custom-cancel').addEventListener('click', () => modal.classList.remove('open'));
+      document.getElementById('custom-apply').addEventListener('click', () => {
+        if (customInput.value.trim()) {
+          setProfession('custom', customInput.value.trim());
+        }
+        modal.classList.remove('open');
+      });
+      customInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && customInput.value.trim()) {
+          setProfession('custom', customInput.value.trim());
+          modal.classList.remove('open');
+        } else if (e.key === 'Escape') {
+          modal.classList.remove('open');
+        }
+      });
+
+      // Stepper buttons
+      btnPrev.addEventListener('click', () => {
+        if (isFullView) {
+          renderStep(STEPS.length - 1, false);
+        } else if (currentStep > 0) {
+          renderStep(currentStep - 1, false);
+        }
+      });
+
+      btnNext.addEventListener('click', () => {
+        if (isFullView) {
+          renderStep(0, false);
+        } else if (currentStep === STEPS.length - 1) {
+          showFullMap();
+        } else {
+          renderStep(currentStep + 1, false);
+        }
+      });
+
+      btnFit.addEventListener('click', () => {
+        if (isFullView) {
+          renderStep(currentStep, false);
+        } else {
+          showFullMap();
+        }
+      });
+
+      btnReset.addEventListener('click', () => renderStep(0, false));
+
+      btnSplit.addEventListener('click', () => {
+        document.body.classList.toggle('split-guide');
+        btnSplit.classList.toggle('active-toggle', document.body.classList.contains('split-guide'));
+        focusBox(isFullView ? FULL_CAM : STEPS[currentStep].cam, false);
+      });
+
+      function toggleCleanMode() {
+        document.body.classList.toggle('clean-mode');
+        focusBox(isFullView ? FULL_CAM : STEPS[currentStep].cam, false);
+      }
+      btnClean.addEventListener('click', toggleCleanMode);
+      cleanExit.addEventListener('click', toggleCleanMode);
+
+      // Direct click on locked nodes jumps to open them!
+      document.querySelectorAll('.node[data-jump]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const target = Number(el.dataset.jump);
+          if (currentStep === 0 && target <= 6) {
+            renderStep(1, false);
+          } else {
+            renderStep(target, false);
+          }
+        });
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (modal.classList.contains('open')) return;
+        if (e.code === 'Space' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          btnNext.click();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          btnPrev.click();
+        } else if (e.key === 'h' || e.key === 'H') {
+          toggleCleanMode();
+        } else if (e.key === 'm' || e.key === 'M') {
+          btnFit.click();
+        } else if (e.key === 'r' || e.key === 'R') {
+          renderStep(0, false);
+        }
+      });
+
+      // Pan & Zoom with Mouse / Trackpad
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        isDragging = true;
+        viewport.classList.add('dragging');
+        dragStart = { x: e.clientX, y: e.clientY, tx: camState.tx, ty: camState.ty };
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        camState.tx = dragStart.tx + (e.clientX - dragStart.x);
+        camState.ty = dragStart.ty + (e.clientY - dragStart.y);
+        applyTransform(true);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        viewport.classList.remove('dragging');
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.09 : 0.92;
+        const newScale = Math.max(0.24, Math.min(2.2, camState.scale * factor));
+        const mx = e.clientX;
+        const my = e.clientY;
+        camState.tx = mx - (mx - camState.tx) * (newScale / camState.scale);
+        camState.ty = my - (my - camState.ty) * (newScale / camState.scale);
+        camState.scale = newScale;
+        applyTransform(true);
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        focusBox(isFullView ? FULL_CAM : STEPS[currentStep].cam, true);
+      });
+
+      // Read URL params (?v=dentista, ?custom=PSICOLOGO, ?full=1)
+      const params = new URLSearchParams(window.location.search);
+      const vParam = (params.get('v') || '').toLowerCase();
+      const customParam = params.get('custom');
+      if (customParam) {
+        setProfession('custom', customParam);
+      } else if (vParam && PROFESSIONS[vParam]) {
+        setProfession(vParam);
+      } else {
+        setProfession('medico');
+      }
+
+      if (params.get('full') === '1') {
+        showFullMap();
+      } else {
+        renderStep(0, true);
+      }
+    })();
+  </script>
+</body>
+</html>
