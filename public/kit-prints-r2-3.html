@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <title>Kit de Prints A4 · R2#3 · @SEGUEADI</title>
+  <style>
+    :root {
+      --bg-desk: #ede8df;
+      --paper: #ffffff;
+      --ig-text: #0f0f0f;
+      --ig-muted: #737373;
+      --ig-border: #dbdbdb;
+      --ig-btn: #efefef;
+      --ig-blue: #0095f6;
+      --crimson: #8f0f0f;
+      --red: #c21818;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      background: var(--bg-desk);
+      color: var(--ig-text);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      padding-top: 76px;
+      padding-bottom: 56px;
+    }
+
+    /* Top Control Bar (Hidden when printing!) */
+    #topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1.5px solid #d7cfc3;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .tb-left, .tb-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      background: var(--crimson);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      padding: 6px 10px;
+      border-radius: 7px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1.5px solid #d4ccc0;
+      background: #fff;
+      color: #2c2824;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    .filter-btn.active {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #fff;
+    }
+
+    .print-btn {
+      appearance: none;
+      border: none;
+      background: #141210;
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s ease;
+    }
+
+    .print-btn:hover {
+      background: var(--crimson);
+    }
+
+    .intro-strip {
+      max-width: 210mm;
+      margin: 0 auto 18px;
+      padding: 12px 16px;
+      background: #fffdf9;
+      border: 1px solid #d7cfc3;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #463f38;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* A4 Sheet Container */
+    .sheets-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      background: var(--paper);
+      box-shadow: 0 12px 34px rgba(20, 18, 16, 0.14);
+      position: relative;
+      padding: 13mm 15mm 14mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .sheet.hidden-sheet {
+      display: none !important;
+    }
+
+    /* Ultra-subtle top sheet guide for Diandra (so she knows sheet order when clipping!) */
+    .sheet-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #a6a097;
+      padding-bottom: 5mm;
+      border-bottom: 1px dotted #e6e1d8;
+    }
+
+    .sheet-meta strong {
+      color: var(--crimson);
+    }
+
+    .sheet-footer-note {
+      width: 100%;
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #b4aea6;
+      padding-top: 4mm;
+    }
+
+    /* Generous white space around iPhone screen for red-marker drawings! */
+    .sheet-stage {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10mm;
+      position: relative;
+    }
+
+    /* Authentic iPhone Screenshot Frame (clean borderless iOS screenshot feel with subtle hairline) */
+    .iphone-shot {
+      width: 108mm;
+      background: #ffffff;
+      border: 1px solid #e2e2e2;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .iphone-shot.wide {
+      width: 136mm;
+    }
+
+    /* iOS Status Bar (9:41 + signal + wifi + battery) */
+    .ios-status {
+      height: 32px;
+      padding: 6px 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #000;
+      position: relative;
+    }
+
+    .dynamic-island {
+      width: 74px;
+      height: 20px;
+      background: #000;
+      border-radius: 999px;
+      position: absolute;
+      left: 50%;
+      top: 6px;
+      transform: translateX(-50%);
+    }
+
+    .ios-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Instagram Top App Bar */
+    .ig-nav {
+      height: 36px;
+      padding: 0 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 0.5px solid #efefef;
+    }
+
+    .ig-handle-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f0f0f;
+    }
+
+    .ig-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #0f0f0f;
+    }
+
+    /* Instagram Profile Header */
+    .ig-header {
+      padding: 10px 15px 6px;
+    }
+
+    .ig-top-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ig-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #f0eee9;
+      border: 1.5px solid #d9d6cf;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .ig-avatar-tag {
+      position: absolute;
+      bottom: 3px;
+      font-size: 7px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #7c7770;
+      text-transform: uppercase;
+    }
+
+    .ig-counts {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+      gap: 4px;
+    }
+
+    .ig-count-num {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0f0f0f;
+      line-height: 1.15;
+    }
+
+    .ig-count-lbl {
+      font-size: 10.5px;
+      color: #262626;
+      font-weight: 400;
+    }
+
+    .ig-bio {
+      margin-top: 7px;
+      font-size: 11.8px;
+      line-height: 1.32;
+      color: #0f0f0f;
+    }
+
+    .ig-bio-name {
+      font-weight: 700;
+      margin-bottom: 1px;
+    }
+
+    .ig-bio-cat {
+      color: var(--ig-muted);
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .ig-bio-link {
+      color: #00376b;
+      font-weight: 600;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ig-actions-row {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 28px;
+      gap: 6px;
+    }
+
+    .ig-btn-grey {
+      height: 27px;
+      border-radius: 7px;
+      background: var(--ig-btn);
+      color: #0f0f0f;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Story Highlights */
+    .ig-highlights {
+      margin-top: 9px;
+      display: flex;
+      gap: 12px;
+      padding: 0 2px;
+    }
+
+    .ig-hl-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 50px;
+    }
+
+    .ig-hl-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid #d4d4d4;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ig-hl-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #f5f3ef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #777;
+    }
+
+    .ig-hl-name {
+      font-size: 9.5px;
+      color: #262626;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 52px;
+    }
+
+    /* Tabs Row (Grid / Reels / Tagged) */
+    .ig-tabs {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 0.5px solid #ebebeb;
+    }
+
+    .ig-tab {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #8e8e8e;
+      border-bottom: 1.5px solid transparent;
+    }
+
+    .ig-tab.active {
+      color: #0f0f0f;
+      border-bottom-color: #0f0f0f;
+    }
+
+    /* 3x3 Reels Grid (Low Views Stalled Profile!) */
+    .ig-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px;
+      background: #fff;
+    }
+
+    .reel-tile {
+      aspect-ratio: 3 / 3.55;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 5px 20px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .reel-tile.t1 { background: #ece8e1; }
+    .reel-tile.t2 { background: #e3e7ea; }
+    .reel-tile.t3 { background: #efe9e4; }
+    .reel-tile.t4 { background: #e6e4e0; }
+    .reel-tile.t5 { background: #e8ecef; }
+    .reel-tile.t6 { background: #eeeae3; }
+
+    .reel-cover-text {
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #3a3632;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 4px 6px;
+      border-radius: 4px;
+      max-width: 94%;
+    }
+
+    .reel-views {
+      position: absolute;
+      left: 6px;
+      bottom: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #1c1a18;
+      background: rgba(255, 255, 255, 0.76);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Bottom IG Navigation Bar */
+    .ig-bottom-bar {
+      height: 38px;
+      border-top: 0.5px solid #e6e6e6;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding-bottom: 2px;
+      background: #fff;
+    }
+
+    .home-pill {
+      width: 104px;
+      height: 3.5px;
+      border-radius: 99px;
+      background: #111;
+      margin: 0 auto 5px;
+    }
+
+    /* Margin Action Cue (ultra-light gray outside iPhone so Diandra knows where to draw!) */
+    .margin-cue {
+      width: 54mm;
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12mm 0;
+      color: #b7b0a6;
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .cue-box {
+      border-left: 1.5px dashed #dcd6cc;
+      padding-left: 8px;
+    }
+
+    .cue-title {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #a99f94;
+      margin-bottom: 3px;
+    }
+
+    /* SHEET 2: CALENDAR + OVER-EDITED FEED */
+    .cal-block {
+      padding: 14px 16px;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .cal-month {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f0f0f;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--ig-muted);
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      height: 42px;
+      border: 1px solid #e5e5e5;
+      border-radius: 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fff;
+    }
+
+    .cal-day.posted {
+      background: #f5f5f5;
+      border-color: #c8c8c8;
+    }
+
+    .cal-dot-post {
+      font-size: 7.5px;
+      font-weight: 800;
+      color: #262626;
+      background: #e2e2e2;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    .cal-day.empty-burnout {
+      background: #fafafa;
+      border-style: dashed;
+      border-color: #dcdcdc;
+      color: #b5b5b5;
+    }
+
+    .cal-week-label {
+      grid-column: 1 / -1;
+      text-align: left;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #737373;
+      margin-top: 6px;
+      padding-left: 2px;
+    }
+
+    /* SHEET 3: ZOOMED BIO + DISCOUNT POSTS */
+    .zoom-bio-card {
+      padding: 18px 18px 14px;
+    }
+
+    .bio-generic-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: #fafafa;
+      border: 1px solid #e5e5e5;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #141414;
+    }
+
+    .generic-posts-row {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .gpost {
+      aspect-ratio: 4 / 5;
+      border-radius: 8px;
+      border: 1px solid #dddddd;
+      background: #f4f2ee;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .gpost-badge {
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #666;
+      background: #fff;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .gpost-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #222;
+    }
+
+    /* SHEET 4 & 5: INSTAGRAM INSIGHTS (AUTHENTIC iOS SCREEN) */
+    .ins-wrap {
+      padding: 14px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ins-hero-num {
+      text-align: center;
+      padding: 6px 0 8px;
+      border-bottom: 1px solid #efefef;
+    }
+
+    .ins-big {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #0f0f0f;
+      line-height: 1.05;
+    }
+
+    .ins-sub {
+      font-size: 12px;
+      color: var(--ig-muted);
+      margin-top: 2px;
+    }
+
+    .ins-section-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f0f0f;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .reach-bar {
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #efefef;
+    }
+
+    .reach-fol {
+      background: #9ca3af;
+      height: 100%;
+    }
+
+    .reach-non {
+      background: #5b21b6;
+      height: 100%;
+    }
+
+    .reach-non.viral {
+      background: #0095f6;
+    }
+
+    .reach-legend {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .leg-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .leg-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .ret-card {
+      border: 1px solid #ebebeb;
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fcfcfc;
+    }
+
+    .ins-kv {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 6px 0;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    /* SHEET 6: PROVAS (DR. TIAGO & DRA. PRISCILA) + META 30 */
+    .proofs-pair {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10mm;
+      align-items: start;
+    }
+
+    .proof-phone {
+      border: 1.5px dashed #c8c1b6;
+      border-radius: 22px;
+      background: #fbfaf8;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .proof-drop {
+      width: 100%;
+      aspect-ratio: 9 / 14;
+      border-radius: 14px;
+      border: 1.5px dashed #d3cbc0;
+      background: #f5f2ec;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .proof-drop img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .proof-drop:hover {
+      border-color: var(--crimson);
+      background: #fdf5f5;
+    }
+
+    .proof-drop-btn {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--crimson);
+      background: #fff;
+      border: 1px solid #e3bcbc;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .meta-write-zone {
+      width: 100%;
+      margin-top: 8mm;
+      border-top: 1.5px dashed #dbd4c9;
+      padding-top: 7mm;
+      min-height: 46mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* PRINT MEDIA RULES: Exact 1-sheet-per-A4-page! */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+
+      #topbar,
+      .intro-strip,
+      .no-print {
+        display: none !important;
+      }
+
+      .sheets-stack {
+        gap: 0 !important;
+      }
+
+      .sheet {
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .proof-drop-btn {
+        display: none !important;
+      }
+
+      /* On printed paper for camera: hide helper stage cues so the margin is 100% pure white for the red marker! */
+      body:not(.print-with-cues) .margin-cue,
+      body:not(.print-with-cues) .sheet-footer-note {
+        display: none !important;
+      }
+
+      body:not(.print-with-cues) .sheet-meta {
+        border-bottom: none !important;
+        opacity: 0.45;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Controls (Never Printed) -->
+  <header id="topbar">
+    <div class="tb-left">
+      <span class="brand-pill">@SEGUEADI · R2#3</span>
+      <button class="filter-btn active" data-kit="all">Kit Completo (9 folhas)</button>
+      <button class="filter-btn" data-kit="medico">Só Médico (6)</button>
+      <button class="filter-btn" data-kit="dentista">Só Dentista (6)</button>
+      <button class="filter-btn" data-kit="advogado">Só Advogado (6)</button>
+      <button class="filter-btn" data-kit="harmonizacao">Só Harmonização (6)</button>
+    </div>
+    <div class="tb-right">
+      <button class="filter-btn" id="btn-cues" title="Mostrar ou esconder as dicas laterais na impressão">Imprimir limpo (sem dicas)</button>
+      <button class="print-btn" id="btn-print">🖨️ Imprimir / Salvar PDF (A4)</button>
+    </div>
+  </header>
+
+  <div class="intro-strip">
+    <div>
+      <strong>Como usar na gravação:</strong> imprima em A4, prenda num clipe/prancheta e use um <strong>canetão vermelho</strong>. Nos 4 Hooks (15s cada), troque apenas a <strong>Folha 1</strong> da profissão; no Corpo, use o mesmo maço das <strong>Folhas 2 a 6</strong>.
+    </div>
+    <div style="color:var(--crimson); font-weight:700;">Espaço branco lateral já calibrado para rabiscar!</div>
+  </div>
+
+  <main class="sheets-stack" id="sheets-stack">
+
+    <!-- ==================== FOLHA 1A: MÉDICO (HOOK VR 1) ==================== -->
+    <article class="sheet" data-group="medico">
+      <div class="sheet-meta">
+        <span><strong>FOLHA 1A · HOOK VR 1 (MÉDICO)</strong></span>
+        <span>@SEGUEADI · R2#3 · Perfil ilustrativo do zero</span>
+      </div>
+      <div class="sheet-stage">
+        <div class="iphone-shot" data-profile="medico"></div>
+        <div class="margin-cue">
+          <div class="cue-box">
+            <div class="cue-title">Canetão vermelho</div>
+            Circular <strong>742 seguidores</strong> e escrever <strong>0 → CARNAVAL</strong> no topo
+          </div>
+          <div class="cue-box">
+            <div class="cue-title">No grid</div>
+            Circular as views travadas (<strong>189 / 214 views</strong>)
+          </div>
+          <div class="cue-box">
+            <div class="cue-title">Espaço livre</div>
+            Área branca pronta para setas e anotações ao vivo
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer-note">R2#3 · Folha 1A (Médico) · Trocar apenas esta folha entre os 4 Hooks</div>
+    </article>
+
+    <!-- ==================== FOLHA 1B: DENTISTA (HOOK VR 2) ==================== -->
+    <article class="sheet" data-group="dentista">
+      <div class="sheet-meta">
+        <span><strong>FOLHA 1B · HOOK VR 2 (DENTISTA)</strong></span>
+        <span>@SEGUEADI · R2#3 · Perfil ilustrativo do zero</span>
+      </div>
+      <div class="sheet-stage">
+        <div class="iphone-shot" data-profile="dentista"></div>
+        <div class="margin-cue">
+          <div class="cue-box">
+            <div class="cue-title">Canetão vermelho</div>
+            Circular <strong>684 seguidores</strong> e escrever <strong>0 → CARNAVAL</strong>
+          </div>
+          <div class="cue-box">
+            <div class="cue-title">No grid</div>
+            Passar um <strong>X vermelho</strong> em "Antes e depois" e "Dancinha"
+          </div>
+          <div class="cue-box">
+            <div class="cue-title">Espaço livre</div>
+            Área branca pronta para setas e anotações ao vivo
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer-note">R2#3 · Folha 1B (Dentista) · Trocar apenas esta folha entre os 4 Hooks</div>
+    </article>
+
+    <!-- ==================== FOLHA 1C: ADVOGADO (HOOK VR 3) ==================== -->
+    <article class="sheet" data-group="advogado">
+      <div class="sheet-meta">
+        <span><strong>FOLHA 1C · HOOK VR 3 (ADVOGADO)</strong></span>
+        <span>@SEGUEADI · R2#3 · Perfil ilustrativo do zero</span>
+      </div>
+      <div class="sheet-stage">
+        <div class="iphone-shot" data-profile="advogado"></div>
+        <div class="margin-cue">
+          <div class="cue-box">
+            <div class="cue-title">Canetão vermelho</div>
+            Circular <strong>615 seguidores</strong> e escrever <strong>0 → CARNAVAL</strong>
+          </div>
+          <div class="cue-box">
+            <div class="cue-title">No grid</div>
+            Riscar os posts genéricos travados em <strong>138 / 192 views</strong>
+          </div>
+          <div class="cue-box">
+            <div class="cue-title">Espaço livre</div>
+            Área branca pronta para setas e anotações ao vivo
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer-note">R2#3 · Folha 1C (Advogado) · Trocar apenas esta folha entre os 4 Hooks</div>
+    </article>
+
+    <!-- ==================== FOLHA 1D: HARMONIZAÇÃO (HOOK VR 4) ==================== -->
+    <article class="sheet" data-group="harmonizacao">
+      <div class="sheet-meta">
+        <span><strong>FOLHA 1D · HOOK VR 4 (HARMONIZAÇÃO FACIAL)</strong></span>
+        <span>@SEGUEADI · R2#3 · Perfil ilustrativo do zero</span>
+      </div>
+      <div class="sheet-stage">
+        <div class="iphone-shot" data-profile="harmonizacao"></div>
+        <div class="margin-cue">
+          <div class="cue-box">
+            <div class="cue-title">Canetão vermelho</div>
+            Circular <strong>796 seguidores</strong> e escrever <strong>0 → CARNAVAL</strong>
+          </div>
+          <div class="cue-box">
+            <div class="cue-title">No grid</div>
+            Riscar "Semana OFF" / "Combo" (guerra de desconto)
+          </div>
+          <div class="cue-box">
+            <div class="cue-title">Espaço livre</div>
+            Área branca pronta para setas e anotações ao vivo
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer-note">R2#3 · Folha 1D (Harmonização) · Trocar apenas esta folha entre os 4 Hooks</div>
+    </article>
+
+    <!-- ==================== FOLHA 2: BLOCO 1 PLANEJAMENTO ==================== -->
+    <article class="sheet" data-group="body">
+      <div class="sheet-meta">
+        <span><strong>FOLHA 2 · BLOCO 1: PLANEJAMENTO</strong></span>
+        <span>Corpo único (vale para todas as profissões)</span>
+      </div>
+      <div class="sheet-stage">
+        <div class="iphone-shot wide">
+          <div class="ios-status">
+            <span>9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="ios-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="7" width="2.6" height="4" rx="0.8" fill="#000"/><rect x="4" y="5" width="2.6" height="6" rx="0.8" fill="#000"/><rect x="8" y="2.5" width="2.6" height="8.5" rx="0.8" fill="#000"/><rect x="12" y="0" width="2.6" height="11" rx="0.8" fill="#000"/></svg>
+              <svg width="22" height="11" viewBox="0 0 22 11"><rect x="0.8" y="0.8" width="18" height="9.4" rx="2.5" fill="none" stroke="#000" stroke-width="1.3"/><rect x="2.6" y="2.6" width="14" height="5.8" rx="1.2" fill="#000"/><rect x="19.8" y="3.5" width="1.6" height="4" rx="0.8" fill="#000"/></svg>
+            </div>
+          </div>
+          <div class="ig-nav">
+            <div class="ig-handle-row">‹ Calendário de Postagens</div>
+            <span style="font-size:12px; font-weight:700; color:#737373;">seu.perfil</span>
+          </div>
+          <div class="cal-block">
+            <div class="cal-header">
+              <div class="cal-month">Mês 1 · Tentando postar todo dia</div>
+              <span style="font-size:10.5px; font-weight:700; color:#737373; background:#efefef; padding:3px 8px; border-radius:99px;">Edição c/ efeitos</span>
+            </div>
+
+            <div class="cal-grid">
+              <div class="cal-dow">SEG</div><div class="cal-dow">TER</div><div class="cal-dow">QUA</div><div class="cal-dow">QUI</div><div class="cal-dow">SEX</div><div class="cal-dow">SÁB</div><div class="cal-dow">DOM</div>
+
+              <div class="cal-week-label">Semana 1 (postando todo dia · 5 cenários)</div>
+              <div class="cal-day posted">1<span class="cal-dot-post">Reel</span></div>
+              <div class="cal-day posted">2<span class="cal-dot-post">Reel</span></div>
+              <div class="cal-day posted">3<span class="cal-dot-post">Reel</span></div>
+              <div class="cal-day posted">4<span class="cal-dot-post">Reel</span></div>
+              <div class="cal-day posted">5<span class="cal-dot-post">Reel</span></div>
+              <div class="cal-day posted">6<span class="cal-dot-post">Reel</span></div>
+              <div class="cal-day posted">7<span class="cal-dot-post">Reel</span></div>
+
+              <div class="cal-week-label">Semana 2 (exausto · sem tempo na agenda)</div>
+              <div class="cal-day posted">8<span class="cal-dot-post">Reel</span></div>
+              <div class="cal-day posted">9<span class="cal-dot-post">Reel</span></div>
+              <div class="cal-day posted">10<span class="cal-dot-post">Reel</span></div>
+              <div class="cal-day posted">11<span class="cal-dot-post">Reel</span></div>
+              <div class="cal-day posted">12<span class="cal-dot-post">Reel</span></div>
+              <div class="cal-day empty-burnout">13</div>
+              <div class="cal-day empty-burnout">14</div>
+
+              <div class="cal-week-label">Semana 3 e Semana 4 (desistiu!)</div>
+              <div class="cal-day empty-burnout">15</div><div class="cal-day empty-burnout">16</div><div class="cal-day empty-burnout">17</div><div class="cal-day empty-burnout">18</div><div class="cal-day empty-burnout">19</div><div class="cal-day empty-burnout">20</div><div class="cal-day empty-burnout">21</div>
+              <div class="cal-day empty-burnout">22</div><div class="cal-day empty-burnout">23</div><div class="cal-day empty-burnout">24</div><div class="cal-day empty-burnout">25</div><div class="cal-day empty-burnout">26</div><div class="cal-day empty-burnout">27</div><div class="cal-day empty-burnout">28</div>
+            </div>
+
+            <!-- Bottom comparison strip for Diandra to circle 1 day -->
+            <div style="margin-top:18px; padding-top:14px; border-top:1.5px dashed #dcdcdc;">
+              <div style="font-size:12px; font-weight:800; color:#0f0f0f; margin-bottom:8px;">Ritmo sustentável (escolher 1 dia da semana):</div>
+              <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:5px; text-align:center;">
+                <div style="padding:8px 0; border:1px solid #e5e5e5; border-radius:7px; font-size:11px; color:#888;">SEG</div>
+                <div style="padding:8px 0; border:1px solid #e5e5e5; border-radius:7px; font-size:11px; color:#888;">TER</div>
+                <div style="padding:8px 0; border:1px solid #e5e5e5; border-radius:7px; font-size:11px; color:#888;">QUA</div>
+                <div style="padding:8px 0; border:1.5px solid #222; border-radius:7px; font-size:11px; font-weight:800; color:#000; background:#f7f5f0;">QUI</div>
+                <div style="padding:8px 0; border:1px solid #e5e5e5; border-radius:7px; font-size:11px; color:#888;">SEX</div>
+                <div style="padding:8px 0; border:1px solid #e5e5e5; border-radius:7px; font-size:11px; color:#888;">SÁB</div>
+                <div style="padding:8px 0; border:1px solid #e5e5e5; border-radius:7px; font-size:11px; color:#888;">DOM</div>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:11px; font-weight:700; color:#555;">
+                <span>• 1 dia pra gravar</span>
+                <span>• Mesmo cenário</span>
+                <span>• Edição simples</span>
+              </div>
+            </div>
+          </div>
+          <div class="home-pill"></div>
+        </div>
+
+        <div class="margin-cue" style="width:36mm;">
+          <div class="cue-box">
+            <div class="cue-title">Bloco 1</div>
+            Fazer <strong>X vermelho</strong> na Semana 1 e 2 ("cansaço")
+          </div>
+          <div class="cue-box">
+            <div class="cue-title">Circule embaixo</div>
+            Circular só <strong>QUI (1 dia)</strong> + <strong>mesmo cenário</strong>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer-note">R2#3 · Folha 2 · Bloco 1: Planejamento (corpo único)</div>
+    </article>
+
+    <!-- ==================== FOLHA 3: BLOCO 2 POSICIONAMENTO ==================== -->
+    <article class="sheet" data-group="body">
+      <div class="sheet-meta">
+        <span><strong>FOLHA 3 · BLOCO 2: POSICIONAMENTO</strong></span>
+        <span>Corpo único (vale para todas as profissões)</span>
+      </div>
+      <div class="sheet-stage">
+        <div class="iphone-shot wide">
+          <div class="ios-status">
+            <span>9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="ios-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="7" width="2.6" height="4" rx="0.8" fill="#000"/><rect x="4" y="5" width="2.6" height="6" rx="0.8" fill="#000"/><rect x="8" y="2.5" width="2.6" height="8.5" rx="0.8" fill="#000"/><rect x="12" y="0" width="2.6" height="11" rx="0.8" fill="#000"/></svg>
+              <svg width="22" height="11" viewBox="0 0 22 11"><rect x="0.8" y="0.8" width="18" height="9.4" rx="2.5" fill="none" stroke="#000" stroke-width="1.3"/><rect x="2.6" y="2.6" width="14" height="5.8" rx="1.2" fill="#000"/><rect x="19.8" y="3.5" width="1.6" height="4" rx="0.8" fill="#000"/></svg>
+            </div>
+          </div>
+          <div class="ig-nav">
+            <div class="ig-handle-row">‹ seu.perfil</div>
+            <span style="font-size:16px;">···</span>
+          </div>
+
+          <div class="zoom-bio-card">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div class="ig-avatar" style="width:68px; height:68px;">
+                <svg viewBox="0 0 64 64" width="52" height="52"><circle cx="32" cy="24" r="12" fill="#c7c2ba"/><path d="M 12 58 C 12 43, 21 38, 32 38 C 43 38, 52 43, 52 58 Z" fill="#c7c2ba"/></svg>
+              </div>
+              <div>
+                <div style="font-size:17px; font-weight:800;">Seu Perfil Profissional</div>
+                <div style="font-size:12px; color:#737373;">Bio genérica (igual a todo concorrente)</div>
+              </div>
+            </div>
+
+            <div class="bio-generic-box">
+              <strong>Especialista em tudo</strong><br />
+              Atendimento humanizado e personalizado<br />
+              Qualidade e excelência no que fazemos<br />
+              Agende pelo WhatsApp no link abaixo 👇
+            </div>
+
+            <div style="margin-top:16px; font-size:11.5px; font-weight:800; color:#737373; text-transform:uppercase; letter-spacing:0.06em;">
+              Posts que jogam você na guerra de preço:
+            </div>
+            <div class="generic-posts-row">
+              <div class="gpost">
+                <span class="gpost-badge">Feed</span>
+                <div class="gpost-title">PROMOÇÃO<br />DO MÊS<br />20% OFF</div>
+                <span style="font-size:9.5px; color:#777;">▷ 164</span>
+              </div>
+              <div class="gpost">
+                <span class="gpost-badge">Feed</span>
+                <div class="gpost-title">Orçamento<br />rápido no<br />Direct</div>
+                <span style="font-size:9.5px; color:#777;">▷ 192</span>
+              </div>
+              <div class="gpost">
+                <span class="gpost-badge">Feed</span>
+                <div class="gpost-title">5 dicas<br />genéricas<br />do nicho</div>
+                <span style="font-size:9.5px; color:#777;">▷ 211</span>
+              </div>
+            </div>
+
+            <!-- Open white space right below inside card for red marker writing -->
+            <div style="margin-top:18px; padding-top:14px; border-top:1.5px dashed #e2e2e2; min-height:76px; display:flex; flex-direction:column; justify-content:space-between;">
+              <div style="font-size:11px; font-weight:700; color:#a8a299;">1. QUEM VOCÊ QUER ATRAIR?</div>
+              <div style="border-bottom:1px dotted #d6d0c7; height:18px;"></div>
+              <div style="font-size:11px; font-weight:700; color:#a8a299; margin-top:8px;">2. COMO QUER SER LEMBRADO?</div>
+              <div style="border-bottom:1px dotted #d6d0c7; height:18px;"></div>
+            </div>
+          </div>
+          <div class="home-pill"></div>
+        </div>
+
+        <div class="margin-cue" style="width:36mm;">
+          <div class="cue-box">
+            <div class="cue-title">Bloco 2</div>
+            <strong>Riscar a bio genérica</strong> inteira com o canetão vermelho
+          </div>
+          <div class="cue-box">
+            <div class="cue-title">Guerra de preço</div>
+            Fazer <strong>X</strong> em "Promoção" e "Orçamento"
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer-note">R2#3 · Folha 3 · Bloco 2: Posicionamento (corpo único)</div>
+    </article>
+
+    <!-- ==================== FOLHA 4: INSIGHTS 0:03 TRAVADO (RESTRIÇÃO) ==================== -->
+    <article class="sheet" data-group="body">
+      <div class="sheet-meta">
+        <span><strong>FOLHA 4 · TRANSIÇÃO 3 SEGUNDOS (RESTRIÇÃO DE ALCANCE)</strong></span>
+        <span>Tela estilo Instagram Insights · iPhone</span>
+      </div>
+      <div class="sheet-stage">
+        <div class="iphone-shot wide">
+          <div class="ios-status">
+            <span>9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="ios-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="7" width="2.6" height="4" rx="0.8" fill="#000"/><rect x="4" y="5" width="2.6" height="6" rx="0.8" fill="#000"/><rect x="8" y="2.5" width="2.6" height="8.5" rx="0.8" fill="#000"/><rect x="12" y="0" width="2.6" height="11" rx="0.8" fill="#000"/></svg>
+              <svg width="22" height="11" viewBox="0 0 22 11"><rect x="0.8" y="0.8" width="18" height="9.4" rx="2.5" fill="none" stroke="#000" stroke-width="1.3"/><rect x="2.6" y="2.6" width="14" height="5.8" rx="1.2" fill="#000"/><rect x="19.8" y="3.5" width="1.6" height="4" rx="0.8" fill="#000"/></svg>
+            </div>
+          </div>
+          <div class="ig-nav">
+            <div class="ig-handle-row">‹ Insights do reel</div>
+            <span style="font-size:15px;">ⓘ</span>
+          </div>
+
+          <div class="ins-wrap">
+            <div class="ins-hero-num">
+              <div class="ins-big">218</div>
+              <div class="ins-sub">Visualizações · 194 contas alcançadas</div>
+            </div>
+
+            <!-- Reach Breakdown: 94% followers / 6% non-followers -->
+            <div>
+              <div class="ins-section-title">
+                <span>Alcance</span>
+                <span style="font-size:12px; color:#737373;">194 contas</span>
+              </div>
+              <div class="reach-bar">
+                <div class="reach-fol" style="width:94%;"></div>
+                <div class="reach-non" style="width:6%;"></div>
+              </div>
+              <div class="reach-legend">
+                <div class="leg-item"><span class="leg-dot" style="background:#9ca3af;"></span><span>94% Seguidores</span></div>
+                <div class="leg-item"><span class="leg-dot" style="background:#5b21b6;"></span><strong>6% Não seguidores</strong></div>
+              </div>
+            </div>
+
+            <!-- Retention Curve dropping sharply at 0:03 -->
+            <div class="ret-card">
+              <div class="ins-section-title" style="margin-bottom:4px;">
+                <span>Retenção</span>
+                <span style="font-size:11.5px; font-weight:700; color:#737373;">0:03 → 18%</span>
+              </div>
+              <div style="font-size:11px; color:#737373; margin-bottom:8px;">As pessoas saíram nos 3 primeiros segundos</div>
+
+              <svg viewBox="0 0 380 165" width="100%" height="165">
+                <!-- Horizontal grid lines -->
+                <line x1="36" y1="16" x2="365" y2="16" stroke="#ececec" stroke-width="1" />
+                <line x1="36" y1="54" x2="365" y2="54" stroke="#ececec" stroke-width="1" />
+                <line x1="36" y1="92" x2="365" y2="92" stroke="#ececec" stroke-width="1" />
+                <line x1="36" y1="130" x2="365" y2="130" stroke="#d4d4d4" stroke-width="1.2" />
+
+                <!-- Y labels -->
+                <text x="6" y="20" fill="#888" font-size="10" font-weight="600">100%</text>
+                <text x="12" y="58" fill="#888" font-size="10" font-weight="600">60%</text>
+                <text x="12" y="96" fill="#888" font-size="10" font-weight="600">30%</text>
+                <text x="18" y="134" fill="#888" font-size="10" font-weight="600">0%</text>
+
+                <!-- Vertical 0:03 marker -->
+                <line x1="88" y1="12" x2="88" y2="136" stroke="#141414" stroke-width="1.5" stroke-dasharray="4 3" />
+                <rect x="65" y="140" width="46" height="19" rx="5" fill="#141414" />
+                <text x="88" y="153" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">0:03</text>
+
+                <!-- Drop area fill -->
+                <path d="M 38 18 L 62 24 L 88 109 L 155 118 L 245 123 L 360 127 L 360 130 L 38 130 Z" fill="rgba(115,115,115,0.12)" />
+                <!-- Steep drop curve -->
+                <path d="M 38 18 C 52 20, 66 26, 88 109 C 118 117, 210 123, 360 127" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round" />
+                <!-- Dot at 0:03 -->
+                <circle cx="88" cy="109" r="5" fill="#141414" stroke="#fff" stroke-width="2" />
+
+                <!-- X axis labels -->
+                <text x="38" y="153" fill="#888" font-size="10">0:00</text>
+                <text x="215" y="153" fill="#888" font-size="10">0:20</text>
+                <text x="338" y="153" fill="#888" font-size="10">0:45</text>
+              </svg>
+            </div>
+
+            <div>
+              <div class="ins-kv"><span>Tempo médio assistido</span><strong>0:02</strong></div>
+              <div class="ins-kv"><span>Pularam nos 3 primeiros segundos</span><strong>82%</strong></div>
+              <div class="ins-kv"><span>Novos seguidores</span><strong>0</strong></div>
+            </div>
+          </div>
+          <div class="home-pill"></div>
+        </div>
+
+        <div class="margin-cue" style="width:36mm;">
+          <div class="cue-box">
+            <div class="cue-title">Canetão vermelho</div>
+            Seta grande no tombo em <strong>0:03</strong>
+          </div>
+          <div class="cue-box">
+            <div class="cue-title">Circule</div>
+            Circular <strong>6% Não seguidores</strong> e escrever <strong>RESTRIÇÃO</strong>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer-note">R2#3 · Folha 4 · Insights travado nos 3 primeiros segundos (corpo único)</div>
+    </article>
+
+    <!-- ==================== FOLHA 5: INSIGHTS COTA DE ALCANCE (96% NÃO SEGUIDORES) ==================== -->
+    <article class="sheet" data-group="body">
+      <div class="sheet-meta">
+        <span><strong>FOLHA 5 · BLOCO 3: MICROVIRALIZAÇÕES + COTAS DE ALCANCE</strong></span>
+        <span>Tela estilo Instagram Insights · iPhone</span>
+      </div>
+      <div class="sheet-stage">
+        <div class="iphone-shot wide">
+          <div class="ios-status">
+            <span>9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="ios-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="7" width="2.6" height="4" rx="0.8" fill="#000"/><rect x="4" y="5" width="2.6" height="6" rx="0.8" fill="#000"/><rect x="8" y="2.5" width="2.6" height="8.5" rx="0.8" fill="#000"/><rect x="12" y="0" width="2.6" height="11" rx="0.8" fill="#000"/></svg>
+              <svg width="22" height="11" viewBox="0 0 22 11"><rect x="0.8" y="0.8" width="18" height="9.4" rx="2.5" fill="none" stroke="#000" stroke-width="1.3"/><rect x="2.6" y="2.6" width="14" height="5.8" rx="1.2" fill="#000"/><rect x="19.8" y="3.5" width="1.6" height="4" rx="0.8" fill="#000"/></svg>
+            </div>
+          </div>
+          <div class="ig-nav">
+            <div class="ig-handle-row">‹ Insights do reel</div>
+            <span style="font-size:15px;">ⓘ</span>
+          </div>
+
+          <div class="ins-wrap">
+            <div class="ins-hero-num">
+              <div class="ins-big">118.420</div>
+              <div class="ins-sub">Visualizações · 112.900 contas alcançadas</div>
+            </div>
+
+            <!-- Reach Breakdown: 4% followers / 96% non-followers -->
+            <div>
+              <div class="ins-section-title">
+                <span>Alcance</span>
+                <span style="font-size:12px; color:#0095f6; font-weight:800;">Alcance extra liberado</span>
+              </div>
+              <div class="reach-bar">
+                <div class="reach-fol" style="width:4%;"></div>
+                <div class="reach-non viral" style="width:96%;"></div>
+              </div>
+              <div class="reach-legend">
+                <div class="leg-item"><span class="leg-dot" style="background:#9ca3af;"></span><span>4% Seguidores</span></div>
+                <div class="leg-item"><span class="leg-dot" style="background:#0095f6;"></span><strong style="font-size:13px;">96% Não seguidores</strong></div>
+              </div>
+            </div>
+
+            <!-- Strong Retention Curve holding past 0:03 -->
+            <div class="ret-card">
+              <div class="ins-section-title" style="margin-bottom:4px;">
+                <span>Retenção</span>
+                <span style="font-size:11.5px; font-weight:800; color:#0095f6;">0:03 → 76%</span>
+              </div>
+              <div style="font-size:11px; color:#555; margin-bottom:8px;">Pré-requisitos aprovados · distribuição para não seguidores</div>
+
+              <svg viewBox="0 0 380 165" width="100%" height="165">
+                <line x1="36" y1="16" x2="365" y2="16" stroke="#ececec" stroke-width="1" />
+                <line x1="36" y1="54" x2="365" y2="54" stroke="#ececec" stroke-width="1" />
+                <line x1="36" y1="92" x2="365" y2="92" stroke="#ececec" stroke-width="1" />
+                <line x1="36" y1="130" x2="365" y2="130" stroke="#d4d4d4" stroke-width="1.2" />
+
+                <text x="6" y="20" fill="#888" font-size="10" font-weight="600">100%</text>
+                <text x="12" y="58" fill="#888" font-size="10" font-weight="600">60%</text>
+                <text x="12" y="96" fill="#888" font-size="10" font-weight="600">30%</text>
+                <text x="18" y="134" fill="#888" font-size="10" font-weight="600">0%</text>
+
+                <!-- Vertical 0:03 marker -->
+                <line x1="88" y1="12" x2="88" y2="136" stroke="#0095f6" stroke-width="1.5" stroke-dasharray="4 3" />
+                <rect x="65" y="140" width="46" height="19" rx="5" fill="#0095f6" />
+                <text x="88" y="153" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">0:03</text>
+
+                <!-- High Retention Fill -->
+                <path d="M 38 18 C 60 22, 74 36, 88 41 C 145 49, 235 58, 360 72 L 360 130 L 38 130 Z" fill="rgba(0,149,246,0.12)" />
+                <path d="M 38 18 C 60 22, 74 36, 88 41 C 145 49, 235 58, 360 72" fill="none" stroke="#0095f6" stroke-width="3.2" stroke-linecap="round" />
+                <circle cx="88" cy="41" r="5" fill="#0095f6" stroke="#fff" stroke-width="2" />
+
+                <text x="38" y="153" fill="#888" font-size="10">0:00</text>
+                <text x="215" y="153" fill="#888" font-size="10">0:20</text>
+                <text x="338" y="153" fill="#888" font-size="10">0:45</text>
+              </svg>
+            </div>
+
+            <div>
+              <div class="ins-kv"><span>Tempo médio assistido</span><strong>0:34</strong></div>
+              <div class="ins-kv"><span>Retidos após 3 primeiros segundos</span><strong>76%</strong></div>
+              <div class="ins-kv"><span>Novos seguidores qualificados</span><strong style="color:#0095f6;">+1.840</strong></div>
+            </div>
+          </div>
+          <div class="home-pill"></div>
+        </div>
+
+        <div class="margin-cue" style="width:36mm;">
+          <div class="cue-box">
+            <div class="cue-title">Canetão vermelho</div>
+            Circular <strong>96% Não seguidores</strong> e escrever <strong>COTA DE ALCANCE</strong>
+          </div>
+          <div class="cue-box">
+            <div class="cue-title">Duelo</div>
+            Escrever <strong>IG x TIKTOK</strong> na margem branca
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer-note">R2#3 · Folha 5 · Insights com Cota de Alcance liberada (corpo único)</div>
+    </article>
+
+    <!-- ==================== FOLHA 6: PROVAS (DR. TIAGO & DRA. PRISCILA) + META 30 ==================== -->
+    <article class="sheet" data-group="body">
+      <div class="sheet-meta">
+        <span><strong>FOLHA 6 · PROVAS (DR. TIAGO E DRA. PRISCILA) + META 30 + CTA</strong></span>
+        <span>Colar/subir os prints autênticos antes de imprimir</span>
+      </div>
+      <div class="sheet-stage" style="flex-direction:column; justify-content:center; gap:0;">
+        <div class="proofs-pair">
+          <!-- Dr. Tiago -->
+          <div class="proof-phone">
+            <div style="font-size:15px; font-weight:800;">Dr. Tiago <span style="font-weight:500; color:#737373; font-size:12px;">(Oftalmo)</span></div>
+            <label class="proof-drop" for="upload-tiago">
+              <input type="file" id="upload-tiago" accept="image/*" style="display:none;" />
+              <span style="font-size:12px; font-weight:700; color:#6b645c;">Print autêntico do perfil<br />Dr. Tiago</span>
+              <span class="proof-drop-btn no-print">+ Carregar print original</span>
+            </label>
+            <div style="font-size:13px; font-weight:800; color:#141210;">+250 mil seguidores em 4 meses</div>
+          </div>
+
+          <!-- Dra. Priscila -->
+          <div class="proof-phone">
+            <div style="font-size:15px; font-weight:800;">Dra. Priscila <span style="font-weight:500; color:#737373; font-size:12px;">(Dir. Imobiliário)</span></div>
+            <label class="proof-drop" for="upload-priscila">
+              <input type="file" id="upload-priscila" accept="image/*" style="display:none;" />
+              <span style="font-size:12px; font-weight:700; color:#6b645c;">Print autêntico do perfil<br />Dra. Priscila</span>
+              <span class="proof-drop-btn no-print">+ Carregar print original</span>
+            </label>
+            <div style="font-size:13px; font-weight:800; color:#141210;">+5M visualizações · quase 200 mil seg.</div>
+          </div>
+        </div>
+
+        <!-- Open bottom space for Diandra to write META: 30 and SAIBA MAIS with red marker -->
+        <div class="meta-write-zone">
+          <div style="font-size:10px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:#b3aba0;">
+            Espaço aberto para escrever com canetão vermelho: META 30 PROFISSIONAIS · 100K VIEWS · SAIBA MAIS ↓
+          </div>
+          <div style="width:100%; display:flex; justify-content:center; gap:18px; color:#d2cbc0; font-size:11px; font-weight:700;">
+            <span>[ 30 profissionais até o Carnaval ]</span>
+            <span>·</span>
+            <span>[ Clica em Saiba Mais ↓ ]</span>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer-note">R2#3 · Folha 6 · Provas + Meta 30 + CTA (corpo único)</div>
+    </article>
+
+  </main>
+
+  <script>
+    (function () {
+      const PROFILES = {
+        medico: {
+          handle: 'seu.perfil.med',
+          name: 'Seu Perfil · Médico',
+          category: 'Saúde · Medicina',
+          posts: '84',
+          followers: '742',
+          following: '819',
+          bioLines: [
+            'CRM 00000',
+            'Atendimento humanizado e personalizado',
+            'Cuidando da sua saúde todos os dias'
+          ],
+          link: 'agendar.suaconsulta.com',
+          highlights: [
+            { ic: '🏥', lbl: 'Consultório' },
+            { ic: '💡', lbl: 'Dicas' },
+            { ic: '💬', lbl: 'Dúvidas' },
+            { ic: '📅', lbl: 'Horários' }
+          ],
+          reels: [
+            { txt: '5 dicas para cuidar da saúde', views: '214', cls: 't1' },
+            { txt: 'Bom dia! Agenda aberta', views: '189', cls: 't2' },
+            { txt: 'Trend do áudio em alta', views: '302', cls: 't3' },
+            { txt: 'Feliz Dia do Médico', views: '146', cls: 't4' },
+            { txt: 'Mitos e verdades', views: '278', cls: 't5' },
+            { txt: 'Bastidores do consultório', views: '195', cls: 't6' },
+            { txt: 'Você sabia disso?', views: '231', cls: 't2' },
+            { txt: 'Agende sua avaliação', views: '164', cls: 't1' },
+            { txt: 'Frase motivacional', views: '208', cls: 't3' }
+          ]
+        },
+        dentista: {
+          handle: 'seu.perfil.odonto',
+          name: 'Seu Perfil · Dentista',
+          category: 'Odontologia',
+          posts: '92',
+          followers: '684',
+          following: '790',
+          bioLines: [
+            'CRO 00000',
+            'Transformando sorrisos com carinho',
+            'Clínica geral, estética e lentes'
+          ],
+          link: 'wa.me/agende-avaliacao',
+          highlights: [
+            { ic: '✨', lbl: 'Antes/Depois' },
+            { ic: '🦷', lbl: 'Lentes' },
+            { ic: '🏥', lbl: 'Clínica' },
+            { ic: '📅', lbl: 'Agenda' }
+          ],
+          reels: [
+            { txt: 'Antes e depois #12', views: '284', cls: 't2' },
+            { txt: 'Dancinha do áudio viral', views: '172', cls: 't3' },
+            { txt: 'Antes e depois #11', views: '245', cls: 't1' },
+            { txt: 'Limpeza em condição especial', views: '158', cls: 't4' },
+            { txt: 'Como escovar corretamente', views: '291', cls: 't5' },
+            { txt: 'Antes e depois #10', views: '198', cls: 't6' },
+            { txt: 'Agenda da semana aberta', views: '219', cls: 't1' },
+            { txt: 'Dia do Dentista', views: '142', cls: 't2' },
+            { txt: '3 dicas de clareamento', views: '263', cls: 't3' }
+          ]
+        },
+        advogado: {
+          handle: 'seu.perfil.adv',
+          name: 'Seu Perfil · Advogado',
+          category: 'Advocacia e Consultoria',
+          posts: '67',
+          followers: '615',
+          following: '724',
+          bioLines: [
+            'OAB 00000',
+            'Advocacia e Consultoria Jurídica',
+            'Direito Civil · Família · Empresarial'
+          ],
+          link: 'escritorio.contato.com',
+          highlights: [
+            { ic: '⚖️', lbl: 'Áreas' },
+            { ic: '🏛️', lbl: 'Escritório' },
+            { ic: '📄', lbl: 'Artigos' },
+            { ic: '📞', lbl: 'Contato' }
+          ],
+          reels: [
+            { txt: 'Art. 5º da Constituição', views: '192', cls: 't4' },
+            { txt: 'Você conhece seus direitos?', views: '138', cls: 't1' },
+            { txt: 'Trend do momento', views: '264', cls: 't5' },
+            { txt: 'Atendimento presencial e online', views: '115', cls: 't2' },
+            { txt: '5 pontos sobre contratos', views: '207', cls: 't3' },
+            { txt: 'Frase sobre justiça', views: '174', cls: 't6' },
+            { txt: 'Novidade no tribunal', views: '189', cls: 't1' },
+            { txt: 'Fale com o escritório', views: '149', cls: 't4' },
+            { txt: 'Perguntas frequentes', views: '221', cls: 't2' }
+          ]
+        },
+        harmonizacao: {
+          handle: 'seu.perfil.hof',
+          name: 'Seu Perfil · Harmonização',
+          category: 'Estética e Harmonização Facial',
+          posts: '88',
+          followers: '796',
+          following: '845',
+          bioLines: [
+            'Harmonização Facial e Estética',
+            'Realçando a sua beleza natural',
+            'Botox · Preenchimento · Bioestimulador'
+          ],
+          link: 'wa.me/valores-agenda',
+          highlights: [
+            { ic: '✨', lbl: 'Resultados' },
+            { ic: '🏷️', lbl: 'Promoções' },
+            { ic: '💆', lbl: 'Clínica' },
+            { ic: '📲', lbl: 'WhatsApp' }
+          ],
+          reels: [
+            { txt: 'Semana do Botox · OFF', views: '271', cls: 't3' },
+            { txt: 'Antes e depois lábios', views: '183', cls: 't1' },
+            { txt: 'Trend da semana', views: '318', cls: 't2' },
+            { txt: 'Combo especial do mês', views: '152', cls: 't6' },
+            { txt: 'Valores no Direct', views: '246', cls: 't4' },
+            { txt: 'Bastidores da clínica', views: '194', cls: 't5' },
+            { txt: 'Cuidados pós botox', views: '228', cls: 't1' },
+            { txt: 'Últimos horários', views: '167', cls: 't3' },
+            { txt: 'Mitos da harmonização', views: '209', cls: 't2' }
+          ]
+        }
+      };
+
+      function buildProfileHTML(p) {
+        const hlHtml = p.highlights.map((h) => `
+          <div class="ig-hl-item">
+            <div class="ig-hl-circle"><div class="ig-hl-inner">${h.ic}</div></div>
+            <span class="ig-hl-name">${h.lbl}</span>
+          </div>
+        `).join('');
+
+        const reelsHtml = p.reels.map((r) => `
+          <div class="reel-tile ${r.cls}">
+            <div class="reel-cover-text">${r.txt}</div>
+            <div class="reel-views">
+              <svg width="9" height="10" viewBox="0 0 10 12"><polygon points="1,1 9,6 1,11" fill="none" stroke="#1c1a18" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              <span>${r.views}</span>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="ios-status">
+            <span>9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="ios-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="7" width="2.6" height="4" rx="0.8" fill="#000"/><rect x="4" y="5" width="2.6" height="6" rx="0.8" fill="#000"/><rect x="8" y="2.5" width="2.6" height="8.5" rx="0.8" fill="#000"/><rect x="12" y="0" width="2.6" height="11" rx="0.8" fill="#000"/></svg>
+              <svg width="22" height="11" viewBox="0 0 22 11"><rect x="0.8" y="0.8" width="18" height="9.4" rx="2.5" fill="none" stroke="#000" stroke-width="1.3"/><rect x="2.6" y="2.6" width="14" height="5.8" rx="1.2" fill="#000"/><rect x="19.8" y="3.5" width="1.6" height="4" rx="0.8" fill="#000"/></svg>
+            </div>
+          </div>
+
+          <div class="ig-nav">
+            <div class="ig-handle-row">
+              <span>${p.handle}</span>
+              <svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5 L6 7.5 L9 4.5" fill="none" stroke="#0f0f0f" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <div class="ig-nav-actions">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+            </div>
+          </div>
+
+          <div class="ig-header">
+            <div class="ig-top-stats">
+              <div class="ig-avatar">
+                <svg viewBox="0 0 64 64" width="58" height="58">
+                  <circle cx="32" cy="23" r="11.5" fill="#c9c4bc"/>
+                  <path d="M 12 58 C 12 43, 21 37, 32 37 C 43 37, 52 43, 52 58 Z" fill="#c9c4bc"/>
+                </svg>
+                <span class="ig-avatar-tag">foto</span>
+              </div>
+              <div class="ig-counts">
+                <div><div class="ig-count-num">${p.posts}</div><div class="ig-count-lbl">publicações</div></div>
+                <div><div class="ig-count-num">${p.followers}</div><div class="ig-count-lbl">seguidores</div></div>
+                <div><div class="ig-count-num">${p.following}</div><div class="ig-count-lbl">seguindo</div></div>
+              </div>
+            </div>
+
+            <div class="ig-bio">
+              <div class="ig-bio-name">${p.name}</div>
+              <div class="ig-bio-cat">${p.category}</div>
+              ${p.bioLines.map((l) => `<div>${l}</div>`).join('')}
+              <div class="ig-bio-link">🔗 ${p.link}</div>
+            </div>
+
+            <div class="ig-actions-row">
+              <div class="ig-btn-grey">Editar perfil</div>
+              <div class="ig-btn-grey">Compartilhar perfil</div>
+              <div class="ig-btn-grey">👤+</div>
+            </div>
+
+            <div class="ig-highlights">${hlHtml}</div>
+          </div>
+
+          <div class="ig-tabs">
+            <div class="ig-tab">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+            </div>
+            <div class="ig-tab active">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="3" y1="9" x2="21" y2="9"/><polygon points="10,12 16,15 10,18" fill="currentColor" stroke="none"/></svg>
+            </div>
+            <div class="ig-tab">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="4"/><path d="M5 20 C5 16, 8 14, 12 14 C16 14, 19 16, 19 20"/></svg>
+            </div>
+          </div>
+
+          <div class="ig-grid">${reelsHtml}</div>
+
+          <div class="ig-bottom-bar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M3 10.5 L12 3 L21 10.5 V20 H15 V14 H9 V20 H3 Z"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><polygon points="10,8 16,12 10,16" fill="#111" stroke="none"/></svg>
+            <div style="width:22px; height:22px; border-radius:50%; background:#d4d0c8; border:1.5px solid #111;"></div>
+          </div>
+          <div class="home-pill"></div>
+        `;
+      }
+
+      document.querySelectorAll('.iphone-shot[data-profile]').forEach((el) => {
+        const key = el.dataset.profile;
+        if (PROFILES[key]) el.innerHTML = buildProfileHTML(PROFILES[key]);
+      });
+
+      // Kit Filter Buttons
+      const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const sheets = Array.from(document.querySelectorAll('.sheet'));
+
+      function applyFilter(kit) {
+        filterBtns.forEach((b) => b.classList.toggle('active', b.dataset.kit === kit));
+        sheets.forEach((s) => {
+          const grp = s.dataset.group;
+          const show = kit === 'all' || grp === 'body' || grp === kit;
+          s.classList.toggle('hidden-sheet', !show);
+        });
+      }
+
+      filterBtns.forEach((b) => b.addEventListener('click', () => applyFilter(b.dataset.kit)));
+
+      // Optional image upload for authentic prints on Sheet 6
+      function bindProofUpload(inputId) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        input.addEventListener('change', () => {
+          const file = input.files && input.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const label = input.parentElement;
+            let img = label.querySelector('img');
+            if (!img) {
+              img = document.createElement('img');
+              label.appendChild(img);
+            }
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      bindProofUpload('upload-tiago');
+      bindProofUpload('upload-priscila');
+
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+      const btnCues = document.getElementById('btn-cues');
+      btnCues.addEventListener('click', () => {
+        const on = document.body.classList.toggle('print-with-cues');
+        btnCues.classList.toggle('active', on);
+        btnCues.textContent = on ? 'Imprimir com dicas (ativo)' : 'Imprimir limpo (sem dicas)';
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const kitParam = (params.get('kit') || '').toLowerCase();
+      if (['medico', 'dentista', 'advogado', 'harmonizacao'].includes(kitParam)) {
+        applyFilter(kitParam);
+      }
+    })();
+  </script>
+</body>
+</html>
