@@ -769,3 +769,66 @@ create policy "checklist_items_admin_all"
       where au.user_id = (select auth.uid())
     )
   );
+
+
+-- 12. Scoped Client Collaborators (e.g., copywriter/reviewer without sensitive data)
+create table if not exists public.client_collaborators (
+  id bigint generated always as identity primary key,
+  client_id bigint not null references public.clients(id) on delete cascade,
+  email text not null,
+  display_name text not null default '',
+  role text not null default 'copywriter' check (role in ('copywriter', 'reviewer')),
+  user_id uuid references auth.users(id) on delete set null,
+  invite_code text,
+  can_view_kickoff boolean not null default false,
+  can_view_feedbacks boolean not null default false,
+  can_view_checklist boolean not null default false,
+  can_view_contracts boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (client_id, email)
+);
+
+create index if not exists client_collaborators_user_client_idx on public.client_collaborators (user_id, client_id);
+create index if not exists client_collaborators_email_lower_idx on public.client_collaborators (lower(email));
+
+drop trigger if exists trg_client_collaborators_updated_at on public.client_collaborators;
+create trigger trg_client_collaborators_updated_at
+  before update on public.client_collaborators
+  for each row execute function public.set_updated_at();
+
+alter table public.client_collaborators enable row level security;
+revoke all on public.client_collaborators from anon;
+grant select, insert, update, delete on public.client_collaborators to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
+drop policy if exists "client_collaborators_select_own_or_admin" on public.client_collaborators;
+create policy "client_collaborators_select_own_or_admin"
+  on public.client_collaborators
+  for select
+  to authenticated
+  using (
+    user_id = (select auth.uid())
+    or exists (
+      select 1 from public.admin_users au
+      where au.user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "client_collaborators_admin_all" on public.client_collaborators;
+create policy "client_collaborators_admin_all"
+  on public.client_collaborators
+  for all
+  to authenticated
+  using (
+    exists (
+      select 1 from public.admin_users au
+      where au.user_id = (select auth.uid())
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.admin_users au
+      where au.user_id = (select auth.uid())
+    )
+  );

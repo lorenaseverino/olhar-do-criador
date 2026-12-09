@@ -21,6 +21,8 @@ import { MonsteraPenIcon } from './BrandMarks';
 
 interface SidebarProps {
   isAdmin: boolean;
+  isCollaborator?: boolean;
+  collaboratorName?: string;
   userEmail: string;
   clients: Client[];
   selectedClient: Client | null;
@@ -47,6 +49,8 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({
   isAdmin,
+  isCollaborator = false,
+  collaboratorName,
   userEmail,
   clients,
   selectedClient,
@@ -73,7 +77,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: isDiandra ? 'Linhas Editoriais' : 'Visão Geral',
       icon: <LayoutDashboard className="w-4 h-4" />,
     },
-    ...(isDiandra || counts.checklistOpen > 0
+    ...(!isCollaborator && (isDiandra || counts.checklistOpen > 0)
       ? [
           {
             id: 'checklist' as NavSection,
@@ -89,15 +93,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: <FolderOpen className="w-4 h-4" />,
       badge: counts.projectDocs > 0 ? String(counts.projectDocs) : undefined,
     },
-    {
-      id: 'kickoff',
-      label: 'Kickoff',
-      icon: <ClipboardList className="w-4 h-4" />,
-      badge:
-        counts.totalKickoff > 0
-          ? `${counts.answeredKickoff}/${counts.totalKickoff}`
-          : undefined,
-    },
+    ...(!isCollaborator
+      ? [
+          {
+            id: 'kickoff' as NavSection,
+            label: 'Kickoff',
+            icon: <ClipboardList className="w-4 h-4" />,
+            badge:
+              counts.totalKickoff > 0
+                ? `${counts.answeredKickoff}/${counts.totalKickoff}`
+                : undefined,
+          },
+        ]
+      : []),
     {
       id: 'curations',
       label: isDiandra ? 'Radar' : 'Curadoria',
@@ -120,7 +128,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           },
         ]
       : []),
-    ...(isDiandra || counts.feedbacks > 0
+    ...(!isCollaborator && (isDiandra || counts.feedbacks > 0)
       ? [
           {
             id: 'feedbacks' as NavSection,
@@ -262,7 +270,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="p-3.5 border-t border-dashed border-[#A4B05B]/30 bg-[#1D2E14]/55 space-y-2">
         <div className="px-1.5">
           <span className="font-typewriter text-[10px] uppercase tracking-wider text-[#BCC97D]">
-            {isAdmin ? 'Modo Direção (Admin)' : 'Área do Cliente'}
+            {isAdmin
+              ? 'Modo Direção (Admin)'
+              : isCollaborator
+                ? `Copywriter · ${collaboratorName || 'Equipe'}`
+                : 'Área do Cliente'}
           </span>
           <p className="text-[11.5px] text-[#E6EBD9] truncate mt-0.5" title={userEmail}>
             {userEmail}

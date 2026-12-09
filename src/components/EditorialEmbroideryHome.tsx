@@ -122,6 +122,7 @@ const EDITORIAL_LINES: EditorialLineInfo[] = [
 interface EditorialEmbroideryHomeProps {
   client: Client;
   isAdmin: boolean;
+  isCollaborator?: boolean;
   checklistItems: ChecklistItem[];
   onRefreshChecklist: () => void;
   onSelectSection: (section: NavSection) => void;
@@ -143,6 +144,7 @@ interface EditorialEmbroideryHomeProps {
 export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = ({
   client,
   isAdmin,
+  isCollaborator = false,
   checklistItems,
   onRefreshChecklist,
   onSelectSection,
@@ -569,11 +571,10 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
               <button
                 type="button"
                 onClick={() => setActiveLine('all')}
-                className={`px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
-                  activeLine === 'all'
+                className={`px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${activeLine === 'all'
                     ? 'bg-[#263D1A] text-[#FAF6EC]'
                     : 'bg-white/80 border border-[#D4CBB6] text-[#4E5A45] hover:bg-white'
-                }`}
+                  }`}
               >
                 Ver os 3 fios juntos
               </button>
@@ -582,11 +583,10 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                   key={line.id}
                   type="button"
                   onClick={() => setActiveLine(activeLine === line.id ? 'all' : line.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
-                    activeLine === line.id
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${activeLine === line.id
                       ? 'text-white shadow-xs'
                       : 'bg-white/90 text-[#2E3827] hover:bg-white'
-                  }`}
+                    }`}
                   style={{
                     backgroundColor: activeLine === line.id ? line.threadColor : undefined,
                     borderColor: line.threadColor,
@@ -801,16 +801,18 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
         </LaceCard>
       )}
 
-      {/* Photographed Embroidered Square Patch Checklist Corner (NOT lace!) */}
-      <HomeChecklistCorner
-        items={checklistItems}
-        isAdmin={isAdmin}
-        onRefresh={onRefreshChecklist}
-        onOpenFullChecklist={() => onSelectSection('checklist')}
-      />
+      {/* Photographed Embroidered Square Patch Checklist Corner (hidden from collaborators) */}
+      {!isCollaborator && (
+        <HomeChecklistCorner
+          items={checklistItems}
+          isAdmin={isAdmin}
+          onRefresh={onRefreshChecklist}
+          onOpenFullChecklist={() => onSelectSection('checklist')}
+        />
+      )}
 
       {/* Action Hub Cards: Tinder Scripts, Ads, Personal Brand Radar, Kickoff, Docs */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className={`grid sm:grid-cols-2 ${isCollaborator ? '' : 'lg:grid-cols-3'} gap-4`}>
         <button
           type="button"
           onClick={() => onSelectSection('scripts')}
@@ -927,64 +929,68 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
           </LaceCard>
         </button>
 
-        <button
-          type="button"
-          onClick={() => onSelectSection('feedbacks')}
-          className="text-left group cursor-pointer flex"
-        >
-          <LaceCard
-            compact
-            className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
+        {!isCollaborator && (
+          <button
+            type="button"
+            onClick={() => onSelectSection('feedbacks')}
+            className="text-left group cursor-pointer flex"
           >
-            <div className="flex items-center justify-between">
-              <span className="p-2 rounded-xl bg-[#F9E3E4]">
-                <MessageSquareHeart className="w-4 h-4 text-[#9E1F24]" />
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#F9E3E4] text-[#8B181D] text-[11px] font-bold">
-                {pendingCounts.feedbacksTotal} notas
-              </span>
-            </div>
-            <div>
-              <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
-                Caixinha de Feedbacks
-                <ArrowRight className="w-4 h-4 text-[#9E1F24]" />
-              </h3>
-              <p className="text-xs text-[#55614A] mt-1">
-                Todos os ajustes das reuniões e espaço aberto para você mandar novos feedbacks em texto ou áudio.
-              </p>
-            </div>
-          </LaceCard>
-        </button>
+            <LaceCard
+              compact
+              className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
+            >
+              <div className="flex items-center justify-between">
+                <span className="p-2 rounded-xl bg-[#F9E3E4]">
+                  <MessageSquareHeart className="w-4 h-4 text-[#9E1F24]" />
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#F9E3E4] text-[#8B181D] text-[11px] font-bold">
+                  {pendingCounts.feedbacksTotal} notas
+                </span>
+              </div>
+              <div>
+                <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
+                  Caixinha de Feedbacks
+                  <ArrowRight className="w-4 h-4 text-[#9E1F24]" />
+                </h3>
+                <p className="text-xs text-[#55614A] mt-1">
+                  Todos os ajustes das reuniões e espaço aberto para você mandar novos feedbacks em texto ou áudio.
+                </p>
+              </div>
+            </LaceCard>
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => onSelectSection('kickoff')}
-          className="text-left group cursor-pointer flex"
-        >
-          <LaceCard
-            compact
-            className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
+        {!isCollaborator && (
+          <button
+            type="button"
+            onClick={() => onSelectSection('kickoff')}
+            className="text-left group cursor-pointer flex"
           >
-            <div className="flex items-center justify-between">
-              <span className="p-2 rounded-xl bg-[#E9EDD8]">
-                <ClipboardList className="w-4 h-4 text-[#4A6D38]" />
-              </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#263D1A] text-[#FAF6EC] text-[11px] font-bold">
-                <Sparkles className="w-3 h-3 text-[#C5F04A]" />
-                {pendingCounts.answeredKickoff}/{pendingCounts.totalKickoff}
-              </span>
-            </div>
-            <div>
-              <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
-                Kickoff & Bíblia da Marca
-                <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
-              </h3>
-              <p className="text-xs text-[#55614A] mt-1">
-                Suas respostas completas do Kickoff, histórias, bandeiras e espaço aberto para complementar.
-              </p>
-            </div>
-          </LaceCard>
-        </button>
+            <LaceCard
+              compact
+              className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
+            >
+              <div className="flex items-center justify-between">
+                <span className="p-2 rounded-xl bg-[#E9EDD8]">
+                  <ClipboardList className="w-4 h-4 text-[#4A6D38]" />
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#263D1A] text-[#FAF6EC] text-[11px] font-bold">
+                  <Sparkles className="w-3 h-3 text-[#C5F04A]" />
+                  {pendingCounts.answeredKickoff}/{pendingCounts.totalKickoff}
+                </span>
+              </div>
+              <div>
+                <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
+                  Kickoff & Bíblia da Marca
+                  <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
+                </h3>
+                <p className="text-xs text-[#55614A] mt-1">
+                  Suas respostas completas do Kickoff, histórias, bandeiras e espaço aberto para complementar.
+                </p>
+              </div>
+            </LaceCard>
+          </button>
+        )}
       </div>
 
       {/* December 80/20 Reminder Strip */}

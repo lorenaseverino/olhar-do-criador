@@ -144,6 +144,19 @@ export interface ChecklistItem {
   updated_at: string;
 }
 
+export interface ClientCollaborator {
+  id: number;
+  client_id: number;
+  email: string;
+  display_name: string;
+  role: 'copywriter' | 'reviewer';
+  user_id: string | null;
+  can_view_kickoff: boolean;
+  can_view_feedbacks: boolean;
+  can_view_checklist: boolean;
+  can_view_contracts: boolean;
+}
+
 export type NavSection =
   | 'overview'
   | 'checklist'

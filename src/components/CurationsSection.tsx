@@ -37,6 +37,7 @@ import {
 interface CurationsSectionProps {
   client: Client;
   isAdmin: boolean;
+  isCollaborator?: boolean;
   curations: CurationItem[];
   onRefresh: () => void;
 }
@@ -52,6 +53,7 @@ const CURATION_STATUS: Record<CurationStatus, { label: string; style: string }> 
 export const CurationsSection: React.FC<CurationsSectionProps> = ({
   client,
   isAdmin,
+  isCollaborator = false,
   curations,
   onRefresh,
 }) => {
@@ -692,7 +694,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
           rejectLabel="Descartar"
           showAdjustButton={false}
           enableLineComments
-          enableAudioNote={isDiandra}
+          enableAudioNote={isDiandra && !isCollaborator}
           onDecide={(card, decision, note) => handleDecideCuration(card.id, decision, note)}
           onSaveNote={(card, note) => handleSaveReactionDirect(card.id, note)}
           onUndo={handleUndoCuration}
@@ -926,7 +928,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
 
                   {/* Client audio & comment box */}
                   <div className="pt-3 border-t border-dashed border-[#D8CEB9] space-y-2.5">
-                    {isDiandra && (() => {
+                    {isDiandra && !isCollaborator && (() => {
                       const parsed = parseReactionWithAudio(currentReaction);
                       return (
                         <AudioNoteRecorder

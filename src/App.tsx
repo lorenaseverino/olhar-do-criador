@@ -5,6 +5,7 @@ import { supabase } from './lib/supabase';
 import type {
   ChecklistItem,
   Client,
+  ClientCollaborator,
   CurationItem,
   FeedbackItem,
   KickoffAnswer,
@@ -33,6 +34,7 @@ export const App: React.FC = () => {
   const [authReady, setAuthReady] = useState(false);
 
   const [isAdmin, setIsAdmin] = useState(false);
+  const [collaborators, setCollaborators] = useState<ClientCollaborator[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [loadingWorkspace, setLoadingWorkspace] = useState(false);
@@ -67,13 +69,15 @@ export const App: React.FC = () => {
   const loadClientsAndRole = useCallback(async (userId: string) => {
     setLoadingWorkspace(true);
 
-    const [{ data: adminRow }, { data: clientRows }] = await Promise.all([
+    const [{ data: adminRow }, { data: clientRows }, { data: collabRows }] = await Promise.all([
       supabase.from('admin_users').select('user_id').eq('user_id', userId).maybeSingle(),
       supabase.from('clients').select('*').order('created_at', { ascending: true }),
+      supabase.from('client_collaborators').select('*').eq('user_id', userId),
     ]);
 
     const adminFlag = Boolean(adminRow);
     setIsAdmin(adminFlag);
+    setCollaborators((collabRows as ClientCollaborator[] | null) ?? []);
 
     const list = (clientRows as Client[] | null) ?? [];
     setClients(list);
@@ -91,78 +95,111 @@ export const App: React.FC = () => {
       void loadClientsAndRole(session.user.id);
     } else {
       setIsAdmin(false);
+      setCollaborators([]);
       setClients([]);
       setSelectedClient(null);
     }
   }, [session?.user?.id, loadClientsAndRole]);
 
-  const loadClientData = useCallback(async (clientId: number) => {
-    const [qRes, aRes, cRes, sRes, rRes, fRes, chRes] = await Promise.all([
-      supabase
-        .from('kickoff_questions')
-        .select('*')
-        .eq('client_id', clientId)
-        .order('question_order', { ascending: true }),
-      supabase.from('kickoff_answers').select('*').eq('client_id', clientId),
-      supabase
-        .from('curations')
-        .select('*')
-        .eq('client_id', clientId)
-        .order('sort_order', { ascending: true })
-        .order('id', { ascending: true }),
-      supabase
-        .from('scripts')
-        .select('*')
-        .eq('client_id', clientId)
-        .order('sort_order', { ascending: true })
-        .order('id', { ascending: true }),
-      supabase
-        .from('references_items')
-        .select('*')
-        .eq('client_id', clientId)
-        .order('sort_order', { ascending: true })
-        .order('id', { ascending: true }),
-      supabase
-        .from('feedback_items')
-        .select('*')
-        .eq('client_id', clientId)
-        .order('sort_order', { ascending: true })
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('checklist_items')
-        .select('*')
-        .eq('client_id', clientId)
-        .order('sort_order', { ascending: true })
-        .order('id', { ascending: true }),
-    ]);
+  const activeCollaborator = useMemo(() => {
+    if (isAdmin || !selectedClient) return null;
+    if (selectedClient.user_id && selectedClient.user_id === session?.user?.id) return null;
+    return collaborators.find((c) => c.client_id === selectedClient.id) ?? null;
+  }, [isAdmin, selectedClient, session?.user?.id, collaborators]);
 
-    setQuestions((qRes.data as KickoffQuestion[] | null) ?? []);
+  const isCollaborator = Boolean(activeCollaborator);
 
-    const map: Record<number, KickoffAnswer> = {};
-    for (const ans of (aRes.data as KickoffAnswer[] | null) ?? []) {
-      map[ans.question_id] = ans;
+  useEffect(() => {
+    if (
+      isCollaborator &&
+      (activeSection === 'kickoff' ||
+        activeSection === 'feedbacks' ||
+        activeSection === 'checklist')
+    ) {
+      setActiveSection('overview');
     }
-    setAnswersMap(map);
+  }, [isCollaborator, activeSection]);
 
-    setCurations((cRes.data as CurationItem[] | null) ?? []);
-    setScripts((sRes.data as ScriptItem[] | null) ?? []);
-    setReferences((rRes.data as ReferenceItem[] | null) ?? []);
-    setFeedbacks((fRes.data as FeedbackItem[] | null) ?? []);
-    setChecklistItems((chRes.data as ChecklistItem[] | null) ?? []);
-  }, []);
+  const loadClientData = useCallback(
+    async (clientId: number, restrictSensitive = false) => {
+      const [cRes, sRes, rRes, qRes, aRes, fRes, chRes] = await Promise.all([
+        supabase
+          .from('curations')
+          .select('*')
+          .eq('client_id', clientId)
+          .order('sort_order', { ascending: true })
+          .order('id', { ascending: true }),
+        supabase
+          .from('scripts')
+          .select('*')
+          .eq('client_id', clientId)
+          .order('sort_order', { ascending: true })
+          .order('id', { ascending: true }),
+        supabase
+          .from('references_items')
+          .select('*')
+          .eq('client_id', clientId)
+          .order('sort_order', { ascending: true })
+          .order('id', { ascending: true }),
+        restrictSensitive
+          ? Promise.resolve({ data: [] })
+          : supabase
+              .from('kickoff_questions')
+              .select('*')
+              .eq('client_id', clientId)
+              .order('question_order', { ascending: true }),
+        restrictSensitive
+          ? Promise.resolve({ data: [] })
+          : supabase.from('kickoff_answers').select('*').eq('client_id', clientId),
+        restrictSensitive
+          ? Promise.resolve({ data: [] })
+          : supabase
+              .from('feedback_items')
+              .select('*')
+              .eq('client_id', clientId)
+              .order('sort_order', { ascending: true })
+              .order('created_at', { ascending: false }),
+        restrictSensitive
+          ? Promise.resolve({ data: [] })
+          : supabase
+              .from('checklist_items')
+              .select('*')
+              .eq('client_id', clientId)
+              .order('sort_order', { ascending: true })
+              .order('id', { ascending: true }),
+      ]);
+
+      setQuestions((qRes.data as KickoffQuestion[] | null) ?? []);
+
+      const map: Record<number, KickoffAnswer> = {};
+      for (const ans of (aRes.data as KickoffAnswer[] | null) ?? []) {
+        map[ans.question_id] = ans;
+      }
+      setAnswersMap(map);
+
+      setCurations((cRes.data as CurationItem[] | null) ?? []);
+      setScripts((sRes.data as ScriptItem[] | null) ?? []);
+      setReferences((rRes.data as ReferenceItem[] | null) ?? []);
+      setFeedbacks((fRes.data as FeedbackItem[] | null) ?? []);
+      setChecklistItems((chRes.data as ChecklistItem[] | null) ?? []);
+    },
+    []
+  );
 
   useEffect(() => {
     if (selectedClient?.id) {
-      void loadClientData(selectedClient.id);
+      void loadClientData(selectedClient.id, isCollaborator);
     }
-  }, [selectedClient?.id, loadClientData]);
+  }, [selectedClient?.id, isCollaborator, loadClientData]);
 
   const projectDocs = useMemo(
     () =>
-      references.filter((r) =>
-        (PROJECT_DOC_CATEGORIES as readonly string[]).includes(r.category)
+      references.filter(
+        (r) =>
+          (PROJECT_DOC_CATEGORIES as readonly string[]).includes(r.category) &&
+          (!isCollaborator || r.category !== 'Contrato')
       ),
-    [references]
+    [references, isCollaborator]
   );
 
   const creativeReferences = useMemo(
@@ -271,6 +308,8 @@ export const App: React.FC = () => {
     <div className="min-h-screen w-full flex">
       <Sidebar
         isAdmin={isAdmin}
+        isCollaborator={isCollaborator}
+        collaboratorName={activeCollaborator?.display_name}
         userEmail={session.user.email || ''}
         clients={clients}
         selectedClient={selectedClient}
@@ -343,8 +382,9 @@ export const App: React.FC = () => {
                   <EditorialEmbroideryHome
                     client={selectedClient}
                     isAdmin={isAdmin}
+                    isCollaborator={isCollaborator}
                     checklistItems={checklistItems}
-                    onRefreshChecklist={() => void loadClientData(selectedClient.id)}
+                    onRefreshChecklist={() => void loadClientData(selectedClient.id, isCollaborator)}
                     onSelectSection={setActiveSection}
                     onClientUpdated={(updated) => {
                       setSelectedClient(updated);
@@ -369,13 +409,13 @@ export const App: React.FC = () => {
                   />
                 ))}
 
-              {activeSection === 'checklist' && (
+              {activeSection === 'checklist' && !isCollaborator && (
                 <ChecklistSection
                   client={selectedClient}
                   isAdmin={isAdmin}
                   items={checklistItems}
                   scripts={scripts}
-                  onRefresh={() => void loadClientData(selectedClient.id)}
+                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
                 />
               )}
 
@@ -384,11 +424,11 @@ export const App: React.FC = () => {
                   client={selectedClient}
                   isAdmin={isAdmin}
                   docs={projectDocs}
-                  onRefresh={() => void loadClientData(selectedClient.id)}
+                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
                 />
               )}
 
-              {activeSection === 'kickoff' && (
+              {activeSection === 'kickoff' && !isCollaborator && (
                 <KickoffSection
                   client={selectedClient}
                   userId={session.user.id}
@@ -398,7 +438,7 @@ export const App: React.FC = () => {
                   onAnswerUpdated={(qId, ans) =>
                     setAnswersMap((prev) => ({ ...prev, [qId]: ans }))
                   }
-                  onQuestionsChanged={() => void loadClientData(selectedClient.id)}
+                  onQuestionsChanged={() => void loadClientData(selectedClient.id, isCollaborator)}
                 />
               )}
 
@@ -406,8 +446,9 @@ export const App: React.FC = () => {
                 <CurationsSection
                   client={selectedClient}
                   isAdmin={isAdmin}
+                  isCollaborator={isCollaborator}
                   curations={curations}
-                  onRefresh={() => void loadClientData(selectedClient.id)}
+                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
                 />
               )}
 
@@ -417,7 +458,7 @@ export const App: React.FC = () => {
                   isAdmin={isAdmin}
                   scripts={organicScripts}
                   mode="scripts"
-                  onRefresh={() => void loadClientData(selectedClient.id)}
+                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
                 />
               )}
 
@@ -427,16 +468,16 @@ export const App: React.FC = () => {
                   isAdmin={isAdmin}
                   scripts={adScripts}
                   mode="ads"
-                  onRefresh={() => void loadClientData(selectedClient.id)}
+                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
                 />
               )}
 
-              {activeSection === 'feedbacks' && (
+              {activeSection === 'feedbacks' && !isCollaborator && (
                 <FeedbacksSection
                   client={selectedClient}
                   isAdmin={isAdmin}
                   feedbacks={feedbacks}
-                  onRefresh={() => void loadClientData(selectedClient.id)}
+                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
                 />
               )}
 
@@ -445,7 +486,7 @@ export const App: React.FC = () => {
                   client={selectedClient}
                   isAdmin={isAdmin}
                   references={creativeReferences}
-                  onRefresh={() => void loadClientData(selectedClient.id)}
+                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
                 />
               )}
             </>
