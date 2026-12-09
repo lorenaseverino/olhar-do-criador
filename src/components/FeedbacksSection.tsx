@@ -161,7 +161,13 @@ export const FeedbacksSection: React.FC<FeedbacksSectionProps> = ({
                 type="text"
                 value={authorName}
                 onChange={(e) => setAuthorName(e.target.value)}
-                placeholder="Ex: Diandra, Braz, Jaque..."
+                placeholder={
+                  client.slug === 'diandra-santos'
+                    ? 'Ex: Diandra, Braz, Jaque...'
+                    : client.slug === 'natalia-palmero'
+                      ? 'Ex: Natália, filmmaker, Lorena...'
+                      : 'Seu nome'
+                }
                 className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-xs sm:text-sm"
               />
             </div>

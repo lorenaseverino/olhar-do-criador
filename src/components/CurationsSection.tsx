@@ -56,6 +56,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
   onRefresh,
 }) => {
   const isDiandra = client.slug === 'diandra-santos';
+  const isNatalia = client.slug === 'natalia-palmero';
 
   const [activeLane, setActiveLane] = useState<RadarLane>('midia');
   const [viewMode, setViewMode] = useState<'tinder' | 'list'>(
@@ -308,7 +309,9 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
           <span className="font-hand text-xl text-[#4A6D38] leading-none">
             {isDiandra
               ? 'Só assuntos deste mês e desta semana · com data de pico'
-              : 'Garimpo histórico & cultural'}
+              : isNatalia
+                ? 'Antropologia da beleza & cultura'
+                : 'Garimpo histórico & cultural'}
           </span>
           <h1 className="font-editorial text-3xl text-[#1E2817] leading-tight">
             {isDiandra ? 'Radar de Marcas Pessoais' : 'Curadoria & pesquisa'}
@@ -573,13 +576,13 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
               <div className="grid sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#55614A] mb-1">
-                    Lugar / Tag
+                    {isNatalia ? 'Tema / Tag' : 'Lugar / Tag'}
                   </label>
                   <input
                     type="text"
                     value={form.tag}
                     onChange={(e) => setForm({ ...form, tag: e.target.value })}
-                    placeholder="Jaipur · 1876"
+                    placeholder={isNatalia ? 'Antropologia · 4 telas' : 'Jaipur · 1876'}
                     className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-sm"
                   />
                 </div>
@@ -973,7 +976,13 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                                 void handleSaveReaction(item);
                               }
                             }}
-                            placeholder="O que você achou? Algum exemplo da VIDI?"
+                            placeholder={
+                              isDiandra
+                                ? 'O que você achou? Algum exemplo da VIDI?'
+                                : isNatalia
+                                  ? 'O que você achou? Algum caso ou olhar do consultório?'
+                                  : 'O que você achou? Deixe sua nota aqui...'
+                            }
                             className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#4A6D38]"
                           />
                           <button

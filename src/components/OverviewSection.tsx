@@ -64,6 +64,34 @@ const DEFAULT_FALLBACK_MILESTONES = [
   },
 ];
 
+const NATALIA_FALLBACK_MILESTONES = [
+  {
+    dateLabel: '09/12',
+    dayNum: 9,
+    title: 'Envio do Kickoff personalizado para preenchimento',
+    symbol: 'costela' as const,
+  },
+  {
+    dateLabel: '11/12',
+    dayNum: 11,
+    title: 'Reunião inicial de kick-off (posicionamento, objetivos e rotina de gravação)',
+    symbol: 'asterisco' as const,
+  },
+  {
+    dateLabel: '12/12',
+    dayNum: 12,
+    title: 'Início das 2 semanas de imersão, pesquisa, benchmark e referências visuais',
+    symbol: 'fone' as const,
+  },
+  {
+    dateLabel: 'Jan/2027',
+    dayNum: undefined,
+    title:
+      'Aprovação do plano de ação e início das gravações com a filmmaker (4 a 5 conteúdos por semana)',
+    symbol: 'estatua' as const,
+  },
+];
+
 export const OverviewSection: React.FC<OverviewSectionProps> = ({
   client,
   isAdmin,
@@ -76,6 +104,27 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   const [savingNote, setSavingNote] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
 
+  const isAna =
+    client.slug === 'ana-eliza' ||
+    client.project_name.toLowerCase().includes('conteúdo das índias');
+  const isNatalia = client.slug === 'natalia-palmero';
+
+  const calendarHighlightRange = isAna
+    ? {
+        startDay: 24,
+        endDay: 31,
+        label: 'Rota Índia',
+        title: 'Viagem Índia',
+      }
+    : isNatalia
+      ? {
+          startDay: 12,
+          endDay: 23,
+          label: 'Imersão & estratégia',
+          title: '2 semanas de imersão e estratégia',
+        }
+      : undefined;
+
   const pct =
     counts.totalKickoff > 0
       ? Math.round((counts.answeredKickoff / counts.totalKickoff) * 100)
@@ -83,12 +132,16 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
 
   const { introText, milestones } = useMemo(() => {
     const parsed = parseMilestonesFromNote(client.welcome_note || '');
+    const fallback = isNatalia
+      ? NATALIA_FALLBACK_MILESTONES
+      : isAna
+        ? DEFAULT_FALLBACK_MILESTONES
+        : [];
     return {
       introText: parsed.introText,
-      milestones:
-        parsed.milestones.length > 0 ? parsed.milestones : DEFAULT_FALLBACK_MILESTONES,
+      milestones: parsed.milestones.length > 0 ? parsed.milestones : fallback,
     };
-  }, [client.welcome_note]);
+  }, [client.welcome_note, isAna, isNatalia]);
 
   const handleSaveNote = async () => {
     setSavingNote(true);
@@ -132,8 +185,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               </div>
 
               <div>
-                {client.slug === 'ana-eliza' ||
-                client.project_name.toLowerCase().includes('conteúdo das índias') ? (
+                {isAna ? (
                   <div className="mb-2">
                     <h1 className="sr-only">{client.project_name}</h1>
                     <img
@@ -142,14 +194,39 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                       className="h-[82px] sm:h-[94px] w-auto object-contain drop-shadow-[0_2px_4px_rgba(68,54,18,0.24)]"
                     />
                   </div>
+                ) : isNatalia ? (
+                  <div className="flex items-center gap-3.5 mb-2">
+                    <div
+                      aria-hidden="true"
+                      className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#E9EDD8] border border-[#B8C48B] ring-1 ring-inset ring-[#FAF6EC] flex items-center justify-center shrink-0 shadow-xs"
+                    >
+                      <span className="font-editorial italic text-2xl sm:text-[27px] tracking-[-0.04em] text-[#263D1A] pr-0.5">
+                        NP
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block font-typewriter text-[10px] uppercase tracking-[0.2em] text-[#6B7A54]">
+                        Direção criativa & copy
+                      </span>
+                      <h1 className="font-editorial text-2xl sm:text-[32px] font-medium tracking-tight text-[#263D1A] leading-tight">
+                        {client.project_name}
+                      </h1>
+                    </div>
+                  </div>
                 ) : (
                   <h1 className="font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-[#263D1A] leading-tight">
                     {client.project_name}
                   </h1>
                 )}
                 <p className="text-xs sm:text-sm text-[#4F5B46] mt-1">
-                  {client.name}{' '}
-                  {client.handle && <span className="text-[#799349]">· {client.handle}</span>}
+                  {isNatalia ? (
+                    <span className="text-[#4A6D38] font-medium">{client.handle}</span>
+                  ) : (
+                    <>
+                      {client.name}{' '}
+                      {client.handle && <span className="text-[#799349]">· {client.handle}</span>}
+                    </>
+                  )}
                 </p>
                 {client.subtitle && (
                   <p className="font-typewriter text-[11px] text-[#69745E] mt-1.5">
@@ -349,14 +426,15 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                     Bem-vinda ao seu espaço criativo do projeto {client.project_name}!
                   </p>
                   <p className="mt-2">
-                    Aqui ficam reunidos o nosso kickoff, a curadoria das histórias da sua rota, os
-                    seus Roteiros (com links do Google Docs) e as referências do projeto.
+                    Aqui ficam reunidos o nosso kickoff, a curadoria{' '}
+                    {isAna ? 'das histórias da sua rota' : 'de histórias e teses do seu projeto'}, os
+                    seus roteiros (com links do Google Docs) e as referências do projeto.
                   </p>
                 </>
               )}
             </div>
 
-            <BrandCalendar milestones={milestones} />
+            <BrandCalendar milestones={milestones} highlightRange={calendarHighlightRange} />
 
             <div className="pt-4 border-t border-dashed border-[#D8CEB9] text-center">
               <p className="font-hand text-2xl text-[#4A6D38]">

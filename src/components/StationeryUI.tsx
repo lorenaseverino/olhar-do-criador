@@ -177,12 +177,23 @@ export function parseMilestonesFromNote(note: string): {
   };
 }
 
+export interface CalendarHighlightRange {
+  startDay: number;
+  endDay: number;
+  label: string;
+  title: string;
+}
+
 interface BrandCalendarProps {
   milestones: MilestoneItem[];
+  highlightRange?: CalendarHighlightRange;
 }
 
 /** Editorial December 2026 calendar + milestone cards marked with Lorena's official brand symbols */
-export const BrandCalendar: React.FC<BrandCalendarProps> = ({ milestones }) => {
+export const BrandCalendar: React.FC<BrandCalendarProps> = ({
+  milestones,
+  highlightRange,
+}) => {
   // December 2026 starts on Tuesday (weekday index 2 if Sun=0: D S T Q Q S S)
   const weekdays = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
   const startOffset = 2; // Dec 1, 2026 = Tuesday
@@ -224,16 +235,25 @@ export const BrandCalendar: React.FC<BrandCalendarProps> = ({ milestones }) => {
           {cells.map((day, idx) => {
             if (!day) return <div key={idx} className="h-8" />;
             const mark = markedByDay.get(day);
-            const isTripDay = day >= 24 && day <= 31;
+            const isHighlightedDay =
+              highlightRange !== undefined &&
+              day >= highlightRange.startDay &&
+              day <= highlightRange.endDay;
 
             return (
               <div
                 key={idx}
-                title={mark ? `${mark.dateLabel} · ${mark.title}` : isTripDay ? 'Viagem Índia' : undefined}
+                title={
+                  mark
+                    ? `${mark.dateLabel} · ${mark.title}`
+                    : isHighlightedDay
+                      ? highlightRange.title
+                      : undefined
+                }
                 className={`h-9 rounded-lg flex flex-col items-center justify-center relative text-[11px] transition-all ${
                   mark
                     ? 'bg-[#263D1A] text-[#FAF6EC] font-semibold shadow-xs ring-1 ring-[#A4B05B]'
-                    : isTripDay
+                    : isHighlightedDay
                       ? 'bg-[#DCE3C2] text-[#263D1A] font-medium'
                       : 'text-[#4F5A45]'
                 }`}
@@ -251,15 +271,17 @@ export const BrandCalendar: React.FC<BrandCalendarProps> = ({ milestones }) => {
           })}
         </div>
 
-        <div className="mt-3 pt-2.5 border-t border-[#E1D8C5] flex items-center justify-between text-[10px] text-[#5C6851] font-typewriter">
+        <div className="mt-3 pt-2.5 border-t border-[#E1D8C5] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#5C6851] font-typewriter">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-[#263D1A] inline-block" />
             Marcos combinados
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#DCE3C2] inline-block" />
-            Rota Índia
-          </span>
+          {highlightRange && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#DCE3C2] inline-block" />
+              {highlightRange.label}
+            </span>
+          )}
         </div>
       </div>
 

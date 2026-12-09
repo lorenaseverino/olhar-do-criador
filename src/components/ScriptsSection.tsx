@@ -61,6 +61,16 @@ const DIANDRA_CATEGORIES = [
   'Outro',
 ];
 
+const NATALIA_CATEGORIES = [
+  'Antropologia da Beleza',
+  '4 Telas / Tela Verde',
+  'Luxo Acessível & Consultório',
+  'Quebra de Objeção & Ética',
+  'Storytelling & Bastidores',
+  'Carrossel',
+  'Outro',
+];
+
 const ADS_CATEGORIES = ['Anúncio'];
 
 export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
@@ -71,13 +81,16 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
   mode = 'scripts',
 }) => {
   const isDiandra = client.slug === 'diandra-santos';
+  const isNatalia = client.slug === 'natalia-palmero';
   const isAdsMode = mode === 'ads';
 
   const categoriesList = isAdsMode
     ? ADS_CATEGORIES
     : isDiandra
       ? DIANDRA_CATEGORIES
-      : ANA_CATEGORIES;
+      : isNatalia
+        ? NATALIA_CATEGORIES
+        : ANA_CATEGORIES;
 
   const pendingItems = useMemo(
     () => scripts.filter((s) => s.status === 'aprovacao'),

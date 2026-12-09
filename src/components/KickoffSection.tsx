@@ -85,7 +85,9 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
   const defaultSectionTitle =
     client.slug === 'diandra-santos'
       ? 'Parte 4 | Produtos & Bastidores'
-      : 'Parte 4 | Conteúdo das Índias';
+      : client.slug === 'natalia-palmero'
+        ? 'Parte 4 | Estética, olhar e gravações'
+        : 'Parte 4 | Conteúdo das Índias';
 
   const [qForm, setQForm] = useState({
     section_key: 'parte-4',
@@ -520,6 +522,13 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
                   type="button"
                   onClick={() => {
                     setEditingQuestionId(null);
+                    setQForm({
+                      section_key: 'parte-4',
+                      section_title: defaultSectionTitle,
+                      prompt_markdown: '',
+                      helper_text: '',
+                      allows_attachments: false,
+                    });
                     setAddingQuestion(true);
                   }}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#263D1A] text-[#FAF6EC] text-[11px] font-medium cursor-pointer"
