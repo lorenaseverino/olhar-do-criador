@@ -1035,7 +1035,7 @@
         <g class="arrow-label" data-step="8">
           <text x="1620" y="1062" text-anchor="middle" fill="#8f0f0f" font-family="Caveat, cursive" font-size="24" font-weight="700">↩ volta pra cá (2023)</text>
         </g>
-        <path class="arrow-path thick" data-step="8" marker-end="url(#pen-arrow-dark)" d="M 612 938 C 608 972, 616 986, 612 1012" />
+        <path class="arrow-path thick" data-step="8" marker-end="url(#pen-arrow-dark)" d="M 612 896 C 608 948, 616 978, 612 1012" />
 
         <!-- STEP 9 ARROW: 2023 aberto -> Prints Dr. Tiago & Dra. Priscila -->
         <path class="arrow-path thick" data-step="9" marker-end="url(#pen-arrow-dark)" d="M 832 1110 C 892 1114, 878 1280, 932 1284" />
@@ -1090,7 +1090,6 @@
             <path d="M 4 11 C 75 6, 175 9, 256 4" fill="none" stroke="#c21818" stroke-width="3.6" stroke-linecap="round" />
           </svg>
         </div>
-        <div class="legacy-closed-hint" id="legacy-sub-text">(setinhas fechadas ···)</div>
       </section>
 
       <!-- ORDER MYSTERY HINT -->
@@ -1610,7 +1609,6 @@
       const btnClean = document.getElementById('btn-clean');
       const cleanExit = document.getElementById('clean-exit');
       const legacyNode = document.getElementById('node-legacy2023');
-      const legacySubText = document.getElementById('legacy-sub-text');
       const pillars = [
         document.getElementById('node-p1'),
         document.getElementById('node-p2'),
@@ -1706,10 +1704,8 @@
 
         if (currentStep >= 8) {
           legacyNode.classList.add('unlocked');
-          legacySubText.textContent = '(ramo aberto agora ↓)';
         } else {
           legacyNode.classList.remove('unlocked');
-          legacySubText.textContent = '(setinhas fechadas ···)';
         }
 
         arrowPaths.forEach((p) => {
