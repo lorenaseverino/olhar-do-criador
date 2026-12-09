@@ -370,7 +370,7 @@
       stroke-linecap: round;
       stroke-linejoin: round;
       opacity: 0;
-      transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      transition: stroke-dashoffset 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     }
 
     .arrow-path.thick {
@@ -381,7 +381,7 @@
     .arrow-path.dashed {
       stroke-dasharray: 9 9 !important;
       stroke-dashoffset: 0 !important;
-      transition: opacity 0.55s ease;
+      transition: opacity 0.45s ease;
     }
 
     .arrow-path.visible {
@@ -390,7 +390,7 @@
 
     .arrow-label {
       opacity: 0;
-      transition: opacity 0.45s ease 0.25s;
+      transition: opacity 0.4s ease 0.18s;
     }
 
     .arrow-label.visible {
@@ -408,14 +408,39 @@
       transform: translateY(8px) scale(0.95);
       pointer-events: none;
       transition:
-        opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0s;
     }
 
     .note.visible {
       opacity: 1;
       transform: translateY(0) scale(1);
       pointer-events: auto;
+      transition:
+        opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.15s,
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+    }
+
+    .note[data-step="0"].visible {
+      transition-delay: 0s;
+    }
+
+    .step-reveal {
+      opacity: 0;
+      transform: translateY(8px) scale(0.95);
+      pointer-events: none;
+      transition:
+        opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0s;
+    }
+
+    .step-reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      transition:
+        opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
     }
 
     .note.clickable {
@@ -687,6 +712,12 @@
       font-weight: 700;
       color: var(--ink);
       line-height: 1.1;
+      animation: revealWord 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes revealWord {
+      0% { opacity: 0; transform: translateX(-8px) scale(0.94); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
     }
 
     .p-word-secret {
@@ -966,8 +997,8 @@
   <nav id="bottom-dock" aria-label="Navegação das cenas do mapa mental">
     <button class="nav-circle" id="btn-prev" title="Passo anterior (Seta esquerda)">←</button>
     <div id="step-caption">
-      <span id="step-badge">CENA 0 / 11</span>
-      <span id="step-desc">Hook inicial: Título + COM / SEM + 2023 fechado + 1, 2, 3</span>
+      <span id="step-badge">CENA 0 / 25</span>
+      <span id="step-desc">Hook inicial: Título + COM / SEM + 2023 + 1, 2, 3 misteriosos</span>
     </div>
     <button class="nav-next" id="btn-next">Próximo →</button>
     <span class="kbd-hint">Espaço</span>
@@ -999,52 +1030,48 @@
         <path class="arrow-path thick" data-step="0" marker-end="url(#pen-arrow-dark)" d="M 822 594 C 858 591, 868 588, 898 584" />
         <path class="arrow-path thick" data-step="0" marker-end="url(#pen-arrow-dark)" d="M 822 640 C 870 648, 838 892, 898 898" />
 
-        <!-- STEP 2 ARROWS: Planejamento -> Faz errado -> Postar todo dia / Edição cheia -> Cansaço -->
-        <path class="arrow-path" data-step="2" marker-end="url(#pen-arrow)" d="M 1185 260 C 1228 256, 1224 142, 1266 138" />
-        <path class="arrow-path" data-step="2" marker-end="url(#pen-arrow)" d="M 1495 122 C 1546 120, 1554 84, 1598 82" />
-        <path class="arrow-path" data-step="2" marker-end="url(#pen-arrow)" d="M 1495 156 C 1546 158, 1552 178, 1598 178" />
-        <path class="arrow-path thick" data-step="2" marker-end="url(#pen-arrow-dark)" d="M 1836 82 C 1898 80, 1904 102, 1952 104" />
-        <path class="arrow-path thick" data-step="2" marker-end="url(#pen-arrow-dark)" d="M 1848 178 C 1902 180, 1906 154, 1952 152" />
+        <!-- STEP 4-7 ARROWS: 1. Planejamento (Errado) · 1 por 1! -->
+        <path class="arrow-path" data-step="4" marker-end="url(#pen-arrow)" d="M 1185 260 C 1228 256, 1224 142, 1266 138" />
+        <path class="arrow-path" data-step="5" marker-end="url(#pen-arrow)" d="M 1495 122 C 1546 120, 1554 84, 1598 82" />
+        <path class="arrow-path" data-step="6" marker-end="url(#pen-arrow)" d="M 1495 156 C 1546 158, 1552 178, 1598 178" />
+        <path class="arrow-path thick" data-step="7" marker-end="url(#pen-arrow-dark)" d="M 1836 82 C 1898 80, 1904 102, 1952 104" />
+        <path class="arrow-path thick" data-step="7" marker-end="url(#pen-arrow-dark)" d="M 1848 178 C 1902 180, 1906 154, 1952 152" />
 
-        <!-- STEP 3 ARROWS: Planejamento -> Faz certo -> 3 habits -> Básico que funciona -->
-        <path class="arrow-path" data-step="3" marker-end="url(#pen-arrow)" d="M 1185 292 C 1228 298, 1222 356, 1266 358" />
-        <path class="arrow-path" data-step="3" marker-end="url(#pen-arrow)" d="M 1472 344 C 1525 340, 1532 278, 1578 278" />
-        <path class="arrow-path" data-step="3" marker-end="url(#pen-arrow)" d="M 1472 360 C 1522 358, 1532 360, 1578 360" />
-        <path class="arrow-path" data-step="3" marker-end="url(#pen-arrow)" d="M 1472 376 C 1525 382, 1532 440, 1578 442" />
-        <path class="arrow-path thick" data-step="3" marker-end="url(#pen-arrow-dark)" d="M 1852 278 C 1908 278, 1906 320, 1952 324" />
-        <path class="arrow-path thick" data-step="3" marker-end="url(#pen-arrow-dark)" d="M 1852 360 C 1902 361, 1910 359, 1952 359" />
-        <path class="arrow-path thick" data-step="3" marker-end="url(#pen-arrow-dark)" d="M 1838 442 C 1904 440, 1906 396, 1952 394" />
+        <!-- STEP 8-12 ARROWS: 1. Planejamento (Certo) · 1 por 1! -->
+        <path class="arrow-path" data-step="8" marker-end="url(#pen-arrow)" d="M 1185 292 C 1228 298, 1222 356, 1266 358" />
+        <path class="arrow-path" data-step="9" marker-end="url(#pen-arrow)" d="M 1472 344 C 1525 340, 1532 278, 1578 278" />
+        <path class="arrow-path" data-step="10" marker-end="url(#pen-arrow)" d="M 1472 360 C 1522 358, 1532 360, 1578 360" />
+        <path class="arrow-path" data-step="11" marker-end="url(#pen-arrow)" d="M 1472 376 C 1525 382, 1532 440, 1578 442" />
+        <path class="arrow-path thick" data-step="12" marker-end="url(#pen-arrow-dark)" d="M 1852 278 C 1908 278, 1906 320, 1952 324" />
+        <path class="arrow-path thick" data-step="12" marker-end="url(#pen-arrow-dark)" d="M 1852 360 C 1902 361, 1910 359, 1952 359" />
+        <path class="arrow-path thick" data-step="12" marker-end="url(#pen-arrow-dark)" d="M 1838 442 C 1904 440, 1906 396, 1952 394" />
 
-        <!-- STEP 4 ARROW: Posicionamento -> Ovelhinhas -->
-        <path class="arrow-path thick" data-step="4" marker-end="url(#pen-arrow-dark)" d="M 1185 586 C 1222 588, 1228 622, 1260 624" />
+        <!-- STEP 13-15 ARROWS: 2. Posicionamento · 1 por 1! -->
+        <path class="arrow-path thick" data-step="13" marker-end="url(#pen-arrow-dark)" d="M 1185 586 C 1222 588, 1228 622, 1260 624" />
+        <path class="arrow-path" data-step="14" marker-end="url(#pen-arrow)" d="M 1612 624 C 1644 622, 1650 626, 1672 624" />
+        <path class="arrow-path thick" data-step="15" marker-end="url(#pen-arrow-dark)" d="M 1962 624 C 1998 626, 2008 622, 2036 624" />
 
-        <!-- STEP 5 ARROWS: Ovelhinhas -> Faz errado -> Boneco Instagram -->
-        <path class="arrow-path" data-step="5" marker-end="url(#pen-arrow)" d="M 1612 624 C 1644 622, 1650 626, 1672 624" />
-        <path class="arrow-path thick" data-step="5" marker-end="url(#pen-arrow-dark)" d="M 1962 624 C 1998 626, 2008 622, 2036 624" />
+        <!-- STEP 16-19 ARROWS: 3. Microviralizações · 1 por 1! -->
+        <path class="arrow-path" data-step="16" marker-end="url(#pen-arrow)" d="M 1185 898 C 1220 896, 1226 900, 1255 898" />
+        <path class="arrow-path" data-step="17" marker-end="url(#pen-arrow)" d="M 1482 898 C 1512 900, 1520 896, 1542 898" />
+        <path class="arrow-path thick" data-step="18" marker-end="url(#pen-arrow-dark)" d="M 1794 898 C 1824 896, 1832 900, 1860 898" />
+        <path class="arrow-path thick" data-step="19" marker-end="url(#pen-arrow-dark)" d="M 2258 898 C 2288 896, 2296 900, 2324 898" />
 
-        <!-- STEP 6 ARROWS: Microviralizações -> Pré-requisitos -> Algoritmo com óculos -> Cotas de Alcance -->
-        <path class="arrow-path" data-step="6" marker-end="url(#pen-arrow)" d="M 1185 898 C 1220 896, 1226 900, 1255 898" />
-        <path class="arrow-path" data-step="6" marker-end="url(#pen-arrow)" d="M 1482 898 C 1512 900, 1520 896, 1542 898" />
-        <path class="arrow-path thick" data-step="6" marker-end="url(#pen-arrow-dark)" d="M 1794 898 C 1824 896, 1832 900, 1860 898" />
-
-        <!-- STEP 7 ARROW: Cotas de Alcance -> Luta Instagram vs TikTok -->
-        <path class="arrow-path thick" data-step="7" marker-end="url(#pen-arrow-dark)" d="M 2258 898 C 2288 896, 2296 900, 2324 898" />
-
-        <!-- STEP 8 ARROWS: Long sweeping hand-drawn return arrow back to "Funcionava só em 2023" -->
-        <path class="arrow-path dashed thick" data-step="8" marker-end="url(#pen-arrow-dark)" d="M 2480 1014 C 2480 1084, 2400 1086, 1680 1084 C 950 1082, 864 1082, 864 962 C 864 902, 834 892, 788 892" />
-        <g class="arrow-label" data-step="8">
+        <!-- STEP 20-21 ARROWS: Volta para "Funcionava só em 2023" e depois abre o ramo -->
+        <path class="arrow-path dashed thick" data-step="20" marker-end="url(#pen-arrow-dark)" d="M 2480 1014 C 2480 1084, 2400 1086, 1680 1084 C 950 1082, 864 1082, 864 962 C 864 902, 834 892, 788 892" />
+        <g class="arrow-label" data-step="20">
           <text x="1620" y="1062" text-anchor="middle" fill="#8f0f0f" font-family="Caveat, cursive" font-size="24" font-weight="700">↩ volta pra cá (2023)</text>
         </g>
-        <path class="arrow-path thick" data-step="8" marker-end="url(#pen-arrow-dark)" d="M 612 896 C 608 948, 616 978, 612 1012" />
+        <path class="arrow-path thick" data-step="21" marker-end="url(#pen-arrow-dark)" d="M 612 896 C 608 948, 616 978, 612 1012" />
 
-        <!-- STEP 9 ARROW: 2023 aberto -> Prints Dr. Tiago & Dra. Priscila -->
-        <path class="arrow-path thick" data-step="9" marker-end="url(#pen-arrow-dark)" d="M 832 1110 C 892 1114, 878 1280, 932 1284" />
+        <!-- STEP 22 ARROW: 2023 aberto -> Prints Dr. Tiago e Dra. Priscilla -->
+        <path class="arrow-path thick" data-step="22" marker-end="url(#pen-arrow-dark)" d="M 832 1110 C 892 1114, 878 1280, 932 1284" />
 
-        <!-- STEP 10 ARROW: Prints -> Meta 30 pessoas -->
-        <path class="arrow-path thick" data-step="10" marker-end="url(#pen-arrow-dark)" d="M 1532 1284 C 1568 1282, 1580 1286, 1612 1284" />
+        <!-- STEP 24 ARROW: Prints -> Meta 30 pessoas -->
+        <path class="arrow-path thick" data-step="24" marker-end="url(#pen-arrow-dark)" d="M 1532 1284 C 1568 1282, 1580 1286, 1612 1284" />
 
-        <!-- STEP 11 ARROW: Meta 30 -> Clica no botão de Saiba Mais! (with expressive loop!) -->
-        <path class="arrow-path thick" data-step="11" marker-end="url(#pen-arrow-dark)" d="M 2092 1284 C 2132 1280, 2140 1288, 2174 1284" />
+        <!-- STEP 25 ARROW: Meta 30 -> Clica no botão de Saiba Mais! -->
+        <path class="arrow-path thick" data-step="25" marker-end="url(#pen-arrow-dark)" d="M 2092 1284 C 2132 1280, 2140 1288, 2174 1284" />
       </svg>
 
       <!-- ===================== SCENE 0: HOOK ===================== -->
@@ -1081,11 +1108,11 @@
         </svg>
       </section>
 
-      <!-- FUNCIONAVA SÓ EM 2023 (Visible in Step 0, CLOSED until Step 8, ZERO border) -->
-      <section class="note clickable" id="node-legacy2023" data-step="0" data-jump="8" title="Abre na Cena 8">
+      <!-- FUNCIONAVA SÓ EM 2023 (Visible in Step 0, CLOSED until Step 20, ZERO border) -->
+      <section class="note clickable" id="node-legacy2023" data-step="0" title="Clique ou aperte Espaço para avançar">
         <div class="legacy-title">
           Funcionava só em 2023
-          <!-- Hand-drawn red cross-out stroke (appears when unlocked in Step 8) -->
+          <!-- Hand-drawn red cross-out stroke (appears when unlocked in Step 20) -->
           <svg class="legacy-strike" viewBox="0 0 260 16" preserveAspectRatio="none">
             <path d="M 4 11 C 75 6, 175 9, 256 4" fill="none" stroke="#c21818" stroke-width="3.6" stroke-linecap="round" />
           </svg>
@@ -1095,8 +1122,8 @@
       <!-- ORDER MYSTERY HINT -->
       <div class="note" id="node-order-hint" data-step="0">a ordem importa ↓</div>
 
-      <!-- 3 MYSTERIOUS PILLARS (Hand-circled 1, 2, 3 + hand-scribbled secret cover until Step 1!) -->
-      <section class="note pillar-note mystery clickable" id="node-p1" data-step="0" data-jump="2" title="Clique para abrir Planejamento">
+      <!-- 3 MYSTERIOUS PILLARS (Reveal 1 by 1: Step 1, Step 2, Step 3!) -->
+      <section class="note pillar-note mystery clickable" id="node-p1" data-step="0" data-reveal="1" title="Clique ou aperte Espaço para revelar um por um">
         <span class="p-num-wrap">
           <svg viewBox="0 0 52 52"><path d="M 27 6 C 42 5, 48 18, 45 31 C 42 44, 24 48, 12 42 C 3 37, 4 18, 15 10 C 20 6, 26 5, 33 7" fill="none" stroke="#c21818" stroke-width="2.8" stroke-linecap="round" /></svg>
           <span class="p-num">1</span>
@@ -1111,7 +1138,7 @@
         <div class="p-word-real">Planejamento</div>
       </section>
 
-      <section class="note pillar-note mystery clickable" id="node-p2" data-step="0" data-jump="4" title="Clique para abrir Posicionamento">
+      <section class="note pillar-note mystery clickable" id="node-p2" data-step="0" data-reveal="2" title="Clique ou aperte Espaço para revelar um por um">
         <span class="p-num-wrap">
           <svg viewBox="0 0 52 52"><path d="M 24 5 C 40 6, 48 16, 46 30 C 44 43, 27 47, 13 42 C 4 38, 4 19, 14 10 C 20 5, 27 5, 34 8" fill="none" stroke="#c21818" stroke-width="2.8" stroke-linecap="round" /></svg>
           <span class="p-num">2</span>
@@ -1126,7 +1153,7 @@
         <div class="p-word-real">Posicionamento</div>
       </section>
 
-      <section class="note pillar-note mystery clickable" id="node-p3" data-step="0" data-jump="6" title="Clique para abrir Microviralizações">
+      <section class="note pillar-note mystery clickable" id="node-p3" data-step="0" data-reveal="3" title="Clique ou aperte Espaço para revelar um por um">
         <span class="p-num-wrap">
           <svg viewBox="0 0 52 52"><path d="M 26 6 C 41 6, 47 17, 45 31 C 43 44, 25 48, 12 41 C 3 36, 5 18, 16 9 C 22 5, 29 5, 35 8" fill="none" stroke="#c21818" stroke-width="2.8" stroke-linecap="round" /></svg>
           <span class="p-num">3</span>
@@ -1141,21 +1168,21 @@
         <div class="p-word-real">Microviralizações</div>
       </section>
 
-      <!-- ===================== SCENE 2: PLANEJAMENTO ERRADO ===================== -->
-      <section class="note" id="node-p1-wrong" data-step="2">
+      <!-- ===================== SCENES 4-7: PLANEJAMENTO ERRADO (1 POR 1) ===================== -->
+      <section class="note" id="node-p1-wrong" data-step="4">
         <div style="font-size:22px; font-weight:700; color:var(--crimson);">✕ Faz errado</div>
         <div style="font-size:22px; font-weight:700; color:var(--ink); padding-left:14px;">↳ <span class="hl-red red-ink">Desiste</span></div>
       </section>
 
-      <section class="note" id="node-p1-wrong-a" data-step="2">
+      <section class="note" id="node-p1-wrong-a" data-step="5">
         <div style="font-size:21px; font-weight:700;">Postar todo dia</div>
       </section>
 
-      <section class="note" id="node-p1-wrong-b" data-step="2">
+      <section class="note" id="node-p1-wrong-b" data-step="6">
         <div style="font-size:21px; font-weight:700;">Edição cheia de efeitos</div>
       </section>
 
-      <section class="note" id="node-p1-wrong-res" data-step="2">
+      <section class="note" id="node-p1-wrong-res" data-step="7">
         <div style="font-size:25px; font-weight:700; line-height:1.18; color:var(--crimson);">
           = <span class="hl-red">CANSAÇO!</span><br />
           <span style="padding-left:20px;">INSUSTENTÁVEL.</span>
@@ -1165,24 +1192,24 @@
         </svg>
       </section>
 
-      <!-- ===================== SCENE 3: PLANEJAMENTO CERTO ===================== -->
-      <section class="note" id="node-p1-right" data-step="3">
+      <!-- ===================== SCENES 8-12: PLANEJAMENTO CERTO (1 POR 1) ===================== -->
+      <section class="note" id="node-p1-right" data-step="8">
         <div style="font-size:23px; font-weight:700; color:var(--ok-ink);"><span class="hl-ok">✓ Faz certo</span></div>
       </section>
 
-      <section class="note" id="node-p1-right-1" data-step="3">
+      <section class="note" id="node-p1-right-1" data-step="9">
         <div style="font-size:20.5px; font-weight:700;">Escolher um dia para gravar</div>
       </section>
 
-      <section class="note" id="node-p1-right-2" data-step="3">
+      <section class="note" id="node-p1-right-2" data-step="10">
         <div style="font-size:20.5px; font-weight:700;">Sempre no mesmo cenário</div>
       </section>
 
-      <section class="note" id="node-p1-right-3" data-step="3">
+      <section class="note" id="node-p1-right-3" data-step="11">
         <div style="font-size:20.5px; font-weight:700;">Edição simples</div>
       </section>
 
-      <section class="note" id="node-p1-right-res" data-step="3">
+      <section class="note" id="node-p1-right-res" data-step="12">
         <div style="font-size:25px; font-weight:700; line-height:1.18; color:var(--ink);">
           = <span class="hl-ok" style="color:var(--ok-ink);">BÁSICO QUE</span><br />
           <span style="padding-left:22px; color:var(--crimson);">FUNCIONA</span>
@@ -1192,8 +1219,8 @@
         </svg>
       </section>
 
-      <!-- ===================== SCENE 4: POSICIONAMENTO (OVELHINHAS RABISCADAS + 1 VERMELHA) ===================== -->
-      <section class="note" id="node-p2-sheep" data-step="4">
+      <!-- ===================== SCENE 13: POSICIONAMENTO (OVELHINHAS RABISCADAS + 1 VERMELHA) ===================== -->
+      <section class="note" id="node-p2-sheep" data-step="13">
         <!-- Pure loose hand-drawn pen sketch directly on paper (ZERO box!) -->
         <svg viewBox="0 0 340 170" width="340" height="170" aria-label="Várias ovelhinhas rabiscadas e apenas uma vermelha">
           <defs>
@@ -1244,14 +1271,14 @@
         <div class="caveat" style="font-size:21px; color:var(--ink-soft); margin-top:-4px;">quem atrair + <span class="red-ink">como ser lembrado</span></div>
       </section>
 
-      <!-- ===================== SCENE 5: POSICIONAMENTO ERRADO + BONECO INSTAGRAM ===================== -->
-      <section class="note" id="node-p2-wrong" data-step="5">
+      <!-- ===================== SCENES 14-15: POSICIONAMENTO ERRADO + BONECO INSTAGRAM (1 POR 1) ===================== -->
+      <section class="note" id="node-p2-wrong" data-step="14">
         <div style="font-size:21px; font-weight:700; color:var(--crimson);">✕ Faz errado</div>
         <div style="font-size:21px; font-weight:700; line-height:1.2; margin-top:2px;">Não consegue manter<br />a pessoa</div>
         <div class="caveat soft-ink" style="font-size:19px; margin-top:2px;">(sai nos 3 primeiros segundos)</div>
       </section>
 
-      <section class="note" id="node-p2-ig" data-step="5">
+      <section class="note" id="node-p2-ig" data-step="15">
         <div class="ig-eq-row">
           <!-- Hand-drawn stick-figure Instagram character (ZERO glossy app gradients!) -->
           <div style="display:flex; flex-direction:column; align-items:center; flex-shrink:0;">
@@ -1297,8 +1324,8 @@
         </div>
       </section>
 
-      <!-- ===================== SCENE 6: MICROVIRALIZAÇÕES -> PRÉ-REQUISITOS -> ALGORITMO COM ÓCULOS -> COTAS ===================== -->
-      <section class="note" id="node-p3-prereq" data-step="6">
+      <!-- ===================== SCENES 16-18: MICROVIRALIZAÇÕES (1 POR 1) ===================== -->
+      <section class="note" id="node-p3-prereq" data-step="16">
         <div style="font-size:23px; font-weight:700; color:var(--ink);">Pré-requisitos</div>
         <div class="caveat soft-ink" style="font-size:20px; line-height:1.25; margin-top:4px;">
           · gancho nos 3s<br />
@@ -1307,7 +1334,7 @@
         </div>
       </section>
 
-      <section class="note" id="node-p3-algo" data-step="6">
+      <section class="note" id="node-p3-algo" data-step="17">
         <!-- Hand-sketched Algorithm with Red Round Glasses! -->
         <svg viewBox="0 0 165 112" width="160" height="108" aria-label="Algoritmo de óculos rabiscado à mão analisando">
           <!-- Little antenna squiggle -->
@@ -1333,7 +1360,7 @@
       </section>
 
       <!-- HAND-DRAWN NOTEBOOK INFOGRAPHIC: COTAS DE ALCANCE + ALCANCE EXTRA (ZERO dashboard boxes!) -->
-      <section class="note" id="node-p3-cotas" data-step="6">
+      <section class="note" id="node-p3-cotas" data-step="18">
         <div style="font-size:24px; font-weight:700; color:var(--crimson); margin-bottom:2px;">
           Cotas de alcance <span class="caveat" style="font-size:22px; color:var(--ink-soft); font-weight:700;">(+ alcance extra)</span>
         </div>
@@ -1382,8 +1409,8 @@
         </svg>
       </section>
 
-      <!-- ===================== SCENE 7: LUTA INSTAGRAM VS TIKTOK (100% HAND-SKETCHED!) ===================== -->
-      <section class="note" id="node-p3-fight" data-step="7">
+      <!-- ===================== SCENE 19: LUTA INSTAGRAM VS TIKTOK (100% HAND-SKETCHED!) ===================== -->
+      <section class="note" id="node-p3-fight" data-step="19">
         <svg viewBox="0 0 295 140" width="295" height="140" aria-label="Luta rabiscada das logos Instagram contra TikTok">
           <!-- Hand-sketched Instagram Logo (left fighter) -->
           <g transform="translate(22, 26) rotate(-7 32 32)">
@@ -1418,8 +1445,8 @@
         <div class="caveat soft-ink" style="font-size:19px; margin-top:-12px;">por isso o alcance extra existe!</div>
       </section>
 
-      <!-- ===================== SCENE 8: RAMO 2023 ABERTO ===================== -->
-      <section class="note" id="node-legacy2023-open" data-step="8">
+      <!-- ===================== SCENE 21: RAMO 2023 ABERTO ===================== -->
+      <section class="note" id="node-legacy2023-open" data-step="21">
         <ul class="hand-list">
           <li><span class="mark red-ink">✕</span><span style="text-decoration:line-through; color:var(--ink-soft);">fórmulas antigas sem microviralização</span></li>
           <li><span class="mark red-ink">✕</span><span style="text-decoration:line-through; color:var(--ink-soft);">postar sem gancho esperando alcance</span></li>
@@ -1429,34 +1456,34 @@
         </div>
       </section>
 
-      <!-- ===================== SCENE 9: PRINTS EDITOR (DR. TIAGO & DRA. PRISCILA) ===================== -->
-      <section class="note" id="node-prints" data-step="9">
+      <!-- ===================== SCENES 22-23: PRINTS EDITOR (DR. TIAGO E DRA. PRISCILLA, 1 POR 1) ===================== -->
+      <section class="note" id="node-prints" data-step="22">
         <div class="caveat red-ink" style="font-size:22px; margin-bottom:2px;">espaço para os prints (editor) ↓</div>
         <div class="prints-grid">
           <!-- Dr. Tiago corner-marked open space -->
-          <div class="print-slot">
+          <div class="print-slot" id="slot-tiago">
             <svg class="corner-marks" viewBox="0 0 260 210" preserveAspectRatio="none">
               <path d="M 4 24 L 4 4 L 28 4 M 232 4 L 256 4 L 256 24 M 4 186 L 4 206 L 28 206 M 232 206 L 256 206 L 256 186" fill="none" stroke="#c21818" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
-            <div style="font-size:22px; font-weight:700;">Dr. Tiago <span class="caveat soft-ink" style="font-size:20px;">(oftalmo)</span></div>
+            <div style="font-size:21px; font-weight:700;">Dr. Tiago <span class="caveat soft-ink" style="font-size:19px;">(@drtiagorassi)</span></div>
             <div class="caveat faint-ink" style="font-size:21px; line-height:1.2;">[ colocar print aqui ]</div>
             <div style="font-size:18px; font-weight:700; color:var(--crimson);"><span class="hl-soft">+250 mil seguidores · 4 meses</span></div>
           </div>
 
-          <!-- Dra. Priscila corner-marked open space -->
-          <div class="print-slot">
+          <!-- Dra. Priscilla corner-marked open space (appears on Step 23!) -->
+          <div class="print-slot step-reveal" id="slot-priscilla" data-step="23">
             <svg class="corner-marks" viewBox="0 0 260 210" preserveAspectRatio="none">
               <path d="M 4 24 L 4 4 L 28 4 M 232 4 L 256 4 L 256 24 M 4 186 L 4 206 L 28 206 M 232 206 L 256 206 L 256 186" fill="none" stroke="#c21818" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
-            <div style="font-size:22px; font-weight:700;">Dra. Priscila <span class="caveat soft-ink" style="font-size:20px;">(dir. imob.)</span></div>
+            <div style="font-size:21px; font-weight:700;">Dra. Priscilla <span class="caveat soft-ink" style="font-size:19px;">(@advogadaexpert)</span></div>
             <div class="caveat faint-ink" style="font-size:21px; line-height:1.2;">[ colocar print aqui ]</div>
             <div style="font-size:18px; font-weight:700; color:var(--crimson);"><span class="hl-soft">+5M views · ~200 mil seg.</span></div>
           </div>
         </div>
       </section>
 
-      <!-- ===================== SCENE 10: INFOGRÁFICO META 30 PESSOAS ===================== -->
-      <section class="note" id="node-meta30" data-step="10">
+      <!-- ===================== SCENE 24: INFOGRÁFICO META 30 PESSOAS ===================== -->
+      <section class="note" id="node-meta30" data-step="24">
         <div style="display:flex; align-items:center; gap:14px;">
           <!-- Hand-circled 30 -->
           <div style="position:relative; width:76px; height:64px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
@@ -1477,8 +1504,8 @@
         <div class="caveat red-ink" style="font-size:21px; text-align:right;">aula gratuita no ar até bater a meta →</div>
       </section>
 
-      <!-- ===================== SCENE 11: CTA SAIBA MAIS ===================== -->
-      <section class="note" id="node-cta" data-step="11">
+      <!-- ===================== SCENE 25: CTA SAIBA MAIS ===================== -->
+      <section class="note" id="node-cta" data-step="25">
         <div class="cta-pulse">
           <div style="font-size:31px; font-weight:700; line-height:1.15; color:var(--ink);">
             Clica no botão de<br />
@@ -1539,52 +1566,108 @@
 
       const STEPS = [
         {
-          label: 'Hook inicial: Título + COM / SEM + 2023 fechado + 1, 2, 3 misteriosos',
+          label: 'Hook inicial: Título + COM / SEM + 2023 + 1, 2, 3 misteriosos',
           cam: { x: 18, y: 155, w: 1190, h: 805 }
         },
         {
-          label: 'Revela os 3 blocos: 1. Planejamento · 2. Posicionamento · 3. Microviralizações',
+          label: 'Bloco 1 revelado: Planejamento (2 e 3 seguem no mistério)',
           cam: { x: 375, y: 165, w: 855, h: 805 }
         },
         {
-          label: '1. Planejamento (Errado): Postar todo dia + efeitos = CANSAÇO! INSUSTENTÁVEL.',
-          cam: { x: 875, y: 20, w: 1410, h: 345 }
+          label: 'Bloco 2 revelado: Posicionamento (3 segue no mistério)',
+          cam: { x: 375, y: 165, w: 855, h: 805 }
         },
         {
-          label: '1. Planejamento (Certo): 1 dia · mesmo cenário · edição simples = BÁSICO QUE FUNCIONA',
-          cam: { x: 875, y: 25, w: 1410, h: 485 }
+          label: 'Bloco 3 revelado: Microviralizações',
+          cam: { x: 375, y: 165, w: 855, h: 805 }
         },
         {
-          label: '2. Posicionamento: Ovelhinhas rabiscadas + 1 ovelhinha vermelha',
-          cam: { x: 865, y: 485, w: 795, h: 270 }
+          label: '1. Planejamento → Faz errado / Desiste',
+          cam: { x: 875, y: 55, w: 690, h: 300 }
         },
         {
-          label: '2. Posicionamento (Errado): Não mantém nos 3s → Instagram = restrição de alcance',
-          cam: { x: 1235, y: 492, w: 1325, h: 265 }
+          label: '1. Planejamento (Errado) → Postar todo dia',
+          cam: { x: 1185, y: 20, w: 720, h: 255 }
         },
         {
-          label: '3. Microviralizações: Pré-requisitos → Algoritmo de óculos → Cotas de Alcance',
-          cam: { x: 875, y: 760, w: 1415, h: 295 }
+          label: '1. Planejamento (Errado) → Edição cheia de efeitos',
+          cam: { x: 1185, y: 25, w: 730, h: 255 }
         },
         {
-          label: 'Luta das logos: Instagram vs. TikTok (por que o alcance extra existe)',
+          label: 'Resultado → = CANSAÇO! INSUSTENTÁVEL.',
+          cam: { x: 1245, y: 20, w: 1055, h: 255 }
+        },
+        {
+          label: '1. Planejamento → Faz certo',
+          cam: { x: 875, y: 215, w: 660, h: 265 }
+        },
+        {
+          label: '1. Planejamento (Certo) → Escolher um dia para gravar',
+          cam: { x: 1200, y: 215, w: 720, h: 275 }
+        },
+        {
+          label: '1. Planejamento (Certo) → Sempre no mesmo cenário',
+          cam: { x: 1200, y: 220, w: 720, h: 275 }
+        },
+        {
+          label: '1. Planejamento (Certo) → Edição simples',
+          cam: { x: 1200, y: 225, w: 720, h: 275 }
+        },
+        {
+          label: 'Resultado → = BÁSICO QUE FUNCIONA',
+          cam: { x: 1245, y: 220, w: 1055, h: 275 }
+        },
+        {
+          label: '2. Posicionamento → Ovelhinhas rabiscadas + 1 vermelha',
+          cam: { x: 875, y: 485, w: 785, h: 270 }
+        },
+        {
+          label: '2. Posicionamento → Faz errado: não consegue manter (3s)',
+          cam: { x: 1235, y: 492, w: 780, h: 265 }
+        },
+        {
+          label: 'Boneco Instagram = conteúdo ruim = restrição de alcance',
+          cam: { x: 1650, y: 492, w: 910, h: 265 }
+        },
+        {
+          label: '3. Microviralizações → Pré-requisitos',
+          cam: { x: 875, y: 780, w: 665, h: 255 }
+        },
+        {
+          label: 'Pré-requisitos → Algoritmo de óculos analisa',
+          cam: { x: 1230, y: 770, w: 620, h: 265 }
+        },
+        {
+          label: 'Algoritmo → Cotas de alcance (+ alcance extra)',
+          cam: { x: 1525, y: 760, w: 780, h: 295 }
+        },
+        {
+          label: 'Cotas de alcance → Luta Instagram vs. TikTok',
           cam: { x: 1840, y: 760, w: 815, h: 295 }
         },
         {
-          label: 'Volta para a setinha "Funcionava só em 2023" e abre o ramo fechado',
-          cam: { x: 325, y: 792, w: 590, h: 390 }
+          label: 'Setinha de volta → risca "Funcionava só em 2023"',
+          cam: { x: 325, y: 780, w: 680, h: 285 }
         },
         {
-          label: 'Espaço para prints do editor: Dr. Tiago (+250k) e Dra. Priscila (+5M views)',
+          label: 'Abre "Funcionava só em 2023" → não funciona mais em 2027!',
+          cam: { x: 325, y: 805, w: 590, h: 375 }
+        },
+        {
+          label: 'Print 1 (editor): Dr. Tiago (@drtiagorassi · +250 mil seg.)',
+          cam: { x: 780, y: 1105, w: 560, h: 355 }
+        },
+        {
+          label: 'Print 2 (editor): Dra. Priscilla (@advogadaexpert · +5M views)',
           cam: { x: 875, y: 1105, w: 705, h: 355 }
         },
         {
-          label: 'Infográfico da meta: 30 pessoas batendo 100 mil views até o Carnaval',
-          cam: { x: 1560, y: 1105, w: 575, h: 355 }
+          label: 'Infográfico: Meta 30 pessoas até o Carnaval (100 mil views)',
+          cam: { x: 1555, y: 1105, w: 585, h: 355 }
         },
         {
           label: 'CTA final: Clica no botão de Saiba Mais!',
-          cam: { x: 1600, y: 1110, w: 1035, h: 350 }
+          cam: { x: 1620, y: 1110, w: 1015, h: 350 }
         }
       ];
 
@@ -1648,6 +1731,7 @@
 
       const arrowLabels = Array.from(document.querySelectorAll('.arrow-label'));
       const allNotes = Array.from(document.querySelectorAll('.note'));
+      const stepReveals = Array.from(document.querySelectorAll('.step-reveal'));
 
       function applyTransform(instant) {
         if (instant) {
@@ -1698,11 +1782,17 @@
           node.classList.toggle('visible', req <= currentStep);
         });
 
-        pillars.forEach((el) => {
-          el.classList.toggle('mystery', currentStep < 1);
+        stepReveals.forEach((el) => {
+          const req = Number(el.dataset.step || 0);
+          el.classList.toggle('visible', req <= currentStep);
         });
 
-        if (currentStep >= 8) {
+        pillars.forEach((el) => {
+          const revealAt = Number(el.dataset.reveal || 1);
+          el.classList.toggle('mystery', currentStep < revealAt);
+        });
+
+        if (currentStep >= 20) {
           legacyNode.classList.add('unlocked');
         } else {
           legacyNode.classList.remove('unlocked');
@@ -1828,12 +1918,11 @@
       btnClean.addEventListener('click', toggleCleanMode);
       cleanExit.addEventListener('click', toggleCleanMode);
 
-      document.querySelectorAll('.note[data-jump]').forEach((el) => {
+      document.querySelectorAll('.note.clickable').forEach((el) => {
         el.addEventListener('click', (e) => {
           e.stopPropagation();
-          const target = Number(el.dataset.jump);
-          if (currentStep === 0 && target <= 6) renderStep(1, false);
-          else renderStep(target, false);
+          if (dragMoved) return;
+          btnNext.click();
         });
       });
 
@@ -1854,24 +1943,33 @@
         }
       });
 
+      let dragMoved = false;
+
       viewport.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;
         isDragging = true;
+        dragMoved = false;
         viewport.classList.add('dragging');
         dragStart = { x: e.clientX, y: e.clientY, tx: camState.tx, ty: camState.ty };
       });
 
       window.addEventListener('mousemove', (e) => {
         if (!isDragging) return;
-        camState.tx = dragStart.tx + (e.clientX - dragStart.x);
-        camState.ty = dragStart.ty + (e.clientY - dragStart.y);
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        if (Math.hypot(dx, dy) > 5) dragMoved = true;
+        camState.tx = dragStart.tx + dx;
+        camState.ty = dragStart.ty + dy;
         applyTransform(true);
       });
 
-      window.addEventListener('mouseup', () => {
+      window.addEventListener('mouseup', (e) => {
         if (!isDragging) return;
         isDragging = false;
         viewport.classList.remove('dragging');
+        if (!dragMoved && e.target.closest('#viewport') && !e.target.closest('.note.clickable')) {
+          btnNext.click();
+        }
       });
 
       viewport.addEventListener('wheel', (e) => {
@@ -1901,8 +1999,11 @@
         setProfession('medico');
       }
 
+      const stepParam = params.get('step');
       if (params.get('full') === '1') {
         showFullMap();
+      } else if (stepParam !== null && !Number.isNaN(Number(stepParam))) {
+        renderStep(Number(stepParam), true);
       } else {
         renderStep(0, true);
       }
