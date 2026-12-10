@@ -310,7 +310,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
         <div>
           <span className="font-hand text-xl text-[#4A6D38] leading-none">
             {isDiandra
-              ? 'Só assuntos deste mês e desta semana · com data de pico'
+              ? 'Só desta semana e da semana passada · Negócios, Consumo e Marcas'
               : isNatalia
                 ? 'Antropologia da beleza & cultura'
                 : 'Garimpo histórico & cultural'}
