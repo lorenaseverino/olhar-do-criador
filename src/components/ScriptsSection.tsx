@@ -16,7 +16,7 @@ import {
   CheckCircle2,
   Clapperboard,
 } from 'lucide-react';
-import type { Client, ScriptItem, ScriptStatus } from '../types';
+import type { Client, NotificationEventType, ScriptItem, ScriptStatus } from '../types';
 import { supabase } from '../lib/supabase';
 import { parseClientNotes } from '../lib/lineComments';
 import { LaceCard } from './StationeryUI';
@@ -192,7 +192,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
 
   const logOlharNotification = async (
     item: ScriptItem,
-    eventType: 'comment' | 'status_change',
+    eventType: NotificationEventType,
     message: string,
     quotedText = ''
   ) => {
@@ -221,7 +221,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     for (const [lineKey, entry] of Object.entries(nextParsed.lineComments)) {
       const oldEntry = prevParsed.lineComments[lineKey];
       if (!oldEntry || oldEntry.comment !== entry.comment) {
-        await logOlharNotification(item, 'comment', entry.comment, entry.snippet);
+        await logOlharNotification(item, 'comentario', entry.comment, entry.snippet);
       }
     }
 
@@ -229,7 +229,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       nextParsed.generalNote.trim() &&
       nextParsed.generalNote.trim() !== prevParsed.generalNote.trim()
     ) {
-      await logOlharNotification(item, 'comment', nextParsed.generalNote.trim(), '');
+      await logOlharNotification(item, 'comentario', nextParsed.generalNote.trim(), '');
     }
   };
 
@@ -366,13 +366,19 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       if (note !== undefined && note !== prevText) {
         await logDiffComments(item, prevText, note);
       }
+      const decisionEvent: NotificationEventType =
+        decision === 'approve'
+          ? 'aprovacao'
+          : decision === 'adjust'
+            ? 'ajuste'
+            : 'reprovacao';
       const decisionLabel =
         decision === 'approve'
           ? 'Aprovado no Olhar do Criador e movido para a fila Para Gravar.'
           : decision === 'adjust'
             ? 'Pedido de ajuste enviado no Olhar do Criador.'
             : 'Reprovado no Olhar do Criador.';
-      await logOlharNotification(item, 'status_change', decisionLabel);
+      await logOlharNotification(item, decisionEvent, decisionLabel);
     }
 
     onRefresh();
@@ -393,7 +399,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     }
     await logOlharNotification(
       item,
-      'status_change',
+      'gravado',
       'Marcado como GRAVADO na fila de câmera do Olhar do Criador.'
     );
     onRefresh();

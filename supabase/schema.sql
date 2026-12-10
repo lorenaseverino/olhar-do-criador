@@ -837,3 +837,42 @@ create policy "client_collaborators_admin_all"
       where au.user_id = (select auth.uid())
     )
   );
+
+
+-- 13. Unified Notifications (Google Docs <-> Olhar do Criador <-> ClickUp)
+create table if not exists public.notifications (
+  id bigint generated always as identity primary key,
+  client_id bigint not null references public.clients(id) on delete cascade,
+  script_id bigint references public.scripts(id) on delete set null,
+  script_code text not null default '',
+  script_title text not null default '',
+  source text not null default 'olhar_do_criador' check (source in ('google_docs', 'olhar_do_criador', 'clickup', 'sistema')),
+  event_type text not null default 'comentario' check (event_type in ('comentario', 'aprovacao', 'ajuste', 'reprovacao', 'gravado', 'novo_roteiro', 'sync')),
+  author_name text not null default '',
+  quote_text text not null default '',
+  message text not null default '',
+  docs_url text not null default '',
+  docs_tab_id text not null default '',
+  external_id text,
+  synced_to_docs boolean not null default false,
+  is_read boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists notifications_client_read_created_idx
+  on public.notifications (client_id, is_read, created_at desc);
+
+create unique index if not exists notifications_client_external_id_uidx
+  on public.notifications (client_id, external_id)
+  where external_id is not null;
+
+drop trigger if exists trg_notifications_updated_at on public.notifications;
+create trigger trg_notifications_updated_at
+  before update on public.notifications
+  for each row execute function public.set_updated_at();
+
+alter table public.notifications enable row level security;
+revoke all on public.notifications from anon;
+grant select, insert, update, delete on public.notifications to authenticated;
+grant usage, select on all sequences in schema public to authenticated;

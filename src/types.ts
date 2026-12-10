@@ -80,7 +80,14 @@ export interface ScriptItem {
 }
 
 export type NotificationSource = 'google_docs' | 'olhar_do_criador' | 'clickup' | 'sistema';
-export type NotificationEventType = 'comment' | 'status_change' | 'new_script';
+export type NotificationEventType =
+  | 'comentario'
+  | 'aprovacao'
+  | 'ajuste'
+  | 'reprovacao'
+  | 'gravado'
+  | 'novo_roteiro'
+  | 'sync';
 
 export interface NotificationItem {
   id: number;
