@@ -231,14 +231,31 @@ export const App: React.FC = () => {
     [references]
   );
 
+  const isDiandraClient = selectedClient?.slug === 'diandra-santos';
+
   const adScripts = useMemo(
     () => scripts.filter((s) => s.category === 'Anúncio'),
     [scripts]
   );
 
-  const organicScripts = useMemo(
-    () => scripts.filter((s) => s.category !== 'Anúncio'),
+  const carouselScripts = useMemo(
+    () => scripts.filter((s) => s.category === 'Carrossel'),
     [scripts]
+  );
+
+  const youtubeScripts = useMemo(
+    () => scripts.filter((s) => s.category === 'YouTube'),
+    [scripts]
+  );
+
+  const organicScripts = useMemo(
+    () =>
+      scripts.filter((s) =>
+        isDiandraClient
+          ? s.category !== 'Anúncio' && s.category !== 'Carrossel' && s.category !== 'YouTube'
+          : s.category !== 'Anúncio'
+      ),
+    [scripts, isDiandraClient]
   );
 
   const counts = useMemo(() => {
@@ -247,6 +264,8 @@ export const App: React.FC = () => {
     ).length;
     const scriptsToApprove = organicScripts.filter((s) => s.status === 'aprovacao').length;
     const scriptsToRecord = organicScripts.filter((s) => s.status === 'aprovado').length;
+    const carouselsToApprove = carouselScripts.filter((s) => s.status === 'aprovacao').length;
+    const youtubeToApprove = youtubeScripts.filter((s) => s.status === 'aprovacao').length;
     const unreadNotifications = notifications.filter((n) => !n.is_read).length;
     return {
       unreadNotifications,
@@ -257,6 +276,10 @@ export const App: React.FC = () => {
       scripts: organicScripts.length,
       scriptsToApprove,
       scriptsToRecord,
+      carousels: carouselScripts.length,
+      carouselsToApprove,
+      youtube: youtubeScripts.length,
+      youtubeToApprove,
       ads: adScripts.length,
       feedbacks: feedbacks.length,
       checklistOpen: checklistItems.filter((i) => !i.is_done).length,
@@ -269,6 +292,8 @@ export const App: React.FC = () => {
     answersMap,
     curations.length,
     organicScripts,
+    carouselScripts,
+    youtubeScripts,
     adScripts.length,
     feedbacks.length,
     checklistItems,
@@ -545,7 +570,15 @@ export const App: React.FC = () => {
                     const target = scripts.find((s) => s.id === scriptId);
                     setFocusScriptId(scriptId);
                     setScriptsInitialTab(target?.status === 'aprovado' ? 'record' : 'list');
-                    setActiveSection(target?.category === 'Anúncio' ? 'ads' : 'scripts');
+                    if (target?.category === 'Anúncio') {
+                      setActiveSection('ads');
+                    } else if (isDiandraClient && target?.category === 'Carrossel') {
+                      setActiveSection('carousels');
+                    } else if (isDiandraClient && target?.category === 'YouTube') {
+                      setActiveSection('youtube');
+                    } else {
+                      setActiveSection('scripts');
+                    }
                   }}
                 />
               )}
@@ -599,6 +632,32 @@ export const App: React.FC = () => {
                   isAdmin={isAdmin}
                   scripts={organicScripts}
                   mode="scripts"
+                  initialTab={scriptsInitialTab}
+                  focusScriptId={focusScriptId}
+                  currentAuthorName={currentAuthorName}
+                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
+                />
+              )}
+
+              {activeSection === 'carousels' && (
+                <ScriptsSection
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  scripts={carouselScripts}
+                  mode="carousels"
+                  initialTab={scriptsInitialTab}
+                  focusScriptId={focusScriptId}
+                  currentAuthorName={currentAuthorName}
+                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
+                />
+              )}
+
+              {activeSection === 'youtube' && (
+                <ScriptsSection
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  scripts={youtubeScripts}
+                  mode="youtube"
                   initialTab={scriptsInitialTab}
                   focusScriptId={focusScriptId}
                   currentAuthorName={currentAuthorName}

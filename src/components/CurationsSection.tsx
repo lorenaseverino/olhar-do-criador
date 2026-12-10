@@ -18,6 +18,7 @@ import {
 import type { Client, CurationItem, CurationStatus } from '../types';
 import { supabase } from '../lib/supabase';
 import { LaceCard } from './StationeryUI';
+import { TinderMonsteraBadge } from './BrandMarks';
 import { AudioNoteRecorder } from './AudioNoteRecorder';
 import {
   parseReactionWithAudio,
@@ -316,7 +317,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                 : 'Garimpo histórico & cultural'}
           </span>
           <h1 className="font-editorial text-3xl text-[#1E2817] leading-tight">
-            {isDiandra ? 'Radar de Marcas Pessoais' : 'Curadoria & pesquisa'}
+            {isDiandra ? 'Radar VIDI' : 'Curadoria & pesquisa'}
           </h1>
           <p className="text-xs text-[#55614A] mt-0.5">
             {isDiandra
@@ -337,7 +338,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                     : 'text-[#3F4A36] hover:text-[#1E2817]'
                 }`}
               >
-                <Flame className="w-3.5 h-3.5" />
+                <TinderMonsteraBadge className="w-4 h-4" />
                 Modo Tinder
                 {pendingProposals.length > 0 && (
                   <span

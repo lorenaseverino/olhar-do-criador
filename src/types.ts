@@ -198,6 +198,8 @@ export type NavSection =
   | 'kickoff'
   | 'curations'
   | 'scripts'
+  | 'carousels'
+  | 'youtube'
   | 'ads'
   | 'feedbacks'
   | 'references';

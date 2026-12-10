@@ -128,7 +128,7 @@ export const FeedbacksSection: React.FC<FeedbacksSectionProps> = ({
           Melhoria contínua sem ruído
         </span>
         <h1 className="font-editorial text-3xl text-[#1E2817] leading-tight">
-          Caixinha de Feedbacks
+          Feedbacks
         </h1>
         <p className="text-xs sm:text-sm text-[#4F5B46] leading-relaxed">
           Aqui ficam reunidos todos os ajustes de rota, preferências e combinados que surgiram nas nossas reuniões, além de um espaço aberto para você mandar qualquer novo feedback por texto ou áudio sempre que lembrar.
@@ -214,7 +214,7 @@ export const FeedbacksSection: React.FC<FeedbacksSectionProps> = ({
             {savedBanner ? (
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16A34A]">
                 <Check className="w-4 h-4" />
-                Feedback salvo na caixinha!
+                Feedback salvo!
               </span>
             ) : (
               <span className="text-[11px] text-[#6A765F]">
@@ -228,7 +228,7 @@ export const FeedbacksSection: React.FC<FeedbacksSectionProps> = ({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#263D1A] hover:bg-[#1B2D12] disabled:opacity-50 text-[#FAF6EC] text-xs font-semibold cursor-pointer"
             >
               <Send className="w-3.5 h-3.5 text-[#C5F04A]" />
-              {saving ? 'Salvando...' : 'Enviar para a caixinha'}
+              {saving ? 'Salvando...' : 'Enviar feedback'}
             </button>
           </div>
         </form>

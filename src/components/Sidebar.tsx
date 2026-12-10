@@ -6,6 +6,8 @@ import {
   ClipboardList,
   Compass,
   FileText,
+  Layers,
+  Youtube,
   Megaphone,
   MessageSquareHeart,
   Bookmark,
@@ -40,6 +42,10 @@ interface SidebarProps {
     scripts: number;
     scriptsToApprove: number;
     scriptsToRecord: number;
+    carousels: number;
+    carouselsToApprove: number;
+    youtube: number;
+    youtubeToApprove: number;
     ads: number;
     feedbacks: number;
     checklistOpen: number;
@@ -78,27 +84,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
   }[] = isDiandra
     ? [
         {
+          id: 'notifications',
+          label: 'Notificações',
+          icon: <Bell className="w-4 h-4" />,
+          badge: counts.unreadNotifications > 0 ? String(counts.unreadNotifications) : undefined,
+        },
+        {
           id: 'project',
           label: 'Nossos Links',
           icon: <FolderOpen className="w-4 h-4" />,
-          badge: counts.projectDocs > 0 ? String(counts.projectDocs) : undefined,
         },
         {
           id: 'overview',
           label: 'Linhas Editoriais',
           icon: <LayoutDashboard className="w-4 h-4" />,
         },
-        {
-          id: 'notifications',
-          label: 'Notificações',
-          icon: <Bell className="w-4 h-4" />,
-          badge: counts.unreadNotifications > 0 ? String(counts.unreadNotifications) : undefined,
-        },
         ...(!isCollaborator
           ? [
               {
                 id: 'checklist' as NavSection,
-                label: 'Checklist & Semana',
+                label: 'Entregas da semana',
                 icon: <CheckSquare className="w-4 h-4" />,
                 badge: counts.checklistOpen > 0 ? String(counts.checklistOpen) : undefined,
               },
@@ -106,7 +111,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           : []),
         {
           id: 'curations',
-          label: 'Radar',
+          label: 'Radar VIDI',
           icon: <Compass className="w-4 h-4" />,
           badge: counts.curations > 0 ? String(counts.curations) : undefined,
         },
@@ -116,12 +121,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
           icon: <FileText className="w-4 h-4" />,
           badge:
             counts.scriptsToApprove > 0
-              ? `${counts.scriptsToApprove} aprovar`
-              : counts.scriptsToRecord > 0
-                ? `${counts.scriptsToRecord} gravar`
-                : counts.scripts > 0
-                  ? String(counts.scripts)
-                  : undefined,
+              ? String(counts.scriptsToApprove)
+              : counts.scripts > 0
+                ? String(counts.scripts)
+                : undefined,
+        },
+        {
+          id: 'carousels',
+          label: 'Carrosséis',
+          icon: <Layers className="w-4 h-4" />,
+          badge:
+            counts.carouselsToApprove > 0
+              ? String(counts.carouselsToApprove)
+              : counts.carousels > 0
+                ? String(counts.carousels)
+                : undefined,
+        },
+        {
+          id: 'youtube',
+          label: 'YouTube',
+          icon: <Youtube className="w-4 h-4" />,
+          badge:
+            counts.youtubeToApprove > 0
+              ? String(counts.youtubeToApprove)
+              : counts.youtube > 0
+                ? String(counts.youtube)
+                : undefined,
         },
         {
           id: 'ads',
@@ -151,10 +176,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 id: 'kickoff' as NavSection,
                 label: 'Kickoff',
                 icon: <ClipboardList className="w-4 h-4" />,
-                badge:
-                  counts.totalKickoff > 0
-                    ? `${counts.answeredKickoff}/${counts.totalKickoff}`
-                    : undefined,
               },
             ]
           : []),

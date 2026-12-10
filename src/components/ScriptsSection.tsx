@@ -35,7 +35,7 @@ interface ScriptsSectionProps {
   isAdmin: boolean;
   scripts: ScriptItem[];
   onRefresh: () => void;
-  mode?: 'scripts' | 'ads';
+  mode?: 'scripts' | 'carousels' | 'youtube' | 'ads';
   initialTab?: ScriptsViewTab;
   focusScriptId?: number | null;
   currentAuthorName?: string;
@@ -82,6 +82,8 @@ const NATALIA_CATEGORIES = [
 ];
 
 const ADS_CATEGORIES = ['Anúncio'];
+const CAROUSEL_CATEGORIES = ['Carrossel'];
+const YOUTUBE_CATEGORIES = ['YouTube'];
 
 function extractRecordingCue(bodyText: string): string {
   if (!bodyText) return '';
@@ -121,15 +123,22 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
   const isDiandra = client.slug === 'diandra-santos';
   const isNatalia = client.slug === 'natalia-palmero';
   const isAdsMode = mode === 'ads';
+  const isCarouselsMode = mode === 'carousels';
+  const isYoutubeMode = mode === 'youtube';
+  const isSingleCategoryMode = isAdsMode || isCarouselsMode || isYoutubeMode;
   const authorLabel = currentAuthorName || (isAdmin ? 'Lorena Severino' : client.name);
 
   const categoriesList = isAdsMode
     ? ADS_CATEGORIES
-    : isDiandra
-      ? DIANDRA_CATEGORIES
-      : isNatalia
-        ? NATALIA_CATEGORIES
-        : ANA_CATEGORIES;
+    : isCarouselsMode
+      ? CAROUSEL_CATEGORIES
+      : isYoutubeMode
+        ? YOUTUBE_CATEGORIES
+        : isDiandra
+          ? DIANDRA_CATEGORIES
+          : isNatalia
+            ? NATALIA_CATEGORIES
+            : ANA_CATEGORIES;
 
   const pendingItems = useMemo(
     () => scripts.filter((s) => s.status === 'aprovacao'),
@@ -238,8 +247,12 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     setEditingId(null);
     setForm({
       code: isAdsMode
-        ? `AD${scripts.length + 1}`
-        : `R${String(scripts.length + 1).padStart(2, '0')}`,
+        ? `R2-#${scripts.length + 1}`
+        : isCarouselsMode
+          ? `C${scripts.length + 1}`
+          : isYoutubeMode
+            ? `Y${scripts.length + 1}`
+            : `R${String(scripts.length + 1).padStart(2, '0')}`,
       title: '',
       category: categoriesList[0],
       body_text: '',
@@ -269,13 +282,21 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     if (!form.title.trim()) return;
     setSaving(true);
 
+    const resolvedCategory = isAdsMode
+      ? 'Anúncio'
+      : isCarouselsMode
+        ? 'Carrossel'
+        : isYoutubeMode
+          ? 'YouTube'
+          : form.category;
+
     if (editingId) {
       await supabase
         .from('scripts')
         .update({
           code: form.code.trim(),
           title: form.title.trim(),
-          category: isAdsMode ? 'Anúncio' : form.category,
+          category: resolvedCategory,
           body_text: form.body_text,
           docs_url: form.docs_url.trim(),
           design_url: form.design_url.trim(),
@@ -287,7 +308,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
         client_id: client.id,
         code: form.code.trim(),
         title: form.title.trim(),
-        category: isAdsMode ? 'Anúncio' : form.category,
+        category: resolvedCategory,
         body_text: form.body_text,
         docs_url: form.docs_url.trim(),
         design_url: form.design_url.trim(),
@@ -467,15 +488,31 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="font-hand text-xl text-[#4A6D38] leading-none">
-              {isAdsMode ? 'Tráfego pago & hooks de conversão' : 'Aprovação rápida, fila de câmera e arquivo'}
+              {isAdsMode
+                ? 'Tráfego pago & hooks de conversão'
+                : isCarouselsMode
+                  ? 'Narrativa visual & salvamentos'
+                  : isYoutubeMode
+                    ? 'Vídeos longos & profundidade'
+                    : 'Aprovação rápida, fila de câmera e arquivo'}
             </span>
             <h1 className="font-editorial text-3xl text-[#1E2817] leading-tight">
-              {isAdsMode ? 'Anúncios' : 'Roteiros'}
+              {isAdsMode
+                ? 'Anúncios'
+                : isCarouselsMode
+                  ? 'Carrosséis'
+                  : isYoutubeMode
+                    ? 'YouTube'
+                    : 'Roteiros'}
             </h1>
             <p className="text-xs text-[#55614A] mt-0.5">
               {isAdsMode
-                ? `Espaço exclusivo de anúncios de ${client.project_name} para aprovar rápido ou abrir no Google Docs.`
-                : 'Aprove os roteiros novos no Modo Tinder, acesse os já aprovados prontos para gravar e consulte todo o histórico postado.'}
+                ? 'Anúncios (Remessas 1 e 2) no Modo Tinder, prontos para aprovar, comentar e gravar.'
+                : isCarouselsMode
+                  ? 'Carrosséis no Modo Tinder para aprovar, comentar por linha e acompanhar o status.'
+                  : isYoutubeMode
+                    ? 'Roteiros de YouTube no Modo Tinder para aprovar, comentar e levar para a gravação.'
+                    : 'Reels no Modo Tinder para aprovar, acessar os já aprovados para gravar e consultar todo o histórico postado.'}
             </p>
           </div>
 
@@ -487,20 +524,22 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold cursor-pointer"
               >
                 <Plus className="w-4 h-4 text-[#C5F04A]" />
-                {isAdsMode ? 'Novo anúncio' : 'Novo roteiro'}
+                {isAdsMode
+                  ? 'Novo anúncio'
+                  : isCarouselsMode
+                    ? 'Novo carrossel'
+                    : isYoutubeMode
+                      ? 'Novo YouTube'
+                      : 'Novo roteiro'}
               </button>
             )}
           </div>
         </div>
 
-        {/* 3 Clear Workflow Tabs: Para Aprovar (Tinder) | Para Gravar (Camera Queue) | Todos (Full Archive) */}
+        {/* 3 Clear Workflow Tabs: Tinder | Para Gravar / Aprovados | Todos */}
         {scripts.length > 0 && (
           <div className="pt-2.5 border-t border-dashed border-[#D8CEB9]">
-            <div
-              className={`w-full sm:w-auto grid ${
-                isAdsMode ? 'grid-cols-2' : 'grid-cols-3'
-              } sm:inline-flex rounded-xl bg-[#ECE6D5] p-1 border border-[#D4CBB6] gap-1`}
-            >
+            <div className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex rounded-xl bg-[#ECE6D5] p-1 border border-[#D4CBB6] gap-1">
               <button
                 type="button"
                 onClick={() => setViewMode('tinder')}
@@ -525,31 +564,29 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                 </span>
               </button>
 
-              {!isAdsMode && (
-                <button
-                  type="button"
-                  onClick={() => setViewMode('record')}
-                  className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
+              <button
+                type="button"
+                onClick={() => setViewMode('record')}
+                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
+                  viewMode === 'record'
+                    ? 'bg-[#263D1A] text-[#C5F04A] shadow-xs'
+                    : 'text-[#3F4A36] hover:text-[#1E2817]'
+                }`}
+              >
+                <Video className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{isCarouselsMode ? 'Aprovados' : 'Gravar'}</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                     viewMode === 'record'
-                      ? 'bg-[#263D1A] text-[#C5F04A] shadow-xs'
-                      : 'text-[#3F4A36] hover:text-[#1E2817]'
+                      ? 'bg-[#C5F04A] text-[#1D3014]'
+                      : stats.approved > 0
+                        ? 'bg-[#263D1A] text-[#FAF6EC]'
+                        : 'bg-[#D8D1BE] text-[#4E5A45]'
                   }`}
                 >
-                  <Video className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">Gravar</span>
-                  <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-                      viewMode === 'record'
-                        ? 'bg-[#C5F04A] text-[#1D3014]'
-                        : stats.approved > 0
-                          ? 'bg-[#263D1A] text-[#FAF6EC]'
-                          : 'bg-[#D8D1BE] text-[#4E5A45]'
-                    }`}
-                  >
-                    {stats.approved}
-                  </span>
-                </button>
-              )}
+                  {stats.approved}
+                </span>
+              </button>
 
               <button
                 type="button"
@@ -564,6 +601,35 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                 <span className="truncate">Todos ({scripts.length})</span>
               </button>
             </div>
+          </div>
+        )}
+
+        {/* Direct Doc shortcuts for Diandra */}
+        {isDiandra && isCarouselsMode && (
+          <div className="pt-2.5 border-t border-dashed border-[#D8CEB9] flex flex-wrap items-center gap-2">
+            <a
+              href="https://docs.google.com/document/d/1pYGIG4DnDdfJ1BKxgwbCK6FReuoZ017NsfpxHZxJTrw/edit"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold"
+            >
+              Abrir Google Doc completo de Carrosséis
+              <ExternalLink className="w-3 h-3 text-[#C5F04A]" />
+            </a>
+          </div>
+        )}
+
+        {isDiandra && isYoutubeMode && (
+          <div className="pt-2.5 border-t border-dashed border-[#D8CEB9] flex flex-wrap items-center gap-2">
+            <a
+              href="https://docs.google.com/document/d/1LlmFJG4adA_ou4uAd6h3kpAQ64iP_mGHj2KIHYr6KB4/edit"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold"
+            >
+              Abrir Google Doc completo de YouTube
+              <ExternalLink className="w-3 h-3 text-[#C5F04A]" />
+            </a>
           </div>
         )}
 
@@ -759,8 +825,8 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
           onUndo={handleUndoDecision}
           onSwitchToList={() => setViewMode(!isAdsMode && stats.approved > 0 ? 'record' : 'list')}
         />
-      ) : viewMode === 'record' && !isAdsMode ? (
-        /* TAB 2: PARA GRAVAR (FILA DE CÂMERA) */
+      ) : viewMode === 'record' ? (
+        /* TAB 2: PARA GRAVAR / APROVADOS */
         <div className="space-y-4">
           <div className="rounded-2xl bg-[#1F3115]/90 border border-[#617D47]/60 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#E4EAD0]">
             <div className="flex items-center gap-2">
@@ -937,7 +1003,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
         <>
           {scripts.length > 0 && (
             <div className="space-y-2">
-              {!isAdsMode && (
+              {!isSingleCategoryMode && (
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"

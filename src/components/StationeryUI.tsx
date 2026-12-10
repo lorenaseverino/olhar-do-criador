@@ -109,12 +109,16 @@ export const LaceCard: React.FC<LaceCardProps> = ({
   </div>
 );
 
-/** Photographed hand-stitched raw linen square patch card (no lace, pure running-stitch embroidery) */
+/** Photographed hand-stitched raw linen square patch card with high-contrast readable interior */
 export const StitchedPatchCard: React.FC<{
   children: React.ReactNode;
   className?: string;
 }> = ({ children, className = '' }) => (
-  <div className={`stitched-patch-card ${className}`}>{children}</div>
+  <div className="stitched-patch-card">
+    <div className={`rounded-xl bg-[#FBF8F1]/96 border border-[#DDD4BE] shadow-xs ${className}`}>
+      {children}
+    </div>
+  </div>
 );
 
 export interface MilestoneItem {

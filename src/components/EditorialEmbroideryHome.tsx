@@ -1,21 +1,12 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
-  Bell,
-  Flame,
-  Megaphone,
-  Compass,
-  FolderOpen,
-  ClipboardList,
   Cloud,
   KeyRound,
   Copy,
   Check,
-  Sparkles,
   Pencil,
   X,
-  MessageSquareHeart,
-  Video,
 } from 'lucide-react';
 import type { ChecklistItem, Client, NavSection } from '../types';
 import { supabase } from '../lib/supabase';
@@ -234,35 +225,6 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
             <p className="text-xs sm:text-sm text-[#4F5B46] mt-1.5 max-w-xl leading-relaxed">
               Cada fio cumpre um papel diferente, mas os três se entrelaçam para formar uma única marca pessoal. Clique em qualquer linha abaixo para ver formatos, exemplos e proporção.
             </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto shrink-0">
-            {pendingCounts.scriptsPending > 0 && (
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenScriptsTab ? onOpenScriptsTab('tinder') : onSelectSection('scripts')
-                }
-                className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold shadow-sm transition-all cursor-pointer"
-              >
-                <TinderMonsteraBadge className="w-5 h-5" />
-                Tinder ({pendingCounts.scriptsPending})
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            )}
-            {pendingCounts.scriptsToRecord > 0 && (
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenScriptsTab ? onOpenScriptsTab('record') : onSelectSection('scripts')
-                }
-                className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold shadow-sm transition-all cursor-pointer"
-              >
-                <Video className="w-4 h-4 text-[#C5F04A]" />
-                Para Gravar ({pendingCounts.scriptsToRecord})
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            )}
           </div>
         </div>
 
@@ -786,7 +748,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
         />
       )}
 
-      {/* Featured Full-Width Tinder de Roteiros Strip (Lorena Monstera + Diandra Crimson Flame Fusion) */}
+      {/* Single Clean Tinder de Roteiros Strip (Lorena Monstera + Diandra Crimson Flame Fusion) */}
       <LaceCard
         compact
         className="p-5 sm:p-6 bg-gradient-to-br from-[#FBF7EC] via-[#FAF3E6] to-[#F9EAE8] border-[#DFB9BA]"
@@ -797,7 +759,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-typewriter text-[10px] uppercase tracking-wider font-bold text-[#9E1F24]">
-                  Aprovação gamificada · Olhar × Segueadi
+                  Olhar × Segueadi
                 </span>
                 {pendingCounts.scriptsPending > 0 && (
                   <span className="px-2 py-0.5 rounded-full bg-[#9E1F24] text-white text-[10.5px] font-bold">
@@ -809,227 +771,23 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 Tinder de Roteiros
               </h2>
               <p className="text-xs sm:text-sm text-[#4F5B46] max-w-xl leading-relaxed">
-                Deslize para a direita para aprovar, para a esquerda para reprovar ou toque em qualquer linha para deixar um comentário. Tudo que você aprova já vai direto para a fila <strong>Para Gravar</strong>.
+                Deslize para a direita para aprovar, para a esquerda para reprovar ou toque em qualquer linha para comentar. Tudo fica organizado nas abas do menu lateral.
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:flex sm:flex-col md:items-end gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() =>
-                onOpenScriptsTab ? onOpenScriptsTab('tinder') : onSelectSection('scripts')
-              }
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold shadow-sm transition-all cursor-pointer"
-            >
-              <Flame className="w-3.5 h-3.5 text-[#F8D08B]" />
-              Abrir Tinder ({pendingCounts.scriptsPending})
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onOpenScriptsTab ? onOpenScriptsTab('record') : onSelectSection('scripts')
-              }
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold transition-all cursor-pointer"
-            >
-              <Video className="w-3.5 h-3.5 text-[#C5F04A]" />
-              Para Gravar ({pendingCounts.scriptsToRecord})
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() =>
+              onOpenScriptsTab ? onOpenScriptsTab('tinder') : onSelectSection('scripts')
+            }
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold shadow-sm transition-all cursor-pointer shrink-0"
+          >
+            Abrir Tinder de Roteiros
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
       </LaceCard>
-
-      {/* Balanced 6-Card Action Hub (3x2 for Diandra/Admin, 2x2 for Collaborator: ZERO empty gaps!) */}
-      <div className={`grid sm:grid-cols-2 ${isCollaborator ? '' : 'lg:grid-cols-3'} gap-4`}>
-        <button
-          type="button"
-          onClick={() => onSelectSection('project')}
-          className="text-left group cursor-pointer flex"
-        >
-          <LaceCard
-            compact
-            className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="p-2 rounded-xl bg-[#E9EDD8]">
-                <FolderOpen className="w-4 h-4 text-[#4A6D38]" />
-              </span>
-              <span className="font-typewriter text-xs font-bold text-[#263D1A]">
-                {pendingCounts.docsTotal} links
-              </span>
-            </div>
-            <div>
-              <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
-                Nossos Links
-                <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
-              </h3>
-              <p className="text-xs text-[#55614A] mt-1">
-                Instagram, Carrosséis, YouTube, Anúncios e referências centralizados em 1 clique.
-              </p>
-            </div>
-          </LaceCard>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectSection('ads')}
-          className="text-left group cursor-pointer flex"
-        >
-          <LaceCard
-            compact
-            className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="p-2 rounded-xl bg-[#E9EDD8]">
-                <Megaphone className="w-4 h-4 text-[#263D1A]" />
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#263D1A] text-[#FAF6EC] text-[11px] font-bold">
-                {pendingCounts.adsPending} / {pendingCounts.adsTotal}
-              </span>
-            </div>
-            <div>
-              <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
-                Anúncios
-                <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
-              </h3>
-              <p className="text-xs text-[#55614A] mt-1">
-                Todos os anúncios (Remessas 1 e 2) com Tinder, mapa mental, prints e link do Docs.
-              </p>
-            </div>
-          </LaceCard>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectSection('notifications')}
-          className="text-left group cursor-pointer flex"
-        >
-          <LaceCard
-            compact
-            className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="p-2 rounded-xl bg-sky-50">
-                <Bell className="w-4 h-4 text-sky-800" />
-              </span>
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                  pendingCounts.unreadNotifications > 0
-                    ? 'bg-[#9E1F24] text-white'
-                    : 'bg-[#E6EAD2] text-[#263D1A]'
-                }`}
-              >
-                {pendingCounts.unreadNotifications > 0
-                  ? `${pendingCounts.unreadNotifications} novas`
-                  : 'Tudo em dia'}
-              </span>
-            </div>
-            <div>
-              <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
-                Notificações
-                <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
-              </h3>
-              <p className="text-xs text-[#55614A] mt-1">
-                Resumo limpo e privado dos comentários e atualizações entre Docs e Olhar.
-              </p>
-            </div>
-          </LaceCard>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectSection('curations')}
-          className="text-left group cursor-pointer flex"
-        >
-          <LaceCard
-            compact
-            className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="p-2 rounded-xl bg-[#E9EDD8]">
-                <Compass className="w-4 h-4 text-[#4A6D38]" />
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#E6EAD2] text-[#263D1A] text-[11px] font-bold">
-                {pendingCounts.radarTotal} casos
-              </span>
-            </div>
-            <div>
-              <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
-                Radar de Marcas Pessoais
-                <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
-              </h3>
-              <p className="text-xs text-[#55614A] mt-1">
-                Casos de fundadores, criadores e líderes usando o próprio nome, em texto simples.
-              </p>
-            </div>
-          </LaceCard>
-        </button>
-
-        {!isCollaborator && (
-          <button
-            type="button"
-            onClick={() => onSelectSection('feedbacks')}
-            className="text-left group cursor-pointer flex"
-          >
-            <LaceCard
-              compact
-              className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
-            >
-              <div className="flex items-center justify-between">
-                <span className="p-2 rounded-xl bg-[#F9E3E4]">
-                  <MessageSquareHeart className="w-4 h-4 text-[#9E1F24]" />
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#F9E3E4] text-[#8B181D] text-[11px] font-bold">
-                  {pendingCounts.feedbacksTotal} notas
-                </span>
-              </div>
-              <div>
-                <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
-                  Caixinha de Feedbacks
-                  <ArrowRight className="w-4 h-4 text-[#9E1F24]" />
-                </h3>
-                <p className="text-xs text-[#55614A] mt-1">
-                  Todos os ajustes das reuniões e espaço aberto para mandar novos feedbacks em texto ou áudio.
-                </p>
-              </div>
-            </LaceCard>
-          </button>
-        )}
-
-        {!isCollaborator && (
-          <button
-            type="button"
-            onClick={() => onSelectSection('kickoff')}
-            className="text-left group cursor-pointer flex"
-          >
-            <LaceCard
-              compact
-              className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
-            >
-              <div className="flex items-center justify-between">
-                <span className="p-2 rounded-xl bg-[#E9EDD8]">
-                  <ClipboardList className="w-4 h-4 text-[#4A6D38]" />
-                </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#263D1A] text-[#FAF6EC] text-[11px] font-bold">
-                  <Sparkles className="w-3 h-3 text-[#C5F04A]" />
-                  {pendingCounts.answeredKickoff}/{pendingCounts.totalKickoff}
-                </span>
-              </div>
-              <div>
-                <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
-                  Kickoff & Bíblia da Marca
-                  <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
-                </h3>
-                <p className="text-xs text-[#55614A] mt-1">
-                  Suas respostas completas do Kickoff, histórias, bandeiras e espaço aberto para complementar.
-                </p>
-              </div>
-            </LaceCard>
-          </button>
-        )}
-      </div>
 
       {/* December 80/20 Reminder Strip */}
       <LaceCard compact className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

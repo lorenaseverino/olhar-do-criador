@@ -250,7 +250,7 @@ export const ChecklistSection: React.FC<ChecklistSectionProps> = ({
               Semana de 04 de dezembro de 2026
             </span>
             <h1 className="font-editorial text-3xl text-[#1E2817] leading-tight mt-0.5">
-              Checklist & Entregas da Semana
+              Entregas da semana
             </h1>
             <p className="text-xs text-[#505B47] mt-1 max-w-xl leading-relaxed">
               Pedidos do Grupo VIDI (Diandra e Braz), do Grupo AMP e entregas combinadas da semana, com prazo claro. Ao marcar um item, ele sai da fila.
@@ -640,10 +640,10 @@ export const HomeChecklistCorner: React.FC<{
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#CBBFA4] pb-2.5">
         <div>
           <span className="font-hand text-lg text-[#4A6D38] leading-none">
-            Cantinho das entregas · Semana de 04/12
+            Semana de 04/12
           </span>
           <h2 className="font-editorial text-2xl text-[#1E2817] leading-tight">
-            Checklist de pedidos e prazos
+            Entregas da semana
           </h2>
         </div>
         <button
@@ -668,7 +668,7 @@ export const HomeChecklistCorner: React.FC<{
             return (
               <div
                 key={item.id}
-                className={`rounded-lg bg-white/85 border border-[#DDD3BE] px-3 py-2.5 flex items-start gap-2.5 transition-all duration-200 ${
+                className={`rounded-lg bg-white border border-[#D4C9B1] px-3.5 py-2.5 flex items-start gap-2.5 shadow-2xs transition-all duration-200 ${
                   isExiting ? 'opacity-0 -translate-x-2' : 'opacity-100'
                 }`}
               >
