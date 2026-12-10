@@ -12,6 +12,7 @@ import {
   MessageCircle,
   ArrowRight,
   X,
+  Lock,
 } from 'lucide-react';
 import type {
   ChecklistItem,
@@ -246,9 +247,17 @@ export const ChecklistSection: React.FC<ChecklistSectionProps> = ({
       <StitchedPatchCard className="p-4 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-dashed border-[#CBBFA4] pb-3.5">
           <div>
-            <span className="font-hand text-xl text-[#4A6D38] leading-none">
-              Semana de 04 de dezembro de 2026
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-hand text-xl text-[#4A6D38] leading-none">
+                Semana atual · Dezembro de 2026
+              </span>
+              {isAdmin && client.slug === 'diandra-santos' && (
+                <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-[#263D1A] text-[#C5F04A]">
+                  <Lock className="w-3 h-3" />
+                  Só você vê (oculto para Diandra e Silvestro)
+                </span>
+              )}
+            </div>
             <h1 className="font-editorial text-3xl text-[#1E2817] leading-tight mt-0.5">
               Entregas da semana
             </h1>

@@ -105,6 +105,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
           label: 'Métricas & Comercial',
           icon: <BarChart3 className="w-4 h-4" />,
         },
+        ...(isAdmin
+          ? [
+              {
+                id: 'checklist' as NavSection,
+                label: 'Entregas da semana',
+                icon: <CheckSquare className="w-4 h-4" />,
+                badge:
+                  counts.checklistOpen > 0
+                    ? `${counts.checklistOpen} · só você`
+                    : 'só você',
+              },
+            ]
+          : []),
         {
           id: 'curations',
           label: 'Radar VIDI',

@@ -141,10 +141,10 @@ export const App: React.FC = () => {
         activeSection === 'checklist')
     ) {
       setActiveSection(selectedClient?.slug === 'diandra-santos' ? 'notifications' : 'overview');
-    } else if (selectedClient?.slug === 'diandra-santos' && activeSection === 'checklist') {
+    } else if (selectedClient?.slug === 'diandra-santos' && activeSection === 'checklist' && !isAdmin) {
       setActiveSection('notifications');
     }
-  }, [isCollaborator, activeSection, selectedClient?.slug]);
+  }, [isCollaborator, isAdmin, activeSection, selectedClient?.slug]);
 
   const loadClientData = useCallback(
     async (
@@ -258,10 +258,10 @@ export const App: React.FC = () => {
         selectedClient.id,
         isCollaborator,
         true,
-        selectedClient.slug === 'diandra-santos'
+        selectedClient.slug === 'diandra-santos' && !isAdmin
       );
     }
-  }, [selectedClient?.id, selectedClient?.slug, isCollaborator, loadClientData]);
+  }, [selectedClient?.id, selectedClient?.slug, isCollaborator, isAdmin, loadClientData]);
 
   const projectDocs = useMemo(
     () =>
@@ -282,6 +282,7 @@ export const App: React.FC = () => {
   );
 
   const isDiandraClient = selectedClient?.slug === 'diandra-santos';
+  const skipChecklistForClient = isDiandraClient && !isAdmin;
 
   const adScripts = useMemo(
     () => scripts.filter((s) => s.category === 'Anúncio'),
@@ -598,7 +599,7 @@ export const App: React.FC = () => {
                   isAdmin={isAdmin}
                   notifications={notifications}
                   onRefresh={() =>
-                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
                   onClientUpdated={(updated) => {
                     setSelectedClient(updated);
@@ -632,12 +633,12 @@ export const App: React.FC = () => {
                   metrics={contentMetrics}
                   goals={commercialGoals}
                   onRefresh={() =>
-                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
                 />
               )}
 
-              {activeSection === 'checklist' && !isCollaborator && !isDiandraClient && (
+              {activeSection === 'checklist' && !isCollaborator && (!isDiandraClient || isAdmin) && (
                 <ChecklistSection
                   key={selectedClient.id}
                   client={selectedClient}
@@ -645,7 +646,7 @@ export const App: React.FC = () => {
                   items={checklistItems}
                   scripts={scripts}
                   onRefresh={() =>
-                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
                 />
               )}
@@ -657,7 +658,7 @@ export const App: React.FC = () => {
                   isAdmin={isAdmin}
                   docs={projectDocs}
                   onRefresh={() =>
-                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
                 />
               )}
@@ -687,7 +688,7 @@ export const App: React.FC = () => {
                   isCollaborator={isCollaborator}
                   curations={curations}
                   onRefresh={() =>
-                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
                 />
               )}
@@ -703,7 +704,7 @@ export const App: React.FC = () => {
                   focusScriptId={focusScriptId}
                   currentAuthorName={currentAuthorName}
                   onRefresh={() =>
-                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
                 />
               )}
@@ -719,7 +720,7 @@ export const App: React.FC = () => {
                   focusScriptId={focusScriptId}
                   currentAuthorName={currentAuthorName}
                   onRefresh={() =>
-                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
                 />
               )}
@@ -735,7 +736,7 @@ export const App: React.FC = () => {
                   focusScriptId={focusScriptId}
                   currentAuthorName={currentAuthorName}
                   onRefresh={() =>
-                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
                 />
               )}
@@ -751,7 +752,7 @@ export const App: React.FC = () => {
                   focusScriptId={focusScriptId}
                   currentAuthorName={currentAuthorName}
                   onRefresh={() =>
-                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
                 />
               )}
@@ -763,7 +764,7 @@ export const App: React.FC = () => {
                   isAdmin={isAdmin}
                   feedbacks={feedbacks}
                   onRefresh={() =>
-                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
                 />
               )}
@@ -775,7 +776,7 @@ export const App: React.FC = () => {
                   isAdmin={isAdmin}
                   references={creativeReferences}
                   onRefresh={() =>
-                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
                 />
               )}
