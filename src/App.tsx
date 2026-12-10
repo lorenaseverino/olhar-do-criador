@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Menu, Loader2, Sparkles, KeyRound, RefreshCw, Bell } from 'lucide-react';
 import { supabase } from './lib/supabase';
@@ -44,6 +44,7 @@ export const App: React.FC = () => {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [loadingWorkspace, setLoadingWorkspace] = useState(false);
   const [loadingClientData, setLoadingClientData] = useState(false);
+  const activeLoadSeqRef = useRef(0);
   const [inlineInviteCode, setInlineInviteCode] = useState('');
   const [claimingInline, setClaimingInline] = useState(false);
   const [inlineClaimError, setInlineClaimError] = useState<string | null>(null);
@@ -101,14 +102,21 @@ export const App: React.FC = () => {
 
     const list = (clientRows as Client[] | null) ?? [];
     setClients(list);
-    const defaultClient = list[0] ?? null;
+    const params = new URLSearchParams(window.location.search);
+    const urlSlug = params.get('client')?.trim();
+    const storedSlug = window.localStorage.getItem('olhar_last_client_slug')?.trim();
+    const preferredClient =
+      (urlSlug ? list.find((c) => c.slug === urlSlug) : undefined) ??
+      (storedSlug ? list.find((c) => c.slug === storedSlug) : undefined) ??
+      list[0] ??
+      null;
     setSelectedClient((prev) => {
       if (prev && list.some((c) => c.id === prev.id)) {
-        return list.find((c) => c.id === prev.id) ?? defaultClient;
+        return list.find((c) => c.id === prev.id) ?? preferredClient;
       }
-      return defaultClient;
+      return preferredClient;
     });
-    if (defaultClient?.slug === 'diandra-santos') {
+    if (preferredClient?.slug === 'diandra-santos') {
       setActiveSection('notifications');
     }
     setLoadingWorkspace(false);
@@ -153,6 +161,7 @@ export const App: React.FC = () => {
       clearFirst = false,
       skipChecklist = false
     ) => {
+      const seq = ++activeLoadSeqRef.current;
       if (clearFirst) {
         setLoadingClientData(true);
         setQuestions([]);
@@ -231,6 +240,10 @@ export const App: React.FC = () => {
           .order('id', { ascending: true }),
       ]);
 
+      if (seq !== activeLoadSeqRef.current) {
+        return;
+      }
+
       setQuestions((qRes.data as KickoffQuestion[] | null) ?? []);
 
       const map: Record<number, KickoffAnswer> = {};
@@ -263,67 +276,106 @@ export const App: React.FC = () => {
     }
   }, [selectedClient?.id, selectedClient?.slug, isCollaborator, isAdmin, loadClientData]);
 
+  const selectedClientId = selectedClient?.id ?? null;
+
+  const safeQuestions = useMemo(
+    () => (selectedClientId ? questions.filter((q) => q.client_id === selectedClientId) : []),
+    [questions, selectedClientId]
+  );
+  const safeCurations = useMemo(
+    () => (selectedClientId ? curations.filter((c) => c.client_id === selectedClientId) : []),
+    [curations, selectedClientId]
+  );
+  const safeScripts = useMemo(
+    () => (selectedClientId ? scripts.filter((s) => s.client_id === selectedClientId) : []),
+    [scripts, selectedClientId]
+  );
+  const safeNotifications = useMemo(
+    () => (selectedClientId ? notifications.filter((n) => n.client_id === selectedClientId) : []),
+    [notifications, selectedClientId]
+  );
+  const safeFeedbacks = useMemo(
+    () => (selectedClientId ? feedbacks.filter((f) => f.client_id === selectedClientId) : []),
+    [feedbacks, selectedClientId]
+  );
+  const safeChecklistItems = useMemo(
+    () => (selectedClientId ? checklistItems.filter((i) => i.client_id === selectedClientId) : []),
+    [checklistItems, selectedClientId]
+  );
+  const safeReferences = useMemo(
+    () => (selectedClientId ? references.filter((r) => r.client_id === selectedClientId) : []),
+    [references, selectedClientId]
+  );
+  const safeContentMetrics = useMemo(
+    () => (selectedClientId ? contentMetrics.filter((m) => m.client_id === selectedClientId) : []),
+    [contentMetrics, selectedClientId]
+  );
+  const safeCommercialGoals = useMemo(
+    () => (selectedClientId ? commercialGoals.filter((g) => g.client_id === selectedClientId) : []),
+    [commercialGoals, selectedClientId]
+  );
+
   const projectDocs = useMemo(
     () =>
-      references.filter(
+      safeReferences.filter(
         (r) =>
           (PROJECT_DOC_CATEGORIES as readonly string[]).includes(r.category) &&
           (!isCollaborator || r.category !== 'Contrato')
       ),
-    [references, isCollaborator]
+    [safeReferences, isCollaborator]
   );
 
   const creativeReferences = useMemo(
     () =>
-      references.filter(
+      safeReferences.filter(
         (r) => !(PROJECT_DOC_CATEGORIES as readonly string[]).includes(r.category)
       ),
-    [references]
+    [safeReferences]
   );
 
   const isDiandraClient = selectedClient?.slug === 'diandra-santos';
   const skipChecklistForClient = isDiandraClient && !isAdmin;
 
   const adScripts = useMemo(
-    () => scripts.filter((s) => s.category === 'Anúncio'),
-    [scripts]
+    () => safeScripts.filter((s) => s.category === 'Anúncio'),
+    [safeScripts]
   );
 
   const carouselScripts = useMemo(
-    () => scripts.filter((s) => s.category === 'Carrossel'),
-    [scripts]
+    () => safeScripts.filter((s) => s.category === 'Carrossel'),
+    [safeScripts]
   );
 
   const youtubeScripts = useMemo(
-    () => scripts.filter((s) => s.category === 'YouTube'),
-    [scripts]
+    () => safeScripts.filter((s) => s.category === 'YouTube'),
+    [safeScripts]
   );
 
   const organicScripts = useMemo(
     () =>
-      scripts.filter((s) =>
+      safeScripts.filter((s) =>
         isDiandraClient
           ? s.category !== 'Anúncio' && s.category !== 'Carrossel' && s.category !== 'YouTube'
           : s.category !== 'Anúncio'
       ),
-    [scripts, isDiandraClient]
+    [safeScripts, isDiandraClient]
   );
 
   const counts = useMemo(() => {
-    const answeredKickoff = questions.filter(
+    const answeredKickoff = safeQuestions.filter(
       (q) => (answersMap[q.id]?.answer_text ?? '').trim().length > 0
     ).length;
     const scriptsToApprove = organicScripts.filter((s) => s.status === 'aprovacao').length;
     const scriptsToRecord = organicScripts.filter((s) => s.status === 'aprovado').length;
     const carouselsToApprove = carouselScripts.filter((s) => s.status === 'aprovacao').length;
     const youtubeToApprove = youtubeScripts.filter((s) => s.status === 'aprovacao').length;
-    const unreadNotifications = notifications.filter((n) => !n.is_read).length;
+    const unreadNotifications = safeNotifications.filter((n) => !n.is_read).length;
     return {
       unreadNotifications,
       projectDocs: projectDocs.length,
       answeredKickoff,
-      totalKickoff: questions.length,
-      curations: curations.length,
+      totalKickoff: safeQuestions.length,
+      curations: safeCurations.length,
       scripts: organicScripts.length,
       scriptsToApprove,
       scriptsToRecord,
@@ -332,22 +384,22 @@ export const App: React.FC = () => {
       youtube: youtubeScripts.length,
       youtubeToApprove,
       ads: adScripts.length,
-      feedbacks: feedbacks.length,
-      checklistOpen: checklistItems.filter((i) => !i.is_done).length,
+      feedbacks: safeFeedbacks.length,
+      checklistOpen: safeChecklistItems.filter((i) => !i.is_done).length,
       references: creativeReferences.length,
     };
   }, [
-    notifications,
+    safeNotifications,
     projectDocs.length,
-    questions,
+    safeQuestions,
     answersMap,
-    curations.length,
+    safeCurations.length,
     organicScripts,
     carouselScripts,
     youtubeScripts,
     adScripts.length,
-    feedbacks.length,
-    checklistItems,
+    safeFeedbacks.length,
+    safeChecklistItems,
     creativeReferences.length,
   ]);
 
@@ -423,7 +475,12 @@ export const App: React.FC = () => {
         clients={clients}
         selectedClient={selectedClient}
         onSelectClient={(c) => {
+          window.localStorage.setItem('olhar_last_client_slug', c.slug);
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set('client', c.slug);
+          window.history.replaceState({}, '', nextUrl.toString());
           if (c.id !== selectedClient?.id) {
+            activeLoadSeqRef.current += 1;
             setLoadingClientData(true);
             setQuestions([]);
             setAnswersMap({});
@@ -597,7 +654,7 @@ export const App: React.FC = () => {
                   key={selectedClient.id}
                   client={selectedClient}
                   isAdmin={isAdmin}
-                  notifications={notifications}
+                  notifications={safeNotifications}
                   onRefresh={() =>
                     void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
@@ -609,7 +666,7 @@ export const App: React.FC = () => {
                   }}
                   onOpenScript={(scriptId) => {
                     if (!scriptId) return;
-                    const target = scripts.find((s) => s.id === scriptId);
+                    const target = safeScripts.find((s) => s.id === scriptId);
                     setFocusScriptId(scriptId);
                     setScriptsInitialTab(target?.status === 'aprovado' ? 'record' : 'list');
                     if (target?.category === 'Anúncio') {
@@ -630,8 +687,8 @@ export const App: React.FC = () => {
                   key={selectedClient.id}
                   client={selectedClient}
                   isAdmin={isAdmin}
-                  metrics={contentMetrics}
-                  goals={commercialGoals}
+                  metrics={safeContentMetrics}
+                  goals={safeCommercialGoals}
                   onRefresh={() =>
                     void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
@@ -643,8 +700,8 @@ export const App: React.FC = () => {
                   key={selectedClient.id}
                   client={selectedClient}
                   isAdmin={isAdmin}
-                  items={checklistItems}
-                  scripts={scripts}
+                  items={safeChecklistItems}
+                  scripts={safeScripts}
                   onRefresh={() =>
                     void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
@@ -669,13 +726,13 @@ export const App: React.FC = () => {
                   client={selectedClient}
                   userId={session.user.id}
                   isAdmin={isAdmin}
-                  questions={questions}
+                  questions={safeQuestions}
                   answersMap={answersMap}
                   onAnswerUpdated={(qId, ans) =>
                     setAnswersMap((prev) => ({ ...prev, [qId]: ans }))
                   }
                   onQuestionsChanged={() =>
-                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
                 />
               )}
@@ -686,7 +743,7 @@ export const App: React.FC = () => {
                   client={selectedClient}
                   isAdmin={isAdmin}
                   isCollaborator={isCollaborator}
-                  curations={curations}
+                  curations={safeCurations}
                   onRefresh={() =>
                     void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
@@ -762,7 +819,7 @@ export const App: React.FC = () => {
                   key={selectedClient.id}
                   client={selectedClient}
                   isAdmin={isAdmin}
-                  feedbacks={feedbacks}
+                  feedbacks={safeFeedbacks}
                   onRefresh={() =>
                     void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
