@@ -882,7 +882,7 @@ grant usage, select on all sequences in schema public to authenticated;
 -- =====================================================================
 create table if not exists public.content_metrics (
   id bigint generated always as identity primary key,
-  client_id text not null references public.clients(id) on delete cascade,
+  client_id bigint not null references public.clients(id) on delete cascade,
   script_code text not null default '',
   title text not null,
   channel text not null default 'Reels',
@@ -926,7 +926,7 @@ grant select, insert, update, delete on public.content_metrics to authenticated;
 -- =====================================================================
 create table if not exists public.commercial_goals (
   id bigint generated always as identity primary key,
-  client_id text not null references public.clients(id) on delete cascade,
+  client_id bigint not null references public.clients(id) on delete cascade,
   pillar text not null default 'comercial' check (pillar in ('comercial', 'alcance', 'posicionamento', 'producao')),
   horizon text not null default 'Dezembro 2026',
   title text not null,
@@ -935,7 +935,7 @@ create table if not exists public.commercial_goals (
   progress_pct integer not null default 0 check (progress_pct >= 0 and progress_pct <= 100),
   owner_label text not null default '',
   notes text not null default '',
-  status text not null default 'em_andamento' check (status in ('em_andamento', 'atencao', 'atingida', 'planejada')),
+  status text not null default 'em_andamento' check (status in ('em_andamento', 'no_alvo', 'atencao', 'concluido')),
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
