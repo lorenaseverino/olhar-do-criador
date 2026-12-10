@@ -153,39 +153,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
             {/* Right compact login column */}
             <div className="md:col-span-6">
               <h2 className="font-editorial text-2xl text-[#263D1A] mb-4">
-                {mode === 'login' ? 'Entre no seu espaço' : 'Ative seu primeiro acesso'}
+                {mode === 'login' ? 'Entre no seu espaço' : 'Ative seu código de convite'}
               </h2>
-
-              <div className="flex gap-1 p-1 rounded-xl bg-[#ECE5D4] mb-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('login');
-                    setError(null);
-                  }}
-                  className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                    mode === 'login'
-                      ? 'bg-[#FAF6EC] text-[#263D1A] shadow-xs font-semibold'
-                      : 'text-[#55614A] hover:text-[#1E2817]'
-                  }`}
-                >
-                  Já tenho acesso
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('first-access');
-                    setError(null);
-                  }}
-                  className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                    mode === 'first-access'
-                      ? 'bg-[#FAF6EC] text-[#263D1A] shadow-xs font-semibold'
-                      : 'text-[#55614A] hover:text-[#1E2817]'
-                  }`}
-                >
-                  Primeiro acesso
-                </button>
-              </div>
 
               <form onSubmit={handleSubmit} className="space-y-3">
                 <div>
@@ -287,6 +256,21 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                     </>
                   )}
                 </button>
+
+                {mode === 'first-access' && (
+                  <div className="text-center pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('login');
+                        setError(null);
+                      }}
+                      className="text-[11px] text-[#55614A] hover:text-[#263D1A] underline underline-offset-2 cursor-pointer"
+                    >
+                      Voltar para entrar com e-mail e senha
+                    </button>
+                  </div>
+                )}
               </form>
             </div>
           </div>
