@@ -190,9 +190,61 @@ export interface ClientCollaborator {
   can_view_contracts: boolean;
 }
 
+export interface ContentMetricItem {
+  id: number;
+  client_id: number;
+  script_id: number | null;
+  script_code: string;
+  title: string;
+  channel: string;
+  editorial_line: string;
+  authored_by: string;
+  published_date: string;
+  duration_label: string;
+  views: number;
+  viewers: number;
+  avg_watch_seconds: number;
+  skip_rate: number | null;
+  likes: number;
+  comments: number;
+  reposts: number;
+  shares: number;
+  saves: number;
+  profile_visits: number | null;
+  bio_link_clicks: number | null;
+  new_followers: number;
+  feed_source_pct: number | null;
+  non_followers_pct: number | null;
+  diagnosis: string;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type GoalPillar = 'comercial' | 'alcance' | 'posicionamento' | 'producao';
+export type GoalStatus = 'em_andamento' | 'no_alvo' | 'atencao' | 'concluido';
+
+export interface CommercialGoalItem {
+  id: number;
+  client_id: number;
+  pillar: GoalPillar;
+  horizon: string;
+  title: string;
+  current_value: string;
+  target_value: string;
+  progress_pct: number;
+  owner_label: string;
+  notes: string;
+  status: GoalStatus;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export type NavSection =
   | 'overview'
   | 'notifications'
+  | 'metrics'
   | 'checklist'
   | 'project'
   | 'kickoff'

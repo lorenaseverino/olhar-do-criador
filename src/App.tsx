@@ -6,6 +6,8 @@ import type {
   ChecklistItem,
   Client,
   ClientCollaborator,
+  CommercialGoalItem,
+  ContentMetricItem,
   CurationItem,
   FeedbackItem,
   KickoffAnswer,
@@ -21,6 +23,7 @@ import { Sidebar } from './components/Sidebar';
 import { OverviewSection } from './components/OverviewSection';
 import { EditorialEmbroideryHome } from './components/EditorialEmbroideryHome';
 import { NotificationsSection } from './components/NotificationsSection';
+import { MetricsCommercialSection } from './components/MetricsCommercialSection';
 import { ChecklistSection } from './components/ChecklistSection';
 import { ProjectDocsSection } from './components/ProjectDocsSection';
 import { KickoffSection } from './components/KickoffSection';
@@ -60,6 +63,8 @@ export const App: React.FC = () => {
   const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>([]);
   const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([]);
   const [references, setReferences] = useState<ReferenceItem[]>([]);
+  const [contentMetrics, setContentMetrics] = useState<ContentMetricItem[]>([]);
+  const [commercialGoals, setCommercialGoals] = useState<CommercialGoalItem[]>([]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -158,8 +163,10 @@ export const App: React.FC = () => {
         setReferences([]);
         setFeedbacks([]);
         setChecklistItems([]);
+        setContentMetrics([]);
+        setCommercialGoals([]);
       }
-      const [cRes, sRes, nRes, rRes, qRes, aRes, fRes, chRes] = await Promise.all([
+      const [cRes, sRes, nRes, rRes, qRes, aRes, fRes, chRes, mRes, gRes] = await Promise.all([
         supabase
           .from('curations')
           .select('*')
@@ -210,6 +217,18 @@ export const App: React.FC = () => {
               .eq('client_id', clientId)
               .order('sort_order', { ascending: true })
               .order('id', { ascending: true }),
+        supabase
+          .from('content_metrics')
+          .select('*')
+          .eq('client_id', clientId)
+          .order('sort_order', { ascending: true })
+          .order('id', { ascending: true }),
+        supabase
+          .from('commercial_goals')
+          .select('*')
+          .eq('client_id', clientId)
+          .order('sort_order', { ascending: true })
+          .order('id', { ascending: true }),
       ]);
 
       setQuestions((qRes.data as KickoffQuestion[] | null) ?? []);
@@ -226,6 +245,8 @@ export const App: React.FC = () => {
       setReferences((rRes.data as ReferenceItem[] | null) ?? []);
       setFeedbacks((fRes.data as FeedbackItem[] | null) ?? []);
       setChecklistItems((chRes.data as ChecklistItem[] | null) ?? []);
+      setContentMetrics((mRes.data as ContentMetricItem[] | null) ?? []);
+      setCommercialGoals((gRes.data as CommercialGoalItem[] | null) ?? []);
       setLoadingClientData(false);
     },
     []
@@ -411,6 +432,8 @@ export const App: React.FC = () => {
             setReferences([]);
             setFeedbacks([]);
             setChecklistItems([]);
+            setContentMetrics([]);
+            setCommercialGoals([]);
           }
           setSelectedClient(c);
           setFocusScriptId(null);
@@ -598,6 +621,19 @@ export const App: React.FC = () => {
                       setActiveSection('scripts');
                     }
                   }}
+                />
+              )}
+
+              {activeSection === 'metrics' && (
+                <MetricsCommercialSection
+                  key={selectedClient.id}
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  metrics={contentMetrics}
+                  goals={commercialGoals}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                  }
                 />
               )}
 

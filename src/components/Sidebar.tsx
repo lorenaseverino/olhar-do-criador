@@ -2,6 +2,7 @@ import React from 'react';
 import {
   LayoutDashboard,
   Bell,
+  BarChart3,
   FolderOpen,
   ClipboardList,
   Compass,
@@ -98,6 +99,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           id: 'overview',
           label: 'Linhas Editoriais',
           icon: <LayoutDashboard className="w-4 h-4" />,
+        },
+        {
+          id: 'metrics',
+          label: 'Métricas & Comercial',
+          icon: <BarChart3 className="w-4 h-4" />,
         },
         {
           id: 'curations',
