@@ -122,6 +122,13 @@ const EDITORIAL_LINES: EditorialLineInfo[] = [
   },
 ];
 
+const THREAD_PATH_1 =
+  'M 46 62 C 135 62, 185 168, 285 168 C 385 168, 435 62, 535 62 C 615 62, 660 80, 734 65';
+const THREAD_PATH_2 =
+  'M 46 128 C 125 128, 175 66, 270 66 C 365 66, 425 184, 525 184 C 615 184, 655 128, 738 128';
+const THREAD_PATH_3 =
+  'M 46 194 C 160 194, 215 128, 320 128 C 425 128, 470 92, 565 92 C 635 92, 668 178, 736 190';
+
 interface EditorialEmbroideryHomeProps {
   client: Client;
   isAdmin: boolean;
@@ -292,6 +299,17 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 <filter id="threadShadow" x="-10%" y="-20%" width="120%" height="140%">
                   <feDropShadow dx="0" dy="2.2" stdDeviation="1.8" floodColor="#1E2817" floodOpacity="0.22" />
                 </filter>
+
+                {/* Exact mathematical crossing clips for seamless over/under weaving */}
+                <clipPath id="clipL1OverL2">
+                  <circle cx="140.8" cy="101.1" r="18" />
+                </clipPath>
+                <clipPath id="clipL2OverL3">
+                  <circle cx="389.5" cy="121.5" r="16" />
+                </clipPath>
+                <clipPath id="clipL1OverL3">
+                  <circle cx="399.4" cy="121.4" r="16" />
+                </clipPath>
               </defs>
 
               {/* Subtle embroidery hoop arcs in corners */}
@@ -303,7 +321,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 opacity="0.7"
               />
 
-              {/* ================= BACK PASSES (for true over/under weaving) ================= */}
+              {/* ================= 3 CONTINUOUS SINGLE-STRAND CROCHET THREADS ================= */}
 
               {/* LINHA 1 (Verde-musgo claro: Demanda) */}
               <g
@@ -311,27 +329,24 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 className="cursor-pointer"
                 onClick={() => setActiveLine(activeLine === 'linha-1' ? 'all' : 'linha-1')}
               >
-                {/* Base cotton cord */}
                 <path
-                  d="M 46 62 C 145 55, 195 162, 305 148 C 415 134, 465 48, 575 76 C 655 96, 695 72, 742 64"
+                  d={THREAD_PATH_1}
                   fill="none"
                   stroke="#7E9A46"
                   strokeWidth="7.5"
                   strokeLinecap="round"
                   filter="url(#threadShadow)"
                 />
-                {/* Embroidered twist highlights */}
                 <path
-                  d="M 46 62 C 145 55, 195 162, 305 148 C 415 134, 465 48, 575 76 C 655 96, 695 72, 742 64"
+                  d={THREAD_PATH_1}
                   fill="none"
                   stroke="#C4DA8A"
                   strokeWidth="2.4"
                   strokeDasharray="7 8"
                   strokeLinecap="round"
                 />
-                {/* Fine stitch marks on fabric */}
                 <path
-                  d="M 46 62 C 145 55, 195 162, 305 148 C 415 134, 465 48, 575 76 C 655 96, 695 72, 742 64"
+                  d={THREAD_PATH_1}
                   fill="none"
                   stroke="#4E6623"
                   strokeWidth="1.2"
@@ -348,23 +363,23 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 onClick={() => setActiveLine(activeLine === 'linha-2' ? 'all' : 'linha-2')}
               >
                 <path
-                  d="M 46 130 C 145 144, 210 62, 325 84 C 440 106, 478 188, 592 152 C 668 128, 700 132, 746 128"
+                  d={THREAD_PATH_2}
                   fill="none"
                   stroke="#263D1A"
-                  strokeWidth="8.5"
+                  strokeWidth="8.2"
                   strokeLinecap="round"
                   filter="url(#threadShadow)"
                 />
                 <path
-                  d="M 46 130 C 145 144, 210 62, 325 84 C 440 106, 478 188, 592 152 C 668 128, 700 132, 746 128"
+                  d={THREAD_PATH_2}
                   fill="none"
                   stroke="#6A9250"
-                  strokeWidth="2.6"
+                  strokeWidth="2.5"
                   strokeDasharray="8 7"
                   strokeLinecap="round"
                 />
                 <path
-                  d="M 46 130 C 145 144, 210 62, 325 84 C 440 106, 478 188, 592 152 C 668 128, 700 132, 746 128"
+                  d={THREAD_PATH_2}
                   fill="none"
                   stroke="#13210C"
                   strokeWidth="1.2"
@@ -381,15 +396,15 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 onClick={() => setActiveLine(activeLine === 'linha-3' ? 'all' : 'linha-3')}
               >
                 <path
-                  d="M 46 194 C 155 190, 222 108, 338 168 C 445 224, 495 104, 608 112 C 676 117, 706 184, 744 190"
+                  d={THREAD_PATH_3}
                   fill="none"
                   stroke="#9E1F24"
-                  strokeWidth="8"
+                  strokeWidth="7.8"
                   strokeLinecap="round"
                   filter="url(#threadShadow)"
                 />
                 <path
-                  d="M 46 194 C 155 190, 222 108, 338 168 C 445 224, 495 104, 608 112 C 676 117, 706 184, 744 190"
+                  d={THREAD_PATH_3}
                   fill="none"
                   stroke="#E57277"
                   strokeWidth="2.4"
@@ -397,7 +412,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                   strokeLinecap="round"
                 />
                 <path
-                  d="M 46 194 C 155 190, 222 108, 338 168 C 445 224, 495 104, 608 112 C 676 117, 706 184, 744 190"
+                  d={THREAD_PATH_3}
                   fill="none"
                   stroke="#630E12"
                   strokeWidth="1.2"
@@ -407,63 +422,26 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 />
               </g>
 
-              {/* ================= OVER-WEAVE CROSSINGS (makes the threads truly interlace!) ================= */}
-              {/* Crossing 1: Linha 1 passes OVER Linha 2 around x=200 */}
-              <g style={{ opacity: getOpacity('linha-1'), transition: 'opacity 260ms ease', pointerEvents: 'none' }}>
-                <path
-                  d="M 168 95 C 188 114, 212 136, 240 146"
-                  fill="none"
-                  stroke="#7E9A46"
-                  strokeWidth="7.8"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M 168 95 C 188 114, 212 136, 240 146"
-                  fill="none"
-                  stroke="#C4DA8A"
-                  strokeWidth="2.4"
-                  strokeDasharray="7 8"
-                  strokeLinecap="round"
-                />
-              </g>
-
-              {/* Crossing 2: Linha 2 passes OVER Linha 3 around x=470 */}
-              <g style={{ opacity: getOpacity('linha-2'), transition: 'opacity 260ms ease', pointerEvents: 'none' }}>
-                <path
-                  d="M 432 136 C 460 156, 488 168, 518 166"
-                  fill="none"
-                  stroke="#263D1A"
-                  strokeWidth="8.8"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M 432 136 C 460 156, 488 168, 518 166"
-                  fill="none"
-                  stroke="#6A9250"
-                  strokeWidth="2.6"
-                  strokeDasharray="8 7"
-                  strokeLinecap="round"
-                />
-              </g>
-
-              {/* Crossing 3: Linha 3 (vermelha) passes OVER Linha 1 around x=585 */}
-              <g style={{ opacity: getOpacity('linha-3'), transition: 'opacity 260ms ease', pointerEvents: 'none' }}>
-                <path
-                  d="M 548 124 C 570 112, 594 110, 622 114"
-                  fill="none"
-                  stroke="#9E1F24"
-                  strokeWidth="8.2"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M 548 124 C 570 112, 594 110, 622 114"
-                  fill="none"
-                  stroke="#E57277"
-                  strokeWidth="2.4"
-                  strokeDasharray="6 8"
-                  strokeLinecap="round"
-                />
-              </g>
+              {/* ================= SEAMLESS OVER-WEAVE CLIPS (EXACT SAME PATHS, ZERO GLITCHES) ================= */}
+              {activeLine === 'all' && (
+                <g style={{ pointerEvents: 'none' }}>
+                  <g clipPath="url(#clipL1OverL2)">
+                    <path d={THREAD_PATH_1} fill="none" stroke="#7E9A46" strokeWidth="7.5" strokeLinecap="round" />
+                    <path d={THREAD_PATH_1} fill="none" stroke="#C4DA8A" strokeWidth="2.4" strokeDasharray="7 8" strokeLinecap="round" />
+                    <path d={THREAD_PATH_1} fill="none" stroke="#4E6623" strokeWidth="1.2" strokeDasharray="2 13" strokeLinecap="round" opacity="0.75" />
+                  </g>
+                  <g clipPath="url(#clipL2OverL3)">
+                    <path d={THREAD_PATH_2} fill="none" stroke="#263D1A" strokeWidth="8.2" strokeLinecap="round" />
+                    <path d={THREAD_PATH_2} fill="none" stroke="#6A9250" strokeWidth="2.5" strokeDasharray="8 7" strokeLinecap="round" />
+                    <path d={THREAD_PATH_2} fill="none" stroke="#13210C" strokeWidth="1.2" strokeDasharray="3 12" strokeLinecap="round" opacity="0.8" />
+                  </g>
+                  <g clipPath="url(#clipL1OverL3)">
+                    <path d={THREAD_PATH_1} fill="none" stroke="#7E9A46" strokeWidth="7.5" strokeLinecap="round" />
+                    <path d={THREAD_PATH_1} fill="none" stroke="#C4DA8A" strokeWidth="2.4" strokeDasharray="7 8" strokeLinecap="round" />
+                    <path d={THREAD_PATH_1} fill="none" stroke="#4E6623" strokeWidth="1.2" strokeDasharray="2 13" strokeLinecap="round" opacity="0.75" />
+                  </g>
+                </g>
+              )}
 
               {/* ================= STARTING KNOTS (left side) ================= */}
               <g style={{ opacity: getOpacity('linha-1') }}>
@@ -471,23 +449,21 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 <circle cx="43" cy="61" r="2" fill="#D2E49D" />
               </g>
               <g style={{ opacity: getOpacity('linha-2') }}>
-                <circle cx="44" cy="130" r="6.5" fill="#263D1A" stroke="#13210C" strokeWidth="1.5" />
-                <circle cx="43" cy="129" r="2" fill="#82AD66" />
+                <circle cx="44" cy="128" r="6.4" fill="#263D1A" stroke="#13210C" strokeWidth="1.5" />
+                <circle cx="43" cy="127" r="2" fill="#82AD66" />
               </g>
               <g style={{ opacity: getOpacity('linha-3') }}>
                 <circle cx="44" cy="194" r="6.2" fill="#9E1F24" stroke="#630E12" strokeWidth="1.5" />
                 <circle cx="43" cy="193" r="2" fill="#EB8C90" />
               </g>
 
-              {/* ================= 3 METALLIC EMBROIDERY NEEDLES (right side, pulling each thread) ================= */}
-              {/* Needle 1 (Linha 1: angled slightly upward) */}
+              {/* ================= 3 METALLIC EMBROIDERY NEEDLES (right side, seamlessly threaded) ================= */}
               <g
-                transform="translate(736, 65) rotate(-14)"
+                transform="translate(736, 65) rotate(-12)"
                 style={{ opacity: getOpacity('linha-1'), transition: 'opacity 260ms ease' }}
                 className="cursor-pointer"
                 onClick={() => setActiveLine(activeLine === 'linha-1' ? 'all' : 'linha-1')}
               >
-                {/* Needle body */}
                 <path
                   d="M -6 -2.6 L 42 -1.8 L 62 0 L 42 1.8 L -6 2.6 C -11 2.6 -11 -2.6 -6 -2.6 Z"
                   fill="url(#needleSteel)"
@@ -495,19 +471,9 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                   strokeWidth="0.8"
                   filter="url(#threadShadow)"
                 />
-                {/* Needle eye */}
                 <ellipse cx="1.5" cy="0" rx="5.2" ry="1.2" fill="#F7F2E4" stroke="#5D645D" strokeWidth="0.6" />
-                {/* Thread loop passing through eye */}
-                <path
-                  d="M -12 0 C -6 -3.5, 2 -2.2, 4 0"
-                  fill="none"
-                  stroke="#7E9A46"
-                  strokeWidth="3.2"
-                  strokeLinecap="round"
-                />
               </g>
 
-              {/* Needle 2 (Linha 2: horizontal steady stitch) */}
               <g
                 transform="translate(740, 128) rotate(-2)"
                 style={{ opacity: getOpacity('linha-2'), transition: 'opacity 260ms ease' }}
@@ -522,18 +488,10 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                   filter="url(#threadShadow)"
                 />
                 <ellipse cx="1.5" cy="0" rx="5.5" ry="1.25" fill="#F7F2E4" stroke="#5D645D" strokeWidth="0.6" />
-                <path
-                  d="M -12 0 C -6 -3.5, 2 -2.2, 4 0"
-                  fill="none"
-                  stroke="#263D1A"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                />
               </g>
 
-              {/* Needle 3 (Linha 3: Vermelha, angled slightly downward) */}
               <g
-                transform="translate(738, 190) rotate(11)"
+                transform="translate(738, 190) rotate(10)"
                 style={{ opacity: getOpacity('linha-3'), transition: 'opacity 260ms ease' }}
                 className="cursor-pointer"
                 onClick={() => setActiveLine(activeLine === 'linha-3' ? 'all' : 'linha-3')}
@@ -546,13 +504,6 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                   filter="url(#threadShadow)"
                 />
                 <ellipse cx="1.5" cy="0" rx="5.3" ry="1.2" fill="#F7F2E4" stroke="#5D645D" strokeWidth="0.6" />
-                <path
-                  d="M -12 0 C -6 -3.5, 2 -2.2, 4 0"
-                  fill="none"
-                  stroke="#9E1F24"
-                  strokeWidth="3.4"
-                  strokeLinecap="round"
-                />
               </g>
 
               {/* Clean floating fabric labels */}
@@ -561,8 +512,8 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 style={{ opacity: getOpacity('linha-1') }}
                 onClick={() => setActiveLine(activeLine === 'linha-1' ? 'all' : 'linha-1')}
               >
-                <rect x="64" y="32" width="138" height="22" rx="11" fill="#FBF8F1" stroke="#7E9A46" strokeWidth="1.1" />
-                <text x="133" y="47" textAnchor="middle" fill="#354E1C" fontSize="10.5" fontWeight="700" fontFamily="DM Sans, sans-serif">
+                <rect x="64" y="28" width="138" height="22" rx="11" fill="#FBF8F1" stroke="#7E9A46" strokeWidth="1.1" />
+                <text x="133" y="43" textAnchor="middle" fill="#354E1C" fontSize="10.5" fontWeight="700" fontFamily="DM Sans, sans-serif">
                   1 · DEMANDA
                 </text>
               </g>
@@ -572,8 +523,8 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 style={{ opacity: getOpacity('linha-2') }}
                 onClick={() => setActiveLine(activeLine === 'linha-2' ? 'all' : 'linha-2')}
               >
-                <rect x="266" y="42" width="174" height="22" rx="11" fill="#FBF8F1" stroke="#263D1A" strokeWidth="1.2" />
-                <text x="353" y="57" textAnchor="middle" fill="#1D3014" fontSize="10.5" fontWeight="700" fontFamily="DM Sans, sans-serif">
+                <rect x="230" y="34" width="174" height="22" rx="11" fill="#FBF8F1" stroke="#263D1A" strokeWidth="1.2" />
+                <text x="317" y="49" textAnchor="middle" fill="#1D3014" fontSize="10.5" fontWeight="700" fontFamily="DM Sans, sans-serif">
                   2 · DECIFRA (80% DEZ)
                 </text>
               </g>
@@ -583,8 +534,8 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 style={{ opacity: getOpacity('linha-3') }}
                 onClick={() => setActiveLine(activeLine === 'linha-3' ? 'all' : 'linha-3')}
               >
-                <rect x="242" y="196" width="194" height="22" rx="11" fill="#FBF8F1" stroke="#9E1F24" strokeWidth="1.2" />
-                <text x="339" y="211" textAnchor="middle" fill="#8B181D" fontSize="10.5" fontWeight="700" fontFamily="DM Sans, sans-serif">
+                <rect x="210" y="198" width="194" height="22" rx="11" fill="#FBF8F1" stroke="#9E1F24" strokeWidth="1.2" />
+                <text x="307" y="213" textAnchor="middle" fill="#8B181D" fontSize="10.5" fontWeight="700" fontFamily="DM Sans, sans-serif">
                   3 · A EMPRESÁRIA DECIDE
                 </text>
               </g>
