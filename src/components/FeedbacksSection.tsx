@@ -166,7 +166,9 @@ export const FeedbacksSection: React.FC<FeedbacksSectionProps> = ({
                     ? 'Ex: Diandra, Braz, Jaque...'
                     : client.slug === 'natalia-palmero'
                       ? 'Ex: Natália, filmmaker, Lorena...'
-                      : 'Seu nome'
+                      : client.slug === 'andreine-busnello'
+                        ? 'Ex: Andreine, Lorena, Matheus...'
+                        : 'Seu nome'
                 }
                 className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-xs sm:text-sm"
               />

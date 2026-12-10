@@ -80,6 +80,16 @@ const NATALIA_CATEGORIES = [
   'Outro',
 ];
 
+const ANDREINE_CATEGORIES = [
+  'Descomplicando com Post-its',
+  'Inteligência Artesanal',
+  'Rotina & Execução',
+  'Desempaca & Bastidores',
+  'Stories',
+  'Papo de Quinta (YouTube)',
+  'Carrossel',
+];
+
 const ADS_CATEGORIES = ['Anúncio'];
 const CAROUSEL_CATEGORIES = ['Carrossel'];
 const YOUTUBE_CATEGORIES = ['YouTube'];
@@ -121,6 +131,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
 }) => {
   const isDiandra = client.slug === 'diandra-santos';
   const isNatalia = client.slug === 'natalia-palmero';
+  const isAndreine = client.slug === 'andreine-busnello';
   const isAdsMode = mode === 'ads';
   const isCarouselsMode = mode === 'carousels';
   const isYoutubeMode = mode === 'youtube';
@@ -137,7 +148,9 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
           ? DIANDRA_CATEGORIES
           : isNatalia
             ? NATALIA_CATEGORIES
-            : ANA_CATEGORIES;
+            : isAndreine
+              ? ANDREINE_CATEGORIES
+              : ANA_CATEGORIES;
 
   const pendingItems = useMemo(
     () => scripts.filter((s) => s.status === 'aprovacao'),

@@ -77,6 +77,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile,
 }) => {
   const isDiandra = selectedClient?.slug === 'diandra-santos';
+  const isAndreine = selectedClient?.slug === 'andreine-busnello';
 
   const navItems: {
     id: NavSection;
@@ -192,7 +193,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     : [
         {
           id: 'overview',
-          label: 'Visão Geral',
+          label: isAndreine ? 'Mesa & Etiquetas' : 'Visão Geral',
           icon: <LayoutDashboard className="w-4 h-4" />,
         },
         {
@@ -213,7 +214,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           : []),
         {
           id: 'project',
-          label: 'Projeto',
+          label: isAndreine ? 'Kit & Documentos' : 'Projeto',
           icon: <FolderOpen className="w-4 h-4" />,
           badge: counts.projectDocs > 0 ? String(counts.projectDocs) : undefined,
         },
@@ -221,7 +222,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ? [
               {
                 id: 'kickoff' as NavSection,
-                label: 'Kickoff',
+                label: isAndreine ? 'Mapa Temporada 2' : 'Kickoff',
                 icon: <ClipboardList className="w-4 h-4" />,
                 badge:
                   counts.totalKickoff > 0
@@ -232,13 +233,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           : []),
         {
           id: 'curations',
-          label: 'Curadoria',
+          label: isAndreine ? 'Papo de Quinta' : 'Curadoria',
           icon: <Compass className="w-4 h-4" />,
           badge: counts.curations > 0 ? String(counts.curations) : undefined,
         },
         {
           id: 'scripts',
-          label: 'Roteiros',
+          label: isAndreine ? 'Roteiros & Stories' : 'Roteiros',
           icon: <FileText className="w-4 h-4" />,
           badge: counts.scripts > 0 ? String(counts.scripts) : undefined,
         },
@@ -264,7 +265,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           : []),
         {
           id: 'references',
-          label: 'Referências',
+          label: isAndreine ? 'Estante Catalogada' : 'Referências',
           icon: <Bookmark className="w-4 h-4" />,
           badge: counts.references > 0 ? String(counts.references) : undefined,
         },

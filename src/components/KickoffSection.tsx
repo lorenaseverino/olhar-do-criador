@@ -87,7 +87,9 @@ export const KickoffSection: React.FC<KickoffSectionProps> = ({
       ? 'Parte 4 | Produtos & Bastidores'
       : client.slug === 'natalia-palmero'
         ? 'Parte 4 | Estética, olhar e gravações'
-        : 'Parte 4 | Conteúdo das Índias';
+        : client.slug === 'andreine-busnello'
+          ? 'Gaveta 3 | Desenho da 2ª temporada (março a setembro/2027)'
+          : 'Parte 4 | Conteúdo das Índias';
 
   const [qForm, setQForm] = useState({
     section_key: 'parte-4',

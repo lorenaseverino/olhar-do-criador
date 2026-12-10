@@ -59,6 +59,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
 }) => {
   const isDiandra = client.slug === 'diandra-santos';
   const isNatalia = client.slug === 'natalia-palmero';
+  const isAndreine = client.slug === 'andreine-busnello';
 
   const [activeLane, setActiveLane] = useState<RadarLane>('midia');
   const [viewMode, setViewMode] = useState<'tinder' | 'list'>(
@@ -166,11 +167,11 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
 
     const finalTag = isDiandra
       ? buildStructuredCurationTag({
-          lane: form.lane,
-          lineLabel: form.tag,
-          peakDate: form.peakDate,
-          sourceName: form.sourceName,
-        })
+        lane: form.lane,
+        lineLabel: form.tag,
+        peakDate: form.peakDate,
+        sourceName: form.sourceName,
+      })
       : form.tag.trim();
 
     if (editingId) {
@@ -313,15 +314,23 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
               ? 'Só desta semana e da semana passada · Negócios, Consumo e Marcas'
               : isNatalia
                 ? 'Antropologia da beleza & cultura'
-                : 'Garimpo histórico & cultural'}
+                : isAndreine
+                  ? 'Papo de Quinta, Ciência Cognitiva & 2ª Temporada'
+                  : 'Garimpo histórico & cultural'}
           </span>
           <h1 className="font-editorial text-3xl text-[#1E2817] leading-tight">
-            {isDiandra ? 'Radar VIDI' : 'Curadoria & pesquisa'}
+            {isDiandra
+              ? 'Radar VIDI'
+              : isAndreine
+                ? 'Papo de Quinta & Pautas'
+                : 'Curadoria & pesquisa'}
           </h1>
           <p className="text-xs text-[#55614A] mt-0.5">
             {isDiandra
               ? 'Pautas frescas do Brasil e de fora separadas em duas frentes: portais quentes (como Mundo do Marketing e Meio & Mensagem) e garimpo autoral só do Instagram.'
-              : `Histórias e teses garimpadas para ${client.project_name}.`}
+              : isAndreine
+                ? 'Teses autorais, histórias das sessões e referências científicas prontas para virar episódio no YouTube ou Reel.'
+                : `Histórias e teses garimpadas para ${client.project_name}.`}
           </p>
         </div>
 
@@ -331,21 +340,19 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
               <button
                 type="button"
                 onClick={() => setViewMode('tinder')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  viewMode === 'tinder'
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${viewMode === 'tinder'
                     ? 'bg-[#9E1F24] text-[#FAF6EC] shadow-xs'
                     : 'text-[#3F4A36] hover:text-[#1E2817]'
-                }`}
+                  }`}
               >
                 <TinderMonsteraBadge className="w-4 h-4" />
                 Modo Tinder
                 {pendingProposals.length > 0 && (
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                      viewMode === 'tinder'
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${viewMode === 'tinder'
                         ? 'bg-white/20 text-white'
                         : 'bg-[#9E1F24] text-white'
-                    }`}
+                      }`}
                   >
                     {pendingProposals.length}
                   </span>
@@ -354,11 +361,10 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  viewMode === 'list'
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${viewMode === 'list'
                     ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
                     : 'text-[#3F4A36] hover:text-[#1E2817]'
-                }`}
+                  }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
                 Lista ({laneEntries.length})
@@ -388,27 +394,24 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
               setActiveLane('midia');
               setFilterTag('all');
             }}
-            className={`text-left rounded-2xl p-4 border-2 transition-all cursor-pointer ${
-              activeLane === 'midia'
+            className={`text-left rounded-2xl p-4 border-2 transition-all cursor-pointer ${activeLane === 'midia'
                 ? 'bg-[#263D1A] border-[#C5F04A] text-[#FAF6EC] shadow-md'
                 : 'bg-[#FAF6EC]/95 border-[#D5CBB5] text-[#1E2817] hover:border-[#799349]'
-            }`}
+              }`}
           >
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="inline-flex items-center gap-2 text-sm font-bold">
                 <Newspaper
-                  className={`w-4 h-4 ${
-                    activeLane === 'midia' ? 'text-[#C5F04A]' : 'text-[#4A6D38]'
-                  }`}
+                  className={`w-4 h-4 ${activeLane === 'midia' ? 'text-[#C5F04A]' : 'text-[#4A6D38]'
+                    }`}
                 />
                 Na Mídia · Semana e Mês
               </span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                  activeLane === 'midia'
+                className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${activeLane === 'midia'
                     ? 'bg-[#C5F04A] text-[#1D3014]'
                     : 'bg-[#E6EAD2] text-[#263D1A]'
-                }`}
+                  }`}
               >
                 {mediaPendingCount > 0
                   ? `${mediaPendingCount} novas`
@@ -416,9 +419,8 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
               </span>
             </div>
             <p
-              className={`text-xs leading-relaxed ${
-                activeLane === 'midia' ? 'text-[#D6E0C5]' : 'text-[#55614A]'
-              }`}
+              className={`text-xs leading-relaxed ${activeLane === 'midia' ? 'text-[#D6E0C5]' : 'text-[#55614A]'
+                }`}
             >
               Casos quentes do Brasil e de fora no Mundo do Marketing, Meio & Mensagem e portais de negócios, com data exata do pico.
             </p>
@@ -430,27 +432,24 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
               setActiveLane('instagram');
               setFilterTag('all');
             }}
-            className={`text-left rounded-2xl p-4 border-2 transition-all cursor-pointer ${
-              activeLane === 'instagram'
+            className={`text-left rounded-2xl p-4 border-2 transition-all cursor-pointer ${activeLane === 'instagram'
                 ? 'bg-[#9E1F24] border-[#F8D08B] text-[#FAF6EC] shadow-md'
                 : 'bg-[#FAF6EC]/95 border-[#D5CBB5] text-[#1E2817] hover:border-[#9E1F24]/60'
-            }`}
+              }`}
           >
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="inline-flex items-center gap-2 text-sm font-bold">
                 <Instagram
-                  className={`w-4 h-4 ${
-                    activeLane === 'instagram' ? 'text-[#F8D08B]' : 'text-[#9E1F24]'
-                  }`}
+                  className={`w-4 h-4 ${activeLane === 'instagram' ? 'text-[#F8D08B]' : 'text-[#9E1F24]'
+                    }`}
                 />
                 Só no Instagram · Garimpo Autoral
               </span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                  activeLane === 'instagram'
+                className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${activeLane === 'instagram'
                     ? 'bg-[#F8D08B] text-[#4E1114]'
                     : 'bg-[#F9E3E4] text-[#8B181D]'
-                }`}
+                  }`}
               >
                 {instagramPendingCount > 0
                   ? `${instagramPendingCount} novas`
@@ -458,9 +457,8 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
               </span>
             </div>
             <p
-              className={`text-xs leading-relaxed ${
-                activeLane === 'instagram' ? 'text-[#F6DCDB]' : 'text-[#55614A]'
-              }`}
+              className={`text-xs leading-relaxed ${activeLane === 'instagram' ? 'text-[#F6DCDB]' : 'text-[#55614A]'
+                }`}
             >
               Assuntos que nasceram organicamente no Instagram e não saíram em nenhum portal de notícias, para você sair na frente.
             </p>
@@ -758,11 +756,10 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
               <button
                 type="button"
                 onClick={() => setFilterTag('all')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer shadow-xs ${
-                  filterTag === 'all'
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer shadow-xs ${filterTag === 'all'
                     ? 'bg-[#263D1A] text-[#FAF6EC]'
                     : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
-                }`}
+                  }`}
               >
                 Todas ({laneEntries.length})
               </button>
@@ -771,11 +768,10 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                   key={tag}
                   type="button"
                   onClick={() => setFilterTag(tag)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer shadow-xs ${
-                    filterTag === tag
+                  className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer shadow-xs ${filterTag === tag
                       ? 'bg-[#263D1A] text-[#FAF6EC]'
                       : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
-                  }`}
+                    }`}
                 >
                   {tag}
                 </button>
@@ -794,9 +790,8 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                 <LaceCard
                   key={item.id}
                   compact
-                  className={`p-4 sm:p-5 flex flex-col justify-between gap-4 ${
-                    isOddLast ? 'md:col-span-2 md:w-[calc(50%-0.625rem)] md:mx-auto w-full' : ''
-                  }`}
+                  className={`p-4 sm:p-5 flex flex-col justify-between gap-4 ${isOddLast ? 'md:col-span-2 md:w-[calc(50%-0.625rem)] md:mx-auto w-full' : ''
+                    }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
@@ -814,11 +809,10 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                         )}
                         {meta.sourceName && (
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${
-                              meta.lane === 'instagram'
+                            className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${meta.lane === 'instagram'
                                 ? 'bg-[#F9E3E4] text-[#8B181D]'
                                 : 'bg-[#F2EFE4] text-[#3F4A36]'
-                            }`}
+                              }`}
                           >
                             {meta.lane === 'instagram'
                               ? `Só no IG · ${meta.sourceName}`
@@ -879,14 +873,12 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
 
                     {item.thesis && (
                       <div
-                        className={`p-3.5 rounded-xl text-[#FAF6EC] ${
-                          meta.lane === 'instagram' ? 'bg-[#7A181C]' : 'bg-[#263D1A]'
-                        }`}
+                        className={`p-3.5 rounded-xl text-[#FAF6EC] ${meta.lane === 'instagram' ? 'bg-[#7A181C]' : 'bg-[#263D1A]'
+                          }`}
                       >
                         <p
-                          className={`font-typewriter text-[10px] uppercase tracking-wider mb-1 inline-flex items-center gap-1 ${
-                            meta.lane === 'instagram' ? 'text-[#F8D08B]' : 'text-[#C5F04A]'
-                          }`}
+                          className={`font-typewriter text-[10px] uppercase tracking-wider mb-1 inline-flex items-center gap-1 ${meta.lane === 'instagram' ? 'text-[#F8D08B]' : 'text-[#C5F04A]'
+                            }`}
                         >
                           <Sparkles className="w-3 h-3" />
                           {isDiandra ? 'Lente Casa Vorus · Marca Pessoal' : 'Ângulo & tese'}
@@ -902,11 +894,10 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => void handleDecideCuration(item.id, 'approve')}
-                        className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${
-                          item.status === 'aprovada'
+                        className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${item.status === 'aprovada'
                             ? 'bg-[#263D1A] text-[#C5F04A] border-[#263D1A]'
                             : 'bg-[#EEF4DC] hover:bg-[#DFEBBF] text-[#1D3014] border-[#C5D69E]'
-                        }`}
+                          }`}
                       >
                         <Check className="w-3.5 h-3.5" />
                         Quero falar disso
@@ -914,11 +905,10 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => void handleDecideCuration(item.id, 'reject')}
-                        className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${
-                          item.status === 'arquivada'
+                        className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${item.status === 'arquivada'
                             ? 'bg-stone-700 text-white border-stone-700'
                             : 'bg-stone-100 hover:bg-stone-200 text-stone-700 border-stone-300'
-                        }`}
+                          }`}
                       >
                         <X className="w-3.5 h-3.5" />
                         Arquivar

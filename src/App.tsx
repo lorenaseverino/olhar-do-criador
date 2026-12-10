@@ -22,6 +22,7 @@ import { AuthScreen } from './components/AuthScreen';
 import { Sidebar } from './components/Sidebar';
 import { OverviewSection } from './components/OverviewSection';
 import { EditorialEmbroideryHome } from './components/EditorialEmbroideryHome';
+import { AndreineDeskHome } from './components/AndreineDeskHome';
 import { NotificationsSection } from './components/NotificationsSection';
 import { MetricsCommercialSection } from './components/MetricsCommercialSection';
 import { ChecklistSection } from './components/ChecklistSection';
@@ -623,6 +624,24 @@ export const App: React.FC = () => {
                     key={selectedClient.id}
                     client={selectedClient}
                     isAdmin={isAdmin}
+                    onSelectSection={(sec) => {
+                      setFocusScriptId(null);
+                      setScriptsInitialTab(undefined);
+                      setActiveSection(sec);
+                    }}
+                    onClientUpdated={(updated) => {
+                      setSelectedClient(updated);
+                      setClients((prev) =>
+                        prev.map((c) => (c.id === updated.id ? updated : c))
+                      );
+                    }}
+                  />
+                ) : selectedClient.slug === 'andreine-busnello' ? (
+                  <AndreineDeskHome
+                    key={selectedClient.id}
+                    client={selectedClient}
+                    isAdmin={isAdmin}
+                    counts={counts}
                     onSelectSection={(sec) => {
                       setFocusScriptId(null);
                       setScriptsInitialTab(undefined);

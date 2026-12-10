@@ -20,6 +20,7 @@ interface ReferencesSectionProps {
 }
 
 const REF_CATEGORIES = [
+  'Livro & Ciência',
   'Storytelling',
   'Perfil',
   'Vídeo',
@@ -102,18 +103,22 @@ export const ReferencesSection: React.FC<ReferencesSectionProps> = ({
     onRefresh();
   };
 
+  const isAndreine = client.slug === 'andreine-busnello';
+
   return (
     <div className="space-y-6 max-w-[840px] mx-auto">
       <LaceCard compact className="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="font-hand text-xl text-[#4A6D38] leading-none">
-            Acervo visual & narrativo
+            {isAndreine ? 'Organizado por assunto, nunca por cor' : 'Acervo visual & narrativo'}
           </span>
           <h1 className="font-editorial text-3xl text-[#1E2817] leading-tight">
-            Referências
+            {isAndreine ? 'Estante Catalogada' : 'Referências'}
           </h1>
           <p className="text-xs text-[#55614A] mt-0.5">
-            Perfis, vídeos, formatos e inspirações de {client.project_name}.
+            {isAndreine
+              ? 'Livros, artigos científicos e referências de formato citados nas aulas, no curso e nos roteiros da Andreine.'
+              : `Perfis, vídeos, formatos e inspirações de ${client.project_name}.`}
           </p>
         </div>
 
