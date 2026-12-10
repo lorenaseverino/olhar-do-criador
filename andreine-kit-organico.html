@@ -186,7 +186,7 @@
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
       gap: 20px;
       align-items: center;
     }
@@ -220,15 +220,24 @@
     .hud-header {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
+    }
+
+    .hud-header .label-tape {
+      white-space: nowrap;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      padding: 4px 8px;
     }
 
     .hud-xp {
       font-family: 'Courier Prime', monospace;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--verde-3);
+      white-space: nowrap;
     }
 
     .progress-track {
@@ -803,9 +812,13 @@
 
     .stories-studio {
       display: grid;
-      grid-template-columns: 336px 1fr;
+      grid-template-columns: 336px minmax(0, 1fr);
       gap: 24px;
       align-items: start;
+    }
+
+    .stories-studio > * {
+      min-width: 0;
     }
 
     /* Smartphone Frame */
@@ -814,12 +827,15 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
+      width: 100%;
+      min-width: 0;
       position: sticky;
       top: 16px;
     }
 
     .iphone-bezel {
-      width: 318px;
+      width: 100%;
+      max-width: 318px;
       height: 618px;
       background: linear-gradient(145deg, #252824, #111310);
       border-radius: 46px;
@@ -1333,9 +1349,26 @@
       .tabs-bar { grid-template-columns: repeat(2, 1fr); }
       .stepper-grid { grid-template-columns: repeat(2, 1fr); }
       .pillars-grid, .coringa-grid, .mission-checklist { grid-template-columns: 1fr; }
-      .stories-studio { grid-template-columns: 1fr; }
+      .stories-studio { grid-template-columns: minmax(0, 1fr); }
       .phone-column { position: static; }
       .two-paths, .books-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 14px 8px 48px; }
+      .lace-card {
+        border-width: 14px;
+        border-image-width: 24px 22px 24px 22px;
+      }
+      .sec-pad { padding: 14px 10px; }
+      .iphone-bezel {
+        max-width: 294px;
+        height: 572px;
+        border-radius: 40px;
+        padding: 9px;
+      }
+      .iphone-screen { border-radius: 32px; }
+      .phone-nav { flex-wrap: wrap; justify-content: center; gap: 6px; }
     }
   </style>
 </head>
@@ -1376,7 +1409,7 @@
               Kit orgânico interativo · por Lorena Severino
             </p>
             <h1 class="font-editorial hero-title">
-              Descomplicando com Post-its
+              Descomplicando com <span style="white-space:nowrap;">Post&#8209;its</span>
             </h1>
             <p class="hero-sub">
               Organizei tudo o que construímos para você vender o seu curso no orgânico sem complicação: a estrutura de 5 passos para aulas, o roteiro pronto do pronunciamento no Reels, as falas-coringa e um estúdio de <strong>Stories no celular</strong> para testar cada tela antes de gravar.
@@ -1824,8 +1857,17 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       }
 
+      const openObjections = new Set([0]);
+
       function priceVal() {
-        return (state.price || 'R$ 49,90').trim() || 'R$ 49,90';
+        const raw = (state.price || '').trim();
+        if (!raw) return 'R$ 49,90';
+        if (/^r\$\s*/i.test(raw)) {
+          const rest = raw.replace(/^r\$\s*/i, '').trim();
+          return rest ? 'R$ ' + rest : 'R$ 49,90';
+        }
+        if (/^\d/.test(raw)) return 'R$ ' + raw;
+        return raw;
       }
 
       function partnerVal() {
@@ -1980,15 +2022,15 @@
             return `
               <p><strong>Clique nas 3 objeções abaixo para abrir como contornar antes mesmo de perguntarem:</strong></p>
               <div class="obj-list">
-                <button type="button" class="obj-btn open" onclick="this.classList.toggle('open')">
+                <button type="button" class="obj-btn ${openObjections.has(0) ? 'open' : ''}" data-obj="0">
                   <div class="obj-q"><span>1. "Eu sempre abandono métodos de organização em 3 dias"</span><span>▾</span></div>
                   <div class="obj-a">Aqui você não precisa manter um sistema gigante todos os dias. Escolha uma ferramenta para o nó daquela semana e aplique em poucos minutos.</div>
                 </button>
-                <button type="button" class="obj-btn" onclick="this.classList.toggle('open')">
+                <button type="button" class="obj-btn ${openObjections.has(1) ? 'open' : ''}" data-obj="1">
                   <div class="obj-q"><span>2. "Não tenho tempo para mais um curso..."</span><span>▾</span></div>
                   <div class="obj-a">As aulas são curtas e direto ao ponto. Você escolhe a dor de hoje, assiste em poucos minutos e aplica na mesa na mesma hora.</div>
                 </button>
-                <button type="button" class="obj-btn" onclick="this.classList.toggle('open')">
+                <button type="button" class="obj-btn ${openObjections.has(2) ? 'open' : ''}" data-obj="2">
                   <div class="obj-q"><span>3. "Post-it não é simples demais para o meu caso?"</span><span>▾</span></div>
                   <div class="obj-a">Simples kkkk? Essa palavra não é sinônimo de raso. A minha metodologia estruturada vem da ciência cognitiva e da economia comportamental, o papel é só o caminho sem atrito para agir...</div>
                 </button>
@@ -2056,6 +2098,19 @@
             </button>
           </div>
         `;
+
+        card.querySelectorAll('.obj-btn[data-obj]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.obj);
+            if (openObjections.has(idx)) {
+              openObjections.delete(idx);
+              btn.classList.remove('open');
+            } else {
+              openObjections.add(idx);
+              btn.classList.add('open');
+            }
+          });
+        });
 
         const prevBtn = document.getElementById('prevAulaStep');
         const nextBtn = document.getElementById('nextAulaStep');
@@ -2273,7 +2328,7 @@
                 scene: 'scene-estante',
                 cue: 'Texto curto ou vídeo de 20s respondendo',
                 direction: 'Escolha 2 ou 3 respostas da caixinha e entregue uma orientação concreta citando de passagem a ferramenta exata do curso. Use os botões acima para testar os 3 roteiros de resposta!',
-                questionBox: sc.question,
+                questionReply: sc.question,
                 text: sc.answer
               },
               {
@@ -2281,7 +2336,7 @@
                 scene: 'scene-mesa',
                 cue: 'Segunda pergunta respondida + mostra o mapa',
                 direction: 'Repita a lógica com mais 1 pergunta da caixinha (ou com uma dúvida que apareceu em sessão na semana):',
-                questionBox: SEQ3_SCENARIOS[(state.seq3Scenario + 1) % 3].question,
+                questionReply: SEQ3_SCENARIOS[(state.seq3Scenario + 1) % 3].question,
                 text: SEQ3_SCENARIOS[(state.seq3Scenario + 1) % 3].answer
               },
               {
@@ -2412,6 +2467,15 @@
             <div class="ig-qbox">
               <div class="ig-qbox-head">${slide.questionBox}</div>
               <div class="ig-qbox-input">Digite algo...</div>
+            </div>
+          `;
+        }
+
+        if (slide.questionReply) {
+          bodyHtml += `
+            <div class="ig-qbox">
+              <div class="ig-qbox-head" style="font-size:10px;letter-spacing:0.06em;text-transform:uppercase;padding:6px 10px;">Pergunta da caixinha</div>
+              <div class="ig-qbox-input" style="color:#182113;font-weight:700;font-size:12px;background:#ffffff;padding:10px 12px;">${slide.questionReply}</div>
             </div>
           `;
         }
@@ -2639,6 +2703,13 @@
       priceInput.value = priceVal();
       priceInput.addEventListener('input', (e) => {
         state.price = e.target.value;
+        saveState();
+        syncDynamicPrices();
+      });
+      priceInput.addEventListener('blur', () => {
+        const normalized = priceVal();
+        state.price = normalized;
+        priceInput.value = normalized;
         saveState();
         syncDynamicPrices();
       });
