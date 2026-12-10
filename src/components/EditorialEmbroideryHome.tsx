@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Cloud,
@@ -10,9 +10,23 @@ import {
 } from 'lucide-react';
 import type { ChecklistItem, Client, NavSection } from '../types';
 import { supabase } from '../lib/supabase';
-import { LaceCard } from './StationeryUI';
+import {
+  LaceCard,
+  BrandCalendar,
+  parseMilestonesFromNote,
+  type MilestoneItem,
+} from './StationeryUI';
 import { HomeChecklistCorner } from './ChecklistSection';
 import { TinderMonsteraBadge } from './BrandMarks';
+
+const DIANDRA_FALLBACK_MILESTONES: MilestoneItem[] = [
+  {
+    dateLabel: '10/12 (10h BR)',
+    dayNum: 10,
+    title: 'Reunião Casa Vorus: Novo Posicionamento',
+    symbol: 'costela',
+  },
+];
 
 interface EditorialLineInfo {
   id: 'linha-1' | 'linha-2' | 'linha-3';
@@ -161,6 +175,29 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
   const [editingEmail, setEditingEmail] = useState(false);
   const [emailDraft, setEmailDraft] = useState(client.client_email);
   const [savingEmail, setSavingEmail] = useState(false);
+  const [editingCalendar, setEditingCalendar] = useState(false);
+  const [calendarDraft, setCalendarDraft] = useState(client.welcome_note || '');
+  const [savingCalendar, setSavingCalendar] = useState(false);
+
+  const calendarMilestones = useMemo(() => {
+    const parsed = parseMilestonesFromNote(client.welcome_note || '');
+    return parsed.milestones.length > 0 ? parsed.milestones : DIANDRA_FALLBACK_MILESTONES;
+  }, [client.welcome_note]);
+
+  const handleSaveCalendar = async () => {
+    setSavingCalendar(true);
+    const { data, error } = await supabase
+      .from('clients')
+      .update({ welcome_note: calendarDraft })
+      .eq('id', client.id)
+      .select('*')
+      .single();
+    setSavingCalendar(false);
+    if (!error && data) {
+      onClientUpdated?.(data as Client);
+      setEditingCalendar(false);
+    }
+  };
 
   const handleSaveEmail = async () => {
     const cleaned = emailDraft.trim().toLowerCase();
@@ -737,6 +774,71 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
           </button>
         </LaceCard>
       )}
+
+      {/* Editorial December 2026 Calendar with Lorena's Brand Symbols */}
+      <LaceCard accent="clip" className="p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#D8CEB9] pb-3">
+          <div>
+            <span className="font-hand text-xl text-[#4A6D38] leading-none">
+              Agenda do mês
+            </span>
+            <h2 className="font-editorial text-2xl text-[#1E2817] leading-tight">
+              Calendário & Marcos de Dezembro
+            </h2>
+          </div>
+          {isAdmin && !editingCalendar && (
+            <button
+              type="button"
+              onClick={() => {
+                setCalendarDraft(client.welcome_note || '');
+                setEditingCalendar(true);
+              }}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#ECEFD9] hover:bg-[#DFE6C3] text-[#263D1A] text-xs font-semibold cursor-pointer"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              Editar datas
+            </button>
+          )}
+        </div>
+
+        {editingCalendar && isAdmin ? (
+          <div className="space-y-3">
+            <p className="text-xs text-[#55614A]">
+              Adicione 1 data por linha no formato <code className="font-mono bg-[#EFEAD9] px-1.5 py-0.5 rounded">• 10/12 (10h BR) | Reunião Casa Vorus: Novo Posicionamento</code>. Cada marco ganha automaticamente um dos seus símbolos no calendário.
+            </p>
+            <textarea
+              rows={5}
+              value={calendarDraft}
+              onChange={(e) => setCalendarDraft(e.target.value)}
+              className="w-full p-3 rounded-xl bg-white border border-[#D4CBB6] text-xs sm:text-sm font-mono leading-relaxed focus:outline-none focus:border-[#4A6D38]"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingCalendar(false)}
+                className="px-3 py-1.5 rounded-lg text-xs text-[#55614A] hover:bg-[#ECE5D4] cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={savingCalendar}
+                onClick={() => void handleSaveCalendar()}
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#263D1A] text-[#FAF6EC] text-xs font-semibold cursor-pointer"
+              >
+                <Check className="w-3.5 h-3.5 text-[#C5F04A]" />
+                {savingCalendar ? 'Salvando...' : 'Salvar calendário'}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <BrandCalendar
+            milestones={calendarMilestones}
+            sectionTitle="Reuniões, marcos & publicações"
+            footerNote="As datas dos posts programados também vão aparecer aqui no calendário assim que o cronograma de publicação for fechado."
+          />
+        )}
+      </LaceCard>
 
       {/* Photographed Embroidered Square Patch Checklist Corner (hidden from collaborators) */}
       {!isCollaborator && (

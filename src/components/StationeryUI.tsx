@@ -191,12 +191,16 @@ export interface CalendarHighlightRange {
 interface BrandCalendarProps {
   milestones: MilestoneItem[];
   highlightRange?: CalendarHighlightRange;
+  sectionTitle?: string;
+  footerNote?: string;
 }
 
 /** Editorial December 2026 calendar + milestone cards marked with Lorena's official brand symbols */
 export const BrandCalendar: React.FC<BrandCalendarProps> = ({
   milestones,
   highlightRange,
+  sectionTitle = 'Próximos marcos combinados',
+  footerNote,
 }) => {
   // December 2026 starts on Tuesday (weekday index 2 if Sun=0: D S T Q Q S S)
   const weekdays = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
@@ -292,7 +296,7 @@ export const BrandCalendar: React.FC<BrandCalendarProps> = ({
       {/* Milestone cards marked with Lorena's brand symbols */}
       <div className="md:col-span-7 space-y-2.5">
         <p className="font-typewriter text-[11px] uppercase tracking-widest text-[#4A6D38] font-bold mb-1">
-          Próximos marcos combinados
+          {sectionTitle}
         </p>
         {milestones.map((m, idx) => {
           const sym = SYMBOL_SRC[m.symbol];
@@ -321,6 +325,11 @@ export const BrandCalendar: React.FC<BrandCalendarProps> = ({
             </div>
           );
         })}
+        {footerNote && (
+          <p className="text-[11.5px] text-[#55614A] pt-1 leading-relaxed">
+            {footerNote}
+          </p>
+        )}
       </div>
     </div>
   );
