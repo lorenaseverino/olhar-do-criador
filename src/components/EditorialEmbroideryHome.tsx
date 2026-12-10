@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   Cloud,
@@ -8,25 +8,9 @@ import {
   Pencil,
   X,
 } from 'lucide-react';
-import type { ChecklistItem, Client, NavSection } from '../types';
+import type { Client, NavSection } from '../types';
 import { supabase } from '../lib/supabase';
-import {
-  LaceCard,
-  BrandCalendar,
-  parseMilestonesFromNote,
-  type MilestoneItem,
-} from './StationeryUI';
-import { HomeChecklistCorner } from './ChecklistSection';
-import { TinderMonsteraBadge } from './BrandMarks';
-
-const DIANDRA_FALLBACK_MILESTONES: MilestoneItem[] = [
-  {
-    dateLabel: '10/12 (10h BR)',
-    dayNum: 10,
-    title: 'Reunião Casa Vorus: Novo Posicionamento',
-    symbol: 'costela',
-  },
-];
+import { LaceCard } from './StationeryUI';
 
 interface EditorialLineInfo {
   id: 'linha-1' | 'linha-2' | 'linha-3';
@@ -137,67 +121,21 @@ const THREAD_PATH_3 =
 interface EditorialEmbroideryHomeProps {
   client: Client;
   isAdmin: boolean;
-  isCollaborator?: boolean;
-  checklistItems: ChecklistItem[];
-  onRefreshChecklist: () => void;
   onSelectSection: (section: NavSection) => void;
-  onOpenScriptsTab?: (tab: 'tinder' | 'record' | 'list') => void;
   onClientUpdated?: (updated: Client) => void;
-  pendingCounts: {
-    scriptsPending: number;
-    scriptsToRecord: number;
-    scriptsTotal: number;
-    unreadNotifications: number;
-    adsPending: number;
-    adsTotal: number;
-    radarPending: number;
-    radarTotal: number;
-    docsTotal: number;
-    feedbacksTotal: number;
-    answeredKickoff: number;
-    totalKickoff: number;
-  };
 }
 
 export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = ({
   client,
   isAdmin,
-  isCollaborator = false,
-  checklistItems,
-  onRefreshChecklist,
   onSelectSection,
-  onOpenScriptsTab,
   onClientUpdated,
-  pendingCounts,
 }) => {
   const [activeLine, setActiveLine] = useState<'all' | 'linha-1' | 'linha-2' | 'linha-3'>('all');
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [editingEmail, setEditingEmail] = useState(false);
   const [emailDraft, setEmailDraft] = useState(client.client_email);
   const [savingEmail, setSavingEmail] = useState(false);
-  const [editingCalendar, setEditingCalendar] = useState(false);
-  const [calendarDraft, setCalendarDraft] = useState(client.welcome_note || '');
-  const [savingCalendar, setSavingCalendar] = useState(false);
-
-  const calendarMilestones = useMemo(() => {
-    const parsed = parseMilestonesFromNote(client.welcome_note || '');
-    return parsed.milestones.length > 0 ? parsed.milestones : DIANDRA_FALLBACK_MILESTONES;
-  }, [client.welcome_note]);
-
-  const handleSaveCalendar = async () => {
-    setSavingCalendar(true);
-    const { data, error } = await supabase
-      .from('clients')
-      .update({ welcome_note: calendarDraft })
-      .eq('id', client.id)
-      .select('*')
-      .single();
-    setSavingCalendar(false);
-    if (!error && data) {
-      onClientUpdated?.(data as Client);
-      setEditingCalendar(false);
-    }
-  };
 
   const handleSaveEmail = async () => {
     const cleaned = emailDraft.trim().toLowerCase();
@@ -224,9 +162,6 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
       ? null
       : EDITORIAL_LINES.find((l) => l.id === activeLine) ?? null;
 
-  const totalToApprove =
-    pendingCounts.scriptsPending + pendingCounts.adsPending + pendingCounts.radarPending;
-
   const copyInvite = () => {
     if (!client.invite_code) return;
     navigator.clipboard.writeText(
@@ -241,6 +176,18 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
 
   return (
     <div className="space-y-6 max-w-[860px] mx-auto">
+      {/* December 80/20 Combinado placed right at the top above the 3 Editorial Lines */}
+      <LaceCard compact className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <p className="font-hand text-xl text-[#9E1F24] leading-none">
+            Combinado de Dezembro · Janela de Previsibilidade
+          </p>
+          <p className="text-xs sm:text-sm text-[#2D3826] leading-relaxed">
+            <strong>80% dos Reels</strong> focados em <strong>Segredinhos Sujos</strong> (Série de IA em Tela Verde 4 fotos ou Formato Isabela Matte) + <strong>20%</strong> em Lo-Fi e bastidores + <strong>1 formato fixo de Carrossel</strong> e frases estilo Pinterest.
+          </p>
+        </div>
+      </LaceCard>
+
       {/* Main Embroidery Hero Card */}
       <LaceCard accent="wax" className="p-5 sm:p-7 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DED5C2] pb-2.5 text-[10.5px] font-typewriter text-[#55614A]">
@@ -653,7 +600,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#FAF6EC] cursor-pointer"
                 style={{ backgroundColor: selectedLineObj.threadColor }}
               >
-                Ir para os roteiros
+                Ir para os Reels
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -774,134 +721,6 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
           </button>
         </LaceCard>
       )}
-
-      {/* Editorial December 2026 Calendar with Lorena's Brand Symbols */}
-      <LaceCard accent="clip" className="p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#D8CEB9] pb-3">
-          <div>
-            <span className="font-hand text-xl text-[#4A6D38] leading-none">
-              Agenda do mês
-            </span>
-            <h2 className="font-editorial text-2xl text-[#1E2817] leading-tight">
-              Calendário & Marcos de Dezembro
-            </h2>
-          </div>
-          {isAdmin && !editingCalendar && (
-            <button
-              type="button"
-              onClick={() => {
-                setCalendarDraft(client.welcome_note || '');
-                setEditingCalendar(true);
-              }}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#ECEFD9] hover:bg-[#DFE6C3] text-[#263D1A] text-xs font-semibold cursor-pointer"
-            >
-              <Pencil className="w-3.5 h-3.5" />
-              Editar datas
-            </button>
-          )}
-        </div>
-
-        {editingCalendar && isAdmin ? (
-          <div className="space-y-3">
-            <p className="text-xs text-[#55614A]">
-              Adicione 1 data por linha no formato <code className="font-mono bg-[#EFEAD9] px-1.5 py-0.5 rounded">• 10/12 (10h BR) | Reunião Casa Vorus: Novo Posicionamento</code>. Cada marco ganha automaticamente um dos seus símbolos no calendário.
-            </p>
-            <textarea
-              rows={5}
-              value={calendarDraft}
-              onChange={(e) => setCalendarDraft(e.target.value)}
-              className="w-full p-3 rounded-xl bg-white border border-[#D4CBB6] text-xs sm:text-sm font-mono leading-relaxed focus:outline-none focus:border-[#4A6D38]"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setEditingCalendar(false)}
-                className="px-3 py-1.5 rounded-lg text-xs text-[#55614A] hover:bg-[#ECE5D4] cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                disabled={savingCalendar}
-                onClick={() => void handleSaveCalendar()}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#263D1A] text-[#FAF6EC] text-xs font-semibold cursor-pointer"
-              >
-                <Check className="w-3.5 h-3.5 text-[#C5F04A]" />
-                {savingCalendar ? 'Salvando...' : 'Salvar calendário'}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <BrandCalendar
-            milestones={calendarMilestones}
-            sectionTitle="Reuniões, marcos & publicações"
-            footerNote="As datas dos posts programados também vão aparecer aqui no calendário assim que o cronograma de publicação for fechado."
-          />
-        )}
-      </LaceCard>
-
-      {/* Photographed Embroidered Square Patch Checklist Corner (hidden from collaborators) */}
-      {!isCollaborator && (
-        <HomeChecklistCorner
-          items={checklistItems}
-          isAdmin={isAdmin}
-          onRefresh={onRefreshChecklist}
-          onOpenFullChecklist={() => onSelectSection('checklist')}
-        />
-      )}
-
-      {/* Single Clean Tinder de Roteiros Strip (Lorena Monstera + Diandra Crimson Flame Fusion) */}
-      <LaceCard
-        compact
-        className="p-5 sm:p-6 bg-gradient-to-br from-[#FBF7EC] via-[#FAF3E6] to-[#F9EAE8] border-[#DFB9BA]"
-      >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3.5">
-            <TinderMonsteraBadge className="w-14 h-14 sm:w-16 sm:h-16" />
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-typewriter text-[10px] uppercase tracking-wider font-bold text-[#9E1F24]">
-                  Olhar × Segueadi
-                </span>
-                {pendingCounts.scriptsPending > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#9E1F24] text-white text-[10.5px] font-bold">
-                    {pendingCounts.scriptsPending} para aprovar
-                  </span>
-                )}
-              </div>
-              <h2 className="font-editorial text-2xl sm:text-[26px] text-[#1E2817] leading-tight">
-                Tinder de Roteiros
-              </h2>
-              <p className="text-xs sm:text-sm text-[#4F5B46] max-w-xl leading-relaxed">
-                Deslize para a direita para aprovar, para a esquerda para reprovar ou toque em qualquer linha para comentar. Tudo fica organizado nas abas do menu lateral.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() =>
-              onOpenScriptsTab ? onOpenScriptsTab('tinder') : onSelectSection('scripts')
-            }
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold shadow-sm transition-all cursor-pointer shrink-0"
-          >
-            Abrir Tinder de Roteiros
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </LaceCard>
-
-      {/* December 80/20 Reminder Strip */}
-      <LaceCard compact className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <p className="font-hand text-xl text-[#9E1F24] leading-none">
-            Combinado de Dezembro · Janela de Previsibilidade
-          </p>
-          <p className="text-xs sm:text-sm text-[#2D3826] leading-relaxed">
-            <strong>80% dos Reels</strong> focados em <strong>Segredinhos Sujos</strong> (Série de IA em Tela Verde 4 fotos ou Formato Isabela Matte) + <strong>20%</strong> em Lo-Fi e bastidores + <strong>1 formato fixo de Carrossel</strong> e frases estilo Pinterest.
-          </p>
-        </div>
-      </LaceCard>
     </div>
   );
 };

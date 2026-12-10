@@ -9,7 +9,6 @@ import {
   Check,
   Cloud,
   MessageSquare,
-  Flame,
   LayoutGrid,
   Megaphone,
   Video,
@@ -174,7 +173,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     if (!focusScriptId) return;
     const found = scripts.find((s) => s.id === focusScriptId);
     if (!found) return;
-    if (found.status === 'aprovado' && !isAdsMode) {
+    if (found.status === 'aprovado') {
       setViewMode('record');
     } else {
       setViewMode('list');
@@ -185,7 +184,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       const el = document.getElementById(`script-card-${focusScriptId}`);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 120);
-  }, [focusScriptId, scripts, isAdsMode]);
+  }, [focusScriptId, scripts]);
 
   const [form, setForm] = useState({
     code: '',
@@ -324,7 +323,16 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm(isAdsMode ? 'Excluir este anúncio?' : 'Excluir este roteiro?')) return;
+    const deletePrompt = isAdsMode
+      ? 'Excluir este anúncio?'
+      : isCarouselsMode
+        ? 'Excluir este carrossel?'
+        : isYoutubeMode
+          ? 'Excluir este roteiro de YouTube?'
+          : isDiandra
+            ? 'Excluir este Reel?'
+            : 'Excluir este roteiro?';
+    if (!window.confirm(deletePrompt)) return;
     await supabase.from('scripts').delete().eq('id', id);
     onRefresh();
   };
@@ -396,7 +404,9 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
             : 'reprovacao';
       const decisionLabel =
         decision === 'approve'
-          ? 'Aprovado no Olhar do Criador e movido para a fila Para Gravar.'
+          ? isCarouselsMode
+            ? 'Aprovado no Olhar do Criador e movido para Aprovados.'
+            : 'Aprovado no Olhar do Criador e movido para a fila Gravar.'
           : decision === 'adjust'
             ? 'Pedido de ajuste enviado no Olhar do Criador.'
             : 'Reprovado no Olhar do Criador.';
@@ -422,7 +432,9 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     await logOlharNotification(
       item,
       'gravado',
-      'Marcado como GRAVADO na fila de câmera do Olhar do Criador.'
+      isCarouselsMode
+        ? 'Carrossel marcado como FINALIZADO no Olhar do Criador.'
+        : 'Marcado como GRAVADO na fila de câmera do Olhar do Criador.'
     );
     onRefresh();
   };
@@ -437,6 +449,12 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     return true;
   };
 
+  const getStatusLabel = (status: ScriptStatus): string => {
+    if (isCarouselsMode && status === 'aprovado') return 'Aprovado';
+    if (isCarouselsMode && status === 'gravado') return 'Finalizado';
+    return STATUS_META[status]?.label ?? status;
+  };
+
   const tinderCards: TinderCardData[] = useMemo(
     () =>
       pendingItems.map((s) => ({
@@ -444,7 +462,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
         code: s.code,
         title: s.title,
         badge: s.category,
-        subBadge: STATUS_META[s.status]?.label,
+        subBadge: getStatusLabel(s.status),
         body: s.body_text,
         externalUrl: s.docs_url,
         externalLabel: 'Abrir aba no Google Docs',
@@ -453,7 +471,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
         existingNote: s.client_notes,
         currentStatus: s.status,
       })),
-    [pendingItems]
+    [pendingItems, isCarouselsMode]
   );
 
   const filteredRecord = useMemo(
@@ -503,7 +521,9 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                   ? 'Carrosséis'
                   : isYoutubeMode
                     ? 'YouTube'
-                    : 'Roteiros'}
+                    : isDiandra
+                      ? 'Reels'
+                      : 'Roteiros'}
             </h1>
             <p className="text-xs text-[#55614A] mt-0.5">
               {isAdsMode
@@ -512,7 +532,9 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                   ? 'Carrosséis no Modo Tinder para aprovar, comentar por linha e acompanhar o status.'
                   : isYoutubeMode
                     ? 'Roteiros de YouTube no Modo Tinder para aprovar, comentar e levar para a gravação.'
-                    : 'Reels no Modo Tinder para aprovar, acessar os já aprovados para gravar e consultar todo o histórico postado.'}
+                    : isDiandra
+                      ? 'Reels no Modo Tinder para aprovar, acessar os já aprovados para gravar e consultar todo o histórico postado.'
+                      : `Roteiros de ${client.project_name} com aprovação rápida e link direto do Docs.`}
             </p>
           </div>
 
@@ -530,7 +552,9 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                     ? 'Novo carrossel'
                     : isYoutubeMode
                       ? 'Novo YouTube'
-                      : 'Novo roteiro'}
+                      : isDiandra
+                        ? 'Novo Reel'
+                        : 'Novo roteiro'}
               </button>
             )}
           </div>
@@ -605,6 +629,20 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
         )}
 
         {/* Direct Doc shortcuts for Diandra */}
+        {isDiandra && mode === 'scripts' && (
+          <div className="pt-2.5 border-t border-dashed border-[#D8CEB9] flex flex-wrap items-center gap-2">
+            <a
+              href="https://docs.google.com/document/d/1TAJR5NUMxnKVVEjVYqCdb7zpPuA4T07CGETwFOQleVA/edit"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold"
+            >
+              Abrir Google Doc completo de Reels
+              <ExternalLink className="w-3 h-3 text-[#C5F04A]" />
+            </a>
+          </div>
+        )}
+
         {isDiandra && isCarouselsMode && (
           <div className="pt-2.5 border-t border-dashed border-[#D8CEB9] flex flex-wrap items-center gap-2">
             <a
@@ -633,7 +671,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
           </div>
         )}
 
-        {/* Direct Ads Doc shortcuts for Diandra */}
+        {/* Direct Ads Doc shortcut for Diandra */}
         {isAdsMode && isDiandra && (
           <div className="pt-2.5 border-t border-dashed border-[#D8CEB9] flex flex-wrap items-center gap-2">
             <a
@@ -644,15 +682,6 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
             >
               <Megaphone className="w-3.5 h-3.5 text-[#C5F04A]" />
               Abrir Google Doc completo de Anúncios
-              <ExternalLink className="w-3 h-3" />
-            </a>
-            <a
-              href="https://docs.google.com/document/d/1-hHfRrR58JemL9cQhuk-U1GNK-I98tv_VJ2gK0VTeWs/edit?tab=t.0"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECEFD9] hover:bg-[#DEE5C2] text-[#263D1A] text-xs font-semibold"
-            >
-              Referência de parágrafos (Ads 9/11)
               <ExternalLink className="w-3 h-3" />
             </a>
           </div>
@@ -673,10 +702,22 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                 {editingId
                   ? isAdsMode
                     ? 'Editar anúncio'
-                    : 'Editar roteiro'
+                    : isCarouselsMode
+                      ? 'Editar carrossel'
+                      : isYoutubeMode
+                        ? 'Editar YouTube'
+                        : isDiandra
+                          ? 'Editar Reel'
+                          : 'Editar roteiro'
                   : isAdsMode
                     ? 'Novo anúncio'
-                    : 'Novo roteiro'}
+                    : isCarouselsMode
+                      ? 'Novo carrossel'
+                      : isYoutubeMode
+                        ? 'Novo YouTube'
+                        : isDiandra
+                          ? 'Novo Reel'
+                          : 'Novo roteiro'}
               </h2>
               <button
                 type="button"
@@ -808,11 +849,24 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       {/* TAB 1: PARA APROVAR (MODO TINDER) */}
       {viewMode === 'tinder' && scripts.length > 0 ? (
         <TinderReviewDeck
+          key={`${client.id}-${mode}`}
           items={tinderCards}
-          emptyTitle={isAdsMode ? 'Todos os anúncios revisados!' : 'Todos os roteiros revisados!'}
+          emptyTitle={
+            isAdsMode
+              ? 'Todos os anúncios revisados!'
+              : isCarouselsMode
+                ? 'Todos os carrosséis revisados!'
+                : isYoutubeMode
+                  ? 'Todos os roteiros de YouTube revisados!'
+                  : isDiandra
+                    ? 'Todos os Reels revisados!'
+                    : 'Todos os roteiros revisados!'
+          }
           emptySubtitle={
-            !isAdsMode && stats.approved > 0
-              ? `Você zerou a fila de aprovação. Agora há ${stats.approved} ${stats.approved === 1 ? 'roteiro pronto' : 'roteiros prontos'} na aba Para Gravar.`
+            stats.approved > 0
+              ? isCarouselsMode
+                ? `Você zerou a fila de aprovação. Agora há ${stats.approved} ${stats.approved === 1 ? 'carrossel liberado' : 'carrosséis liberados'} na aba Aprovados.`
+                : `Você zerou a fila de aprovação. Agora há ${stats.approved} ${stats.approved === 1 ? 'item pronto' : 'itens prontos'} na aba Gravar.`
               : 'Você já decidiu sobre todos os itens pendentes desta fila. Tudo ficou salvo na nuvem para a Lorena.'
           }
           approveLabel="Aprovar"
@@ -823,7 +877,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
           onDecide={(card, decision, note) => handleQuickDecision(card.id, decision, note)}
           onSaveNote={(card, note) => handleSaveNoteDirect(card.id, note)}
           onUndo={handleUndoDecision}
-          onSwitchToList={() => setViewMode(!isAdsMode && stats.approved > 0 ? 'record' : 'list')}
+          onSwitchToList={() => setViewMode(stats.approved > 0 ? 'record' : 'list')}
         />
       ) : viewMode === 'record' ? (
         /* TAB 2: PARA GRAVAR / APROVADOS */
@@ -831,13 +885,19 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
           <div className="rounded-2xl bg-[#1F3115]/90 border border-[#617D47]/60 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#E4EAD0]">
             <div className="flex items-center gap-2">
               <Clapperboard className="w-4 h-4 text-[#C5F04A] shrink-0" />
-              <span>
-                <strong className="text-white">Fila de Câmera:</strong> tudo que está aqui já foi aprovado e está pronto para gravar. Assim que terminar um vídeo, clique em <strong className="text-[#C5F04A]">Já gravei</strong>.
-              </span>
+              {isCarouselsMode ? (
+                <span>
+                  <strong className="text-white">Aprovados para produção:</strong> carrosséis já aprovados e liberados para design e publicação. Quando finalizar, clique em <strong className="text-[#C5F04A]">Já finalizei</strong>.
+                </span>
+              ) : (
+                <span>
+                  <strong className="text-white">Fila de Câmera:</strong> tudo que está aqui já foi aprovado e está pronto para gravar. Assim que terminar um vídeo, clique em <strong className="text-[#C5F04A]">Já gravei</strong>.
+                </span>
+              )}
             </div>
           </div>
 
-          {toRecordItems.length > 1 && (
+          {toRecordItems.length > 1 && !isSingleCategoryMode && (
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
@@ -873,10 +933,20 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                 <Video className="w-5 h-5 text-[#4A6D38]" />
               </div>
               <h3 className="font-editorial text-2xl text-[#1E2817]">
-                Nenhum roteiro aguardando gravação
+                {isCarouselsMode
+                  ? 'Nenhum carrossel na fila de aprovados'
+                  : isAdsMode
+                    ? 'Nenhum anúncio aguardando gravação'
+                    : isYoutubeMode
+                      ? 'Nenhum YouTube aguardando gravação'
+                      : isDiandra
+                        ? 'Nenhum Reel aguardando gravação'
+                        : 'Nenhum roteiro aguardando gravação'}
               </h3>
               <p className="text-xs text-[#55614A] leading-relaxed">
-                Assim que você aprovar roteiros na aba Para Aprovar, eles aparecem automaticamente aqui prontos para ir para a câmera.
+                {isCarouselsMode
+                  ? 'Assim que você aprovar carrosséis no Modo Tinder, eles aparecem aqui prontos para produção e design.'
+                  : 'Assim que você aprovar itens no Modo Tinder, eles aparecem automaticamente aqui prontos para ir para a câmera.'}
               </p>
               {stats.pending > 0 && (
                 <button
@@ -884,8 +954,8 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                   onClick={() => setViewMode('tinder')}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold cursor-pointer"
                 >
-                  <Flame className="w-3.5 h-3.5 text-[#F8D08B]" />
-                  Ir para Para Aprovar ({stats.pending})
+                  <TinderMonsteraBadge className="w-4 h-4" />
+                  Ir para o Modo Tinder ({stats.pending})
                 </button>
               )}
             </LaceCard>
@@ -909,7 +979,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                             </span>
                           )}
                           <span className="px-2.5 py-0.5 rounded-full bg-[#C8DF8A] text-[#1D3014] text-[11px] font-bold">
-                            Pronto para gravar
+                            {isCarouselsMode ? 'Aprovado' : 'Pronto para gravar'}
                           </span>
                           <span className="px-2.5 py-0.5 rounded-full bg-[#EFEAD9] text-[#4E5A45] text-[11px] font-semibold">
                             {item.category}
@@ -923,7 +993,11 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-60 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
                         >
                           <CheckCircle2 className="w-4 h-4" />
-                          {recordingBusyId === item.id ? 'Salvando...' : 'Já gravei'}
+                          {recordingBusyId === item.id
+                            ? 'Salvando...'
+                            : isCarouselsMode
+                              ? 'Já finalizei'
+                              : 'Já gravei'}
                         </button>
                       </div>
 
@@ -988,7 +1062,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold cursor-pointer"
                         >
                           <Pencil className="w-3 h-3" />
-                          Pedir ajuste antes de gravar
+                          {isCarouselsMode ? 'Pedir ajuste antes de finalizar' : 'Pedir ajuste antes de gravar'}
                         </button>
                       </div>
                     </div>
@@ -1038,8 +1112,8 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                   [
                     ['all', `Todos os status (${scripts.length})`],
                     ['aprovacao', `Para aprovar (${stats.pending})`],
-                    ['aprovado', `Para gravar (${stats.approved})`],
-                    ['gravado', `Gravados (${stats.recorded})`],
+                    ['aprovado', isCarouselsMode ? `Aprovados (${stats.approved})` : `Para gravar (${stats.approved})`],
+                    ['gravado', isCarouselsMode ? `Finalizados (${stats.recorded})` : `Gravados (${stats.recorded})`],
                     ['postado', `Postados (${stats.posted})`],
                     ['ajustar', `Para ajustar (${stats.adjust})`],
                     ['reprovado', `Reprovados (${stats.rejected})`],
@@ -1121,7 +1195,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${st.badge}`}
                           >
-                            {st.label}
+                            {getStatusLabel(item.status)}
                           </span>
                         </div>
 
@@ -1213,7 +1287,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                         </div>
                       )}
 
-                      {item.status === 'aprovado' && !isAdsMode && (
+                      {item.status === 'aprovado' && (
                         <button
                           type="button"
                           disabled={recordingBusyId === item.id}
@@ -1221,7 +1295,13 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                           className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          {recordingBusyId === item.id ? 'Salvando...' : 'Já gravei este vídeo'}
+                          {recordingBusyId === item.id
+                            ? 'Salvando...'
+                            : isCarouselsMode
+                              ? 'Marcar carrossel como finalizado'
+                              : isAdsMode
+                                ? 'Já gravei este anúncio'
+                                : 'Já gravei este vídeo'}
                         </button>
                       )}
 

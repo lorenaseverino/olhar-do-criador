@@ -192,6 +192,7 @@ interface BrandCalendarProps {
   milestones: MilestoneItem[];
   highlightRange?: CalendarHighlightRange;
   sectionTitle?: string;
+  legendLabel?: string;
   footerNote?: string;
 }
 
@@ -200,6 +201,7 @@ export const BrandCalendar: React.FC<BrandCalendarProps> = ({
   milestones,
   highlightRange,
   sectionTitle = 'Próximos marcos combinados',
+  legendLabel = 'Marcos combinados',
   footerNote,
 }) => {
   // December 2026 starts on Tuesday (weekday index 2 if Sun=0: D S T Q Q S S)
@@ -282,7 +284,7 @@ export const BrandCalendar: React.FC<BrandCalendarProps> = ({
         <div className="mt-3 pt-2.5 border-t border-[#E1D8C5] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#5C6851] font-typewriter">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-[#263D1A] inline-block" />
-            Marcos combinados
+            {legendLabel}
           </span>
           {highlightRange && (
             <span className="inline-flex items-center gap-1.5">

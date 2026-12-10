@@ -99,16 +99,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           label: 'Linhas Editoriais',
           icon: <LayoutDashboard className="w-4 h-4" />,
         },
-        ...(!isCollaborator
-          ? [
-              {
-                id: 'checklist' as NavSection,
-                label: 'Entregas da semana',
-                icon: <CheckSquare className="w-4 h-4" />,
-                badge: counts.checklistOpen > 0 ? String(counts.checklistOpen) : undefined,
-              },
-            ]
-          : []),
         {
           id: 'curations',
           label: 'Radar VIDI',
@@ -117,7 +107,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
         {
           id: 'scripts',
-          label: 'Roteiros',
+          label: 'Reels',
           icon: <FileText className="w-4 h-4" />,
           badge:
             counts.scriptsToApprove > 0

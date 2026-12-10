@@ -40,6 +40,7 @@ export const App: React.FC = () => {
   const [clients, setClients] = useState<Client[]>([]);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [loadingWorkspace, setLoadingWorkspace] = useState(false);
+  const [loadingClientData, setLoadingClientData] = useState(false);
   const [inlineInviteCode, setInlineInviteCode] = useState('');
   const [claimingInline, setClaimingInline] = useState(false);
   const [inlineClaimError, setInlineClaimError] = useState<string | null>(null);
@@ -95,12 +96,18 @@ export const App: React.FC = () => {
 
     const list = (clientRows as Client[] | null) ?? [];
     setClients(list);
+    let nextSelected: Client | null = null;
     setSelectedClient((prev) => {
       if (prev && list.some((c) => c.id === prev.id)) {
-        return list.find((c) => c.id === prev.id) ?? list[0] ?? null;
+        nextSelected = list.find((c) => c.id === prev.id) ?? list[0] ?? null;
+      } else {
+        nextSelected = list[0] ?? null;
       }
-      return list[0] ?? null;
+      return nextSelected;
     });
+    if (nextSelected && (nextSelected as Client).slug === 'diandra-santos') {
+      setActiveSection('notifications');
+    }
     setLoadingWorkspace(false);
   }, []);
 
@@ -130,12 +137,25 @@ export const App: React.FC = () => {
         activeSection === 'feedbacks' ||
         activeSection === 'checklist')
     ) {
-      setActiveSection('overview');
+      setActiveSection(selectedClient?.slug === 'diandra-santos' ? 'notifications' : 'overview');
+    } else if (selectedClient?.slug === 'diandra-santos' && activeSection === 'checklist') {
+      setActiveSection('notifications');
     }
-  }, [isCollaborator, activeSection]);
+  }, [isCollaborator, activeSection, selectedClient?.slug]);
 
   const loadClientData = useCallback(
-    async (clientId: number, restrictSensitive = false) => {
+    async (clientId: number, restrictSensitive = false, clearFirst = false) => {
+      if (clearFirst) {
+        setLoadingClientData(true);
+        setQuestions([]);
+        setAnswersMap({});
+        setCurations([]);
+        setScripts([]);
+        setNotifications([]);
+        setReferences([]);
+        setFeedbacks([]);
+        setChecklistItems([]);
+      }
       const [cRes, sRes, nRes, rRes, qRes, aRes, fRes, chRes] = await Promise.all([
         supabase
           .from('curations')
@@ -203,13 +223,14 @@ export const App: React.FC = () => {
       setReferences((rRes.data as ReferenceItem[] | null) ?? []);
       setFeedbacks((fRes.data as FeedbackItem[] | null) ?? []);
       setChecklistItems((chRes.data as ChecklistItem[] | null) ?? []);
+      setLoadingClientData(false);
     },
     []
   );
 
   useEffect(() => {
     if (selectedClient?.id) {
-      void loadClientData(selectedClient.id, isCollaborator);
+      void loadClientData(selectedClient.id, isCollaborator, true);
     }
   }, [selectedClient?.id, isCollaborator, loadClientData]);
 
@@ -300,37 +321,6 @@ export const App: React.FC = () => {
     creativeReferences.length,
   ]);
 
-  const diandraPendingCounts = useMemo(
-    () => ({
-      scriptsPending: organicScripts.filter((s) => s.status === 'aprovacao').length,
-      scriptsToRecord: organicScripts.filter((s) => s.status === 'aprovado').length,
-      scriptsTotal: organicScripts.length,
-      unreadNotifications: notifications.filter((n) => !n.is_read).length,
-      adsPending: adScripts.filter(
-        (s) => s.status === 'aprovacao' || s.status === 'em_producao'
-      ).length,
-      adsTotal: adScripts.length,
-      radarPending: curations.filter(
-        (c) => c.status === 'proposta' || c.status === 'pesquisa'
-      ).length,
-      radarTotal: curations.length,
-      docsTotal: projectDocs.length,
-      feedbacksTotal: feedbacks.length,
-      answeredKickoff: counts.answeredKickoff,
-      totalKickoff: counts.totalKickoff,
-    }),
-    [
-      organicScripts,
-      notifications,
-      adScripts,
-      curations,
-      projectDocs.length,
-      feedbacks.length,
-      counts.answeredKickoff,
-      counts.totalKickoff,
-    ]
-  );
-
   const currentAuthorName = useMemo(() => {
     if (isAdmin) return 'Lorena Severino';
     if (activeCollaborator?.display_name) return activeCollaborator.display_name;
@@ -403,12 +393,29 @@ export const App: React.FC = () => {
         clients={clients}
         selectedClient={selectedClient}
         onSelectClient={(c) => {
+          if (c.id !== selectedClient?.id) {
+            setLoadingClientData(true);
+            setQuestions([]);
+            setAnswersMap({});
+            setCurations([]);
+            setScripts([]);
+            setNotifications([]);
+            setReferences([]);
+            setFeedbacks([]);
+            setChecklistItems([]);
+          }
           setSelectedClient(c);
-          setActiveSection('overview');
+          setFocusScriptId(null);
+          setScriptsInitialTab(undefined);
+          setActiveSection(c.slug === 'diandra-santos' ? 'notifications' : 'overview');
         }}
         onOpenNewClientModal={() => setShowNewClientModal(true)}
         activeSection={activeSection}
-        onSelectSection={setActiveSection}
+        onSelectSection={(sec) => {
+          setFocusScriptId(null);
+          setScriptsInitialTab(undefined);
+          setActiveSection(sec);
+        }}
         counts={counts}
         onOpenPasswordModal={() => setShowPasswordModal(true)}
         onSignOut={handleSignOut}
@@ -448,7 +455,7 @@ export const App: React.FC = () => {
         </header>
 
         <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-7 py-6 sm:py-9">
-          {loadingWorkspace ? (
+          {loadingWorkspace || loadingClientData ? (
             <div className="py-24 flex flex-col items-center gap-3 text-[#4A6D38]">
               <Loader2 className="w-7 h-7 animate-spin" />
               <span className="text-sm">Carregando seu espaço criativo...</span>
@@ -522,20 +529,13 @@ export const App: React.FC = () => {
               {activeSection === 'overview' &&
                 (selectedClient.slug === 'diandra-santos' ? (
                   <EditorialEmbroideryHome
+                    key={selectedClient.id}
                     client={selectedClient}
                     isAdmin={isAdmin}
-                    isCollaborator={isCollaborator}
-                    checklistItems={checklistItems}
-                    onRefreshChecklist={() => void loadClientData(selectedClient.id, isCollaborator)}
                     onSelectSection={(sec) => {
                       setFocusScriptId(null);
                       setScriptsInitialTab(undefined);
                       setActiveSection(sec);
-                    }}
-                    onOpenScriptsTab={(tab) => {
-                      setFocusScriptId(null);
-                      setScriptsInitialTab(tab);
-                      setActiveSection('scripts');
                     }}
                     onClientUpdated={(updated) => {
                       setSelectedClient(updated);
@@ -543,10 +543,10 @@ export const App: React.FC = () => {
                         prev.map((c) => (c.id === updated.id ? updated : c))
                       );
                     }}
-                    pendingCounts={diandraPendingCounts}
                   />
                 ) : (
                   <OverviewSection
+                    key={selectedClient.id}
                     client={selectedClient}
                     isAdmin={isAdmin}
                     onSelectSection={setActiveSection}
@@ -562,9 +562,17 @@ export const App: React.FC = () => {
 
               {activeSection === 'notifications' && (
                 <NotificationsSection
+                  key={selectedClient.id}
                   client={selectedClient}
+                  isAdmin={isAdmin}
                   notifications={notifications}
                   onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
+                  onClientUpdated={(updated) => {
+                    setSelectedClient(updated);
+                    setClients((prev) =>
+                      prev.map((c) => (c.id === updated.id ? updated : c))
+                    );
+                  }}
                   onOpenScript={(scriptId) => {
                     if (!scriptId) return;
                     const target = scripts.find((s) => s.id === scriptId);
@@ -583,8 +591,9 @@ export const App: React.FC = () => {
                 />
               )}
 
-              {activeSection === 'checklist' && !isCollaborator && (
+              {activeSection === 'checklist' && !isCollaborator && !isDiandraClient && (
                 <ChecklistSection
+                  key={selectedClient.id}
                   client={selectedClient}
                   isAdmin={isAdmin}
                   items={checklistItems}
@@ -595,6 +604,7 @@ export const App: React.FC = () => {
 
               {activeSection === 'project' && (
                 <ProjectDocsSection
+                  key={selectedClient.id}
                   client={selectedClient}
                   isAdmin={isAdmin}
                   docs={projectDocs}
@@ -604,6 +614,7 @@ export const App: React.FC = () => {
 
               {activeSection === 'kickoff' && !isCollaborator && (
                 <KickoffSection
+                  key={selectedClient.id}
                   client={selectedClient}
                   userId={session.user.id}
                   isAdmin={isAdmin}
@@ -618,6 +629,7 @@ export const App: React.FC = () => {
 
               {activeSection === 'curations' && (
                 <CurationsSection
+                  key={selectedClient.id}
                   client={selectedClient}
                   isAdmin={isAdmin}
                   isCollaborator={isCollaborator}
@@ -628,6 +640,7 @@ export const App: React.FC = () => {
 
               {activeSection === 'scripts' && (
                 <ScriptsSection
+                  key={`${selectedClient.id}-scripts`}
                   client={selectedClient}
                   isAdmin={isAdmin}
                   scripts={organicScripts}
@@ -641,6 +654,7 @@ export const App: React.FC = () => {
 
               {activeSection === 'carousels' && (
                 <ScriptsSection
+                  key={`${selectedClient.id}-carousels`}
                   client={selectedClient}
                   isAdmin={isAdmin}
                   scripts={carouselScripts}
@@ -654,6 +668,7 @@ export const App: React.FC = () => {
 
               {activeSection === 'youtube' && (
                 <ScriptsSection
+                  key={`${selectedClient.id}-youtube`}
                   client={selectedClient}
                   isAdmin={isAdmin}
                   scripts={youtubeScripts}
@@ -667,10 +682,12 @@ export const App: React.FC = () => {
 
               {activeSection === 'ads' && (
                 <ScriptsSection
+                  key={`${selectedClient.id}-ads`}
                   client={selectedClient}
                   isAdmin={isAdmin}
                   scripts={adScripts}
                   mode="ads"
+                  initialTab={scriptsInitialTab}
                   focusScriptId={focusScriptId}
                   currentAuthorName={currentAuthorName}
                   onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
@@ -679,6 +696,7 @@ export const App: React.FC = () => {
 
               {activeSection === 'feedbacks' && !isCollaborator && (
                 <FeedbacksSection
+                  key={selectedClient.id}
                   client={selectedClient}
                   isAdmin={isAdmin}
                   feedbacks={feedbacks}
@@ -688,6 +706,7 @@ export const App: React.FC = () => {
 
               {activeSection === 'references' && (
                 <ReferencesSection
+                  key={selectedClient.id}
                   client={selectedClient}
                   isAdmin={isAdmin}
                   references={creativeReferences}

@@ -9,7 +9,6 @@ import {
   Sparkles,
   Cloud,
   MessageSquare,
-  Flame,
   LayoutGrid,
   Calendar,
   Newspaper,

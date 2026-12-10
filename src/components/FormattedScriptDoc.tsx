@@ -199,10 +199,30 @@ function splitDenseTableParagraph(cellText: string): string[] {
   return refined;
 }
 
+function stripGoogleDocFootnotes(rawText: string): string {
+  const lines = rawText.replace(/\r\n/g, '\n').replace(/\u000b/g, '\n').split('\n');
+  const out: string[] = [];
+  let inFootnoteBlock = false;
+
+  for (const line of lines) {
+    if (/^\[\^c\d+\]:/.test(line.trim())) {
+      inFootnoteBlock = true;
+      continue;
+    }
+    if (inFootnoteBlock) {
+      if (line.startsWith('    ') || line.startsWith('\t') || !line.trim()) {
+        continue;
+      }
+      inFootnoteBlock = false;
+    }
+    out.push(line.replace(/\[\^c\d+\]/g, ''));
+  }
+
+  return out.join('\n');
+}
+
 function parseScriptToBlocks(rawText: string): DocBlock[] {
-  const normalized = rawText
-    .replace(/\r\n/g, '\n')
-    .replace(/\u000b/g, '\n');
+  const normalized = stripGoogleDocFootnotes(rawText);
 
   const rawLines = normalized.split('\n');
   const blocks: DocBlock[] = [];
@@ -235,13 +255,19 @@ function parseScriptToBlocks(rawText: string): DocBlock[] {
       continue;
     }
 
-    // Redundant raw Doc header lines like "Reels 9", "Reels 20", "[R2 - #1] + Lorena", "Y4"
+    // Hide redundant top Doc headers already shown in the card title
+    // Note: stripMarkdownSyntaxForSnippet removes '#' characters, so "[R5 - #1] + Lorena"
+    // becomes "[R5 - 1] + Lorena". Match with or without '#'.
     if (
-      isHeading &&
-      (/^(Reels|Carrossel|Anúncio)\s*\d*/i.test(plain) ||
-        /^\[R\d+\s*-\s*#\d+\]/i.test(plain))
+      (isHeading &&
+        (/^(Reels|Carrossel|Anúncio)\s*\d*/i.test(plain) ||
+          /^\[R[x\d]+\s*(?:-\s*#?\d+)?\]/i.test(plain) ||
+          /^\[\s*\]\s*\+\s*lorena/i.test(plain) ||
+          /^postado\s+sem$/i.test(plain))) ||
+      /^\[R[x\d]+\s*(?:-\s*#?\d+)?\]\s*\+\s*lorena/i.test(plain) ||
+      /^\[\s*\]\s*\+\s*lorena/i.test(plain) ||
+      /^R[x\d]+\s*-\s*#?\d+\s*\+\s*lorena/i.test(plain)
     ) {
-      blocks.push({ kind: 'meta', text: plain });
       continue;
     }
 
