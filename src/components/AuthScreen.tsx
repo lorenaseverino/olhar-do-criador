@@ -105,8 +105,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
       <div className="w-full max-w-[780px] my-6">
         <LaceCard accent="wax" className="p-5 sm:p-8">
           {/* Typewriter hairline header inspired by stationery moodboard */}
-          <div className="flex items-center justify-between border-b border-[#D8CEB9] pb-2.5 mb-6 text-[11px] font-typewriter text-[#5B6750]">
-            <span>olhar.do.criador</span>
+          <div className="flex items-center justify-end border-b border-[#D8CEB9] pb-2.5 mb-6 text-[11px] font-typewriter text-[#5B6750]">
             <span className="inline-flex items-center gap-1.5 font-semibold text-[#4A6D38]">
               <img src={asteriscoSvg} alt="" className="w-3.5 h-3.5" />
               O seu oásis criativo
@@ -140,7 +139,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                 </div>
                 <div className="flex items-center gap-2 text-xs text-[#394531]">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#4A6D38] shrink-0" />
-                  <span>Espaço privado, protegido e acessível de qualquer lugar</span>
+                  <span>Um espaço gamificado para sairmos um pouco do Docs!</span>
                 </div>
               </div>
 
