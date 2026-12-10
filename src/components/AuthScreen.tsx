@@ -48,6 +48,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
           throw new Error('Escolha uma senha com pelo menos 6 caracteres.');
         }
 
+        const trimmedCode = inviteCode.trim();
+        window.sessionStorage.setItem('olhar_pending_invite_code', trimmedCode);
+
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email: normalizedEmail,
           password,
@@ -60,11 +63,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
               password,
             });
             if (signInErr) {
+              window.sessionStorage.removeItem('olhar_pending_invite_code');
               throw new Error(
                 'Este e-mail já tem conta. Tente entrar na aba "Já tenho acesso" com sua senha.'
               );
             }
           } else {
+            window.sessionStorage.removeItem('olhar_pending_invite_code');
             throw new Error(signUpError.message);
           }
         } else if (!signUpData.session) {
@@ -76,14 +81,16 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         }
 
         const { error: rpcError } = await supabase.rpc('claim_client_invite', {
-          p_invite_code: inviteCode.trim(),
+          p_invite_code: trimmedCode,
         });
 
         if (rpcError) {
+          window.sessionStorage.removeItem('olhar_pending_invite_code');
           await supabase.auth.signOut();
           throw new Error(rpcError.message);
         }
 
+        window.sessionStorage.removeItem('olhar_pending_invite_code');
         onAuthenticated();
       }
     } catch (err) {

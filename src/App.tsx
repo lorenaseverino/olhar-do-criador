@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { Menu, Loader2, Sparkles } from 'lucide-react';
+import { Menu, Loader2, Sparkles, KeyRound, RefreshCw } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import type {
   ChecklistItem,
@@ -38,6 +38,9 @@ export const App: React.FC = () => {
   const [clients, setClients] = useState<Client[]>([]);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [loadingWorkspace, setLoadingWorkspace] = useState(false);
+  const [inlineInviteCode, setInlineInviteCode] = useState('');
+  const [claimingInline, setClaimingInline] = useState(false);
+  const [inlineClaimError, setInlineClaimError] = useState<string | null>(null);
 
   const [activeSection, setActiveSection] = useState<NavSection>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -68,6 +71,12 @@ export const App: React.FC = () => {
 
   const loadClientsAndRole = useCallback(async (userId: string) => {
     setLoadingWorkspace(true);
+
+    const pendingCode = window.sessionStorage.getItem('olhar_pending_invite_code');
+    if (pendingCode) {
+      window.sessionStorage.removeItem('olhar_pending_invite_code');
+      await supabase.rpc('claim_client_invite', { p_invite_code: pendingCode });
+    }
 
     const [{ data: adminRow }, { data: clientRows }, { data: collabRows }] = await Promise.all([
       supabase.from('admin_users').select('user_id').eq('user_id', userId).maybeSingle(),
@@ -282,8 +291,31 @@ export const App: React.FC = () => {
   }, [activeSection, selectedClient?.id]);
 
   const handleSignOut = async () => {
+    window.sessionStorage.removeItem('olhar_pending_invite_code');
     await supabase.auth.signOut();
     setActiveSection('overview');
+  };
+
+  const handleInlineClaimInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = inlineInviteCode.trim();
+    if (!cleaned || !session?.user?.id) return;
+    setClaimingInline(true);
+    setInlineClaimError(null);
+
+    const { error } = await supabase.rpc('claim_client_invite', {
+      p_invite_code: cleaned,
+    });
+
+    if (error) {
+      setInlineClaimError(error.message);
+      setClaimingInline(false);
+      return;
+    }
+
+    setInlineInviteCode('');
+    setClaimingInline(false);
+    await loadClientsAndRole(session.user.id);
   };
 
   if (!authReady) {
@@ -298,7 +330,12 @@ export const App: React.FC = () => {
     return (
       <AuthScreen
         onAuthenticated={() => {
-          void supabase.auth.getSession().then(({ data }) => setSession(data.session));
+          void supabase.auth.getSession().then(({ data }) => {
+            setSession(data.session);
+            if (data.session?.user?.id) {
+              void loadClientsAndRole(data.session.user.id);
+            }
+          });
         }}
       />
     );
@@ -353,19 +390,21 @@ export const App: React.FC = () => {
               <span className="text-sm">Carregando seu espaço criativo...</span>
             </div>
           ) : !selectedClient ? (
-            <div className="rounded-3xl bg-white border border-[#D4D9C8] p-10 text-center space-y-4">
+            <div className="rounded-3xl bg-white border border-[#D4D9C8] p-8 sm:p-10 text-center space-y-5 max-w-xl mx-auto">
               <Sparkles className="w-8 h-8 text-[#799349] mx-auto" />
-              <h2 className="font-editorial text-2xl text-[#141A10]">
-                {isAdmin
-                  ? 'Nenhum cliente cadastrado ainda'
-                  : 'Nenhum espaço vinculado a este e-mail'}
-              </h2>
-              <p className="text-sm text-[#505B49] max-w-md mx-auto">
-                {isAdmin
-                  ? 'Crie o primeiro espaço de cliente para começar.'
-                  : 'Se você recebeu um código de convite da Lorena, saia e entre pela aba "Primeiro acesso".'}
-              </p>
-              {isAdmin && (
+              <div className="space-y-2">
+                <h2 className="font-editorial text-2xl text-[#141A10]">
+                  {isAdmin
+                    ? 'Nenhum cliente cadastrado ainda'
+                    : 'Ative seu espaço com o código de convite'}
+                </h2>
+                <p className="text-sm text-[#505B49] max-w-md mx-auto">
+                  {isAdmin
+                    ? 'Crie o primeiro espaço de cliente para começar.'
+                    : `Você entrou com ${session.user.email || 'este e-mail'}, mas o espaço ainda não foi vinculado. Digite abaixo o código de convite enviado pela Lorena.`}
+                </p>
+              </div>
+              {isAdmin ? (
                 <button
                   type="button"
                   onClick={() => setShowNewClientModal(true)}
@@ -373,6 +412,45 @@ export const App: React.FC = () => {
                 >
                   + Criar primeiro cliente
                 </button>
+              ) : (
+                <div className="space-y-4">
+                  <form
+                    onSubmit={handleInlineClaimInvite}
+                    className="max-w-sm mx-auto space-y-3 text-left"
+                  >
+                    <div className="relative">
+                      <KeyRound className="w-4 h-4 text-[#799349] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        required
+                        value={inlineInviteCode}
+                        onChange={(e) => setInlineInviteCode(e.target.value.toUpperCase())}
+                        placeholder="OLHAR-XXXXXX"
+                        className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#FAF6EC]/70 border border-[#D4CBB6] text-sm font-mono uppercase text-[#1E2817] focus:outline-none focus:ring-2 focus:ring-[#4A6D38]/25 focus:border-[#4A6D38]"
+                      />
+                    </div>
+                    {inlineClaimError && (
+                      <p className="text-xs text-[#9E1F24] bg-[#FDECEC] border border-[#F3C6C6] rounded-xl px-3 py-2">
+                        {inlineClaimError}
+                      </p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={claimingInline}
+                      className="w-full py-2.5 px-4 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] disabled:opacity-60 text-[#FAF6EC] text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      {claimingInline ? 'Ativando espaço...' : 'Ativar espaço agora'}
+                    </button>
+                  </form>
+                  <button
+                    type="button"
+                    onClick={() => void loadClientsAndRole(session.user.id)}
+                    className="inline-flex items-center gap-1.5 text-xs text-[#4A6D38] hover:underline cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    Já ativei antes, recarregar meu espaço
+                  </button>
+                </div>
               )}
             </div>
           ) : (
