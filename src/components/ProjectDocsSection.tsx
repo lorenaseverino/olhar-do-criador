@@ -107,18 +107,22 @@ export const ProjectDocsSection: React.FC<ProjectDocsSectionProps> = ({
     onRefresh();
   };
 
+  const isDiandra = client.slug === 'diandra-santos';
+
   return (
     <div className="space-y-6 max-w-[840px] mx-auto">
       <LaceCard compact className="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="font-hand text-xl text-[#4A6D38] leading-none">
-            Documentos & acordos
+            {isDiandra ? 'Docs, pastas & acessos rápidos' : 'Documentos & acordos'}
           </span>
           <h1 className="font-editorial text-3xl text-[#1E2817] leading-tight">
-            Projeto
+            {isDiandra ? 'Nossos Links' : 'Projeto'}
           </h1>
           <p className="text-xs text-[#55614A] mt-0.5">
-            Apresentação, contrato e documentos oficiais de {client.project_name}.
+            {isDiandra
+              ? 'Todos os documentos oficiais, Docs de roteiros, anúncios e acessos de Diandra Santos em um só lugar.'
+              : `Apresentação, contrato e documentos oficiais de ${client.project_name}.`}
           </p>
         </div>
 

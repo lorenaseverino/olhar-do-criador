@@ -21,6 +21,7 @@ import type { ChecklistItem, Client, NavSection } from '../types';
 import { supabase } from '../lib/supabase';
 import { LaceCard } from './StationeryUI';
 import { HomeChecklistCorner } from './ChecklistSection';
+import { TinderMonsteraBadge } from './BrandMarks';
 
 interface EditorialLineInfo {
   id: 'linha-1' | 'linha-2' | 'linha-3';
@@ -235,10 +236,10 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 onClick={() =>
                   onOpenScriptsTab ? onOpenScriptsTab('tinder') : onSelectSection('scripts')
                 }
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold shadow-sm transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold shadow-sm transition-all cursor-pointer"
               >
-                <Flame className="w-4 h-4 text-[#F8D08B]" />
-                Para Aprovar ({pendingCounts.scriptsPending})
+                <TinderMonsteraBadge className="w-5 h-5" />
+                Tinder ({pendingCounts.scriptsPending})
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}
@@ -248,7 +249,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 onClick={() =>
                   onOpenScriptsTab ? onOpenScriptsTab('record') : onSelectSection('scripts')
                 }
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold shadow-sm transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold shadow-sm transition-all cursor-pointer"
               >
                 <Video className="w-4 h-4 text-[#C5F04A]" />
                 Para Gravar ({pendingCounts.scriptsToRecord})
@@ -834,44 +835,66 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
         />
       )}
 
-      {/* Action Hub Cards: Para Aprovar, Para Gravar, Notificações, Anúncios, Radar, Docs */}
+      {/* Featured Full-Width Tinder de Roteiros Strip (Lorena Monstera + Diandra Crimson Flame Fusion) */}
+      <LaceCard
+        compact
+        className="p-5 sm:p-6 bg-gradient-to-br from-[#FBF7EC] via-[#FAF3E6] to-[#F9EAE8] border-[#DFB9BA]"
+      >
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <TinderMonsteraBadge className="w-14 h-14 sm:w-16 sm:h-16" />
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-typewriter text-[10px] uppercase tracking-wider font-bold text-[#9E1F24]">
+                  Aprovação gamificada · Olhar × Segueadi
+                </span>
+                {pendingCounts.scriptsPending > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-[#9E1F24] text-white text-[10.5px] font-bold">
+                    {pendingCounts.scriptsPending} para aprovar
+                  </span>
+                )}
+              </div>
+              <h2 className="font-editorial text-2xl sm:text-[26px] text-[#1E2817] leading-tight">
+                Tinder de Roteiros
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4F5B46] max-w-xl leading-relaxed">
+                Deslize para a direita para aprovar, para a esquerda para reprovar ou toque em qualquer linha para deixar um comentário. Tudo que você aprova já vai direto para a fila <strong>Para Gravar</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:flex sm:flex-col md:items-end gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() =>
+                onOpenScriptsTab ? onOpenScriptsTab('tinder') : onSelectSection('scripts')
+              }
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold shadow-sm transition-all cursor-pointer"
+            >
+              <Flame className="w-3.5 h-3.5 text-[#F8D08B]" />
+              Abrir Tinder ({pendingCounts.scriptsPending})
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onOpenScriptsTab ? onOpenScriptsTab('record') : onSelectSection('scripts')
+              }
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold transition-all cursor-pointer"
+            >
+              <Video className="w-3.5 h-3.5 text-[#C5F04A]" />
+              Para Gravar ({pendingCounts.scriptsToRecord})
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </LaceCard>
+
+      {/* Balanced 6-Card Action Hub (3x2 for Diandra/Admin, 2x2 for Collaborator: ZERO empty gaps!) */}
       <div className={`grid sm:grid-cols-2 ${isCollaborator ? '' : 'lg:grid-cols-3'} gap-4`}>
         <button
           type="button"
-          onClick={() =>
-            onOpenScriptsTab ? onOpenScriptsTab('tinder') : onSelectSection('scripts')
-          }
-          className="text-left group cursor-pointer flex"
-        >
-          <LaceCard
-            compact
-            className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="p-2 rounded-xl bg-[#F9E3E4]">
-                <Flame className="w-4 h-4 text-[#9E1F24]" />
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#9E1F24] text-white text-[11px] font-bold">
-                {pendingCounts.scriptsPending} para aprovar
-              </span>
-            </div>
-            <div>
-              <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
-                Para Aprovar (Tinder)
-                <ArrowRight className="w-4 h-4 text-[#9E1F24]" />
-              </h3>
-              <p className="text-xs text-[#55614A] mt-1">
-                Roteiros novos esperando seu sim, ajuste ou comentário por linha antes de irem para a câmera.
-              </p>
-            </div>
-          </LaceCard>
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            onOpenScriptsTab ? onOpenScriptsTab('record') : onSelectSection('scripts')
-          }
+          onClick={() => onSelectSection('project')}
           className="text-left group cursor-pointer flex"
         >
           <LaceCard
@@ -880,56 +903,19 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
           >
             <div className="flex items-center justify-between">
               <span className="p-2 rounded-xl bg-[#E9EDD8]">
-                <Video className="w-4 h-4 text-[#263D1A]" />
+                <FolderOpen className="w-4 h-4 text-[#4A6D38]" />
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#263D1A] text-[#C5F04A] text-[11px] font-bold">
-                {pendingCounts.scriptsToRecord} prontos
-              </span>
-            </div>
-            <div>
-              <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
-                Para Gravar
-                <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
-              </h3>
-              <p className="text-xs text-[#55614A] mt-1">
-                Fila de câmera com roteiros já aprovados, direção de cena destacada e botão Já gravei.
-              </p>
-            </div>
-          </LaceCard>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectSection('notifications')}
-          className="text-left group cursor-pointer flex"
-        >
-          <LaceCard
-            compact
-            className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="p-2 rounded-xl bg-sky-50">
-                <Bell className="w-4 h-4 text-sky-800" />
-              </span>
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                  pendingCounts.unreadNotifications > 0
-                    ? 'bg-[#9E1F24] text-white'
-                    : 'bg-[#E6EAD2] text-[#263D1A]'
-                }`}
-              >
-                {pendingCounts.unreadNotifications > 0
-                  ? `${pendingCounts.unreadNotifications} novas`
-                  : 'Tudo lido'}
+              <span className="font-typewriter text-xs font-bold text-[#263D1A]">
+                {pendingCounts.docsTotal} links
               </span>
             </div>
             <div>
               <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
-                Notificações & Docs
+                Nossos Links
                 <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
               </h3>
               <p className="text-xs text-[#55614A] mt-1">
-                Comentários unificados do Google Docs e do Olhar do Criador para ninguém perder nenhuma nota.
+                Instagram, Carrosséis, YouTube, Anúncios e referências centralizados em 1 clique.
               </p>
             </div>
           </LaceCard>
@@ -958,7 +944,44 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
               </h3>
               <p className="text-xs text-[#55614A] mt-1">
-                Espaço exclusivo dos anúncios (R1-#1 a R1-#5) para aprovar, comentar e gravar.
+                Todos os anúncios (Remessas 1 e 2) com Tinder, mapa mental, prints e link do Docs.
+              </p>
+            </div>
+          </LaceCard>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelectSection('notifications')}
+          className="text-left group cursor-pointer flex"
+        >
+          <LaceCard
+            compact
+            className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
+          >
+            <div className="flex items-center justify-between">
+              <span className="p-2 rounded-xl bg-sky-50">
+                <Bell className="w-4 h-4 text-sky-800" />
+              </span>
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                  pendingCounts.unreadNotifications > 0
+                    ? 'bg-[#9E1F24] text-white'
+                    : 'bg-[#E6EAD2] text-[#263D1A]'
+                }`}
+              >
+                {pendingCounts.unreadNotifications > 0
+                  ? `${pendingCounts.unreadNotifications} novas`
+                  : 'Tudo em dia'}
+              </span>
+            </div>
+            <div>
+              <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
+                Notificações
+                <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
+              </h3>
+              <p className="text-xs text-[#55614A] mt-1">
+                Resumo limpo e privado dos comentários e atualizações entre Docs e Olhar.
               </p>
             </div>
           </LaceCard>
@@ -993,35 +1016,6 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
           </LaceCard>
         </button>
 
-        <button
-          type="button"
-          onClick={() => onSelectSection('project')}
-          className="text-left group cursor-pointer flex"
-        >
-          <LaceCard
-            compact
-            className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="p-2 rounded-xl bg-[#E9EDD8]">
-                <FolderOpen className="w-4 h-4 text-[#4A6D38]" />
-              </span>
-              <span className="font-typewriter text-xs font-bold text-[#263D1A]">
-                {pendingCounts.docsTotal} links
-              </span>
-            </div>
-            <div>
-              <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
-                Links dos Docs
-                <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
-              </h3>
-              <p className="text-xs text-[#55614A] mt-1">
-                Instagram, Carrosséis, YouTube, Anúncios e referências centralizados em 1 clique.
-              </p>
-            </div>
-          </LaceCard>
-        </button>
-
         {!isCollaborator && (
           <button
             type="button"
@@ -1046,7 +1040,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                   <ArrowRight className="w-4 h-4 text-[#9E1F24]" />
                 </h3>
                 <p className="text-xs text-[#55614A] mt-1">
-                  Todos os ajustes das reuniões e espaço aberto para você mandar novos feedbacks em texto ou áudio.
+                  Todos os ajustes das reuniões e espaço aberto para mandar novos feedbacks em texto ou áudio.
                 </p>
               </div>
             </LaceCard>

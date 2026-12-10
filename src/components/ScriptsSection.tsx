@@ -21,6 +21,7 @@ import { supabase } from '../lib/supabase';
 import { parseClientNotes } from '../lib/lineComments';
 import { LaceCard } from './StationeryUI';
 import { FormattedScriptDoc } from './FormattedScriptDoc';
+import { TinderMonsteraBadge } from './BrandMarks';
 import {
   TinderReviewDeck,
   type TinderCardData,
@@ -509,8 +510,8 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                     : 'text-[#3F4A36] hover:text-[#1E2817]'
                 }`}
               >
-                <Flame className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">Aprovar</span>
+                <TinderMonsteraBadge className="w-4 h-4" />
+                <span className="truncate">Tinder</span>
                 <span
                   className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                     viewMode === 'tinder'

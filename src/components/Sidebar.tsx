@@ -75,93 +75,170 @@ export const Sidebar: React.FC<SidebarProps> = ({
     label: string;
     icon: React.ReactNode;
     badge?: string;
-  }[] = [
-    {
-      id: 'overview',
-      label: isDiandra ? 'Linhas Editoriais' : 'Visão Geral',
-      icon: <LayoutDashboard className="w-4 h-4" />,
-    },
-    {
-      id: 'notifications',
-      label: 'Notificações',
-      icon: <Bell className="w-4 h-4" />,
-      badge: counts.unreadNotifications > 0 ? String(counts.unreadNotifications) : undefined,
-    },
-    ...(!isCollaborator && (isDiandra || counts.checklistOpen > 0)
-      ? [
-          {
-            id: 'checklist' as NavSection,
-            label: 'Checklist & Semana',
-            icon: <CheckSquare className="w-4 h-4" />,
-            badge: counts.checklistOpen > 0 ? String(counts.checklistOpen) : undefined,
-          },
-        ]
-      : []),
-    {
-      id: 'project',
-      label: isDiandra ? 'Docs & Links' : 'Projeto',
-      icon: <FolderOpen className="w-4 h-4" />,
-      badge: counts.projectDocs > 0 ? String(counts.projectDocs) : undefined,
-    },
-    ...(!isCollaborator
-      ? [
-          {
-            id: 'kickoff' as NavSection,
-            label: 'Kickoff',
-            icon: <ClipboardList className="w-4 h-4" />,
-            badge:
-              counts.totalKickoff > 0
-                ? `${counts.answeredKickoff}/${counts.totalKickoff}`
-                : undefined,
-          },
-        ]
-      : []),
-    {
-      id: 'curations',
-      label: isDiandra ? 'Radar' : 'Curadoria',
-      icon: <Compass className="w-4 h-4" />,
-      badge: counts.curations > 0 ? String(counts.curations) : undefined,
-    },
-    {
-      id: 'scripts',
-      label: 'Roteiros',
-      icon: <FileText className="w-4 h-4" />,
-      badge:
-        counts.scriptsToApprove > 0
-          ? `${counts.scriptsToApprove} aprovar`
-          : counts.scriptsToRecord > 0
-            ? `${counts.scriptsToRecord} gravar`
-            : counts.scripts > 0
-              ? String(counts.scripts)
-              : undefined,
-    },
-    ...(isDiandra || counts.ads > 0
-      ? [
-          {
-            id: 'ads' as NavSection,
-            label: 'Anúncios',
-            icon: <Megaphone className="w-4 h-4" />,
-            badge: counts.ads > 0 ? String(counts.ads) : undefined,
-          },
-        ]
-      : []),
-    ...(!isCollaborator && (isDiandra || counts.feedbacks > 0)
-      ? [
-          {
-            id: 'feedbacks' as NavSection,
-            label: 'Feedbacks',
-            icon: <MessageSquareHeart className="w-4 h-4" />,
-            badge: counts.feedbacks > 0 ? String(counts.feedbacks) : undefined,
-          },
-        ]
-      : []),
-    {
-      id: 'references',
-      label: 'Referências',
-      icon: <Bookmark className="w-4 h-4" />,
-      badge: counts.references > 0 ? String(counts.references) : undefined,
-    },
-  ];
+  }[] = isDiandra
+    ? [
+        {
+          id: 'project',
+          label: 'Nossos Links',
+          icon: <FolderOpen className="w-4 h-4" />,
+          badge: counts.projectDocs > 0 ? String(counts.projectDocs) : undefined,
+        },
+        {
+          id: 'overview',
+          label: 'Linhas Editoriais',
+          icon: <LayoutDashboard className="w-4 h-4" />,
+        },
+        {
+          id: 'notifications',
+          label: 'Notificações',
+          icon: <Bell className="w-4 h-4" />,
+          badge: counts.unreadNotifications > 0 ? String(counts.unreadNotifications) : undefined,
+        },
+        ...(!isCollaborator
+          ? [
+              {
+                id: 'checklist' as NavSection,
+                label: 'Checklist & Semana',
+                icon: <CheckSquare className="w-4 h-4" />,
+                badge: counts.checklistOpen > 0 ? String(counts.checklistOpen) : undefined,
+              },
+            ]
+          : []),
+        {
+          id: 'curations',
+          label: 'Radar',
+          icon: <Compass className="w-4 h-4" />,
+          badge: counts.curations > 0 ? String(counts.curations) : undefined,
+        },
+        {
+          id: 'scripts',
+          label: 'Roteiros',
+          icon: <FileText className="w-4 h-4" />,
+          badge:
+            counts.scriptsToApprove > 0
+              ? `${counts.scriptsToApprove} aprovar`
+              : counts.scriptsToRecord > 0
+                ? `${counts.scriptsToRecord} gravar`
+                : counts.scripts > 0
+                  ? String(counts.scripts)
+                  : undefined,
+        },
+        {
+          id: 'ads',
+          label: 'Anúncios',
+          icon: <Megaphone className="w-4 h-4" />,
+          badge: counts.ads > 0 ? String(counts.ads) : undefined,
+        },
+        ...(!isCollaborator
+          ? [
+              {
+                id: 'feedbacks' as NavSection,
+                label: 'Feedbacks',
+                icon: <MessageSquareHeart className="w-4 h-4" />,
+                badge: counts.feedbacks > 0 ? String(counts.feedbacks) : undefined,
+              },
+            ]
+          : []),
+        {
+          id: 'references',
+          label: 'Referências',
+          icon: <Bookmark className="w-4 h-4" />,
+          badge: counts.references > 0 ? String(counts.references) : undefined,
+        },
+        ...(!isCollaborator
+          ? [
+              {
+                id: 'kickoff' as NavSection,
+                label: 'Kickoff',
+                icon: <ClipboardList className="w-4 h-4" />,
+                badge:
+                  counts.totalKickoff > 0
+                    ? `${counts.answeredKickoff}/${counts.totalKickoff}`
+                    : undefined,
+              },
+            ]
+          : []),
+      ]
+    : [
+        {
+          id: 'overview',
+          label: 'Visão Geral',
+          icon: <LayoutDashboard className="w-4 h-4" />,
+        },
+        {
+          id: 'notifications',
+          label: 'Notificações',
+          icon: <Bell className="w-4 h-4" />,
+          badge: counts.unreadNotifications > 0 ? String(counts.unreadNotifications) : undefined,
+        },
+        ...(!isCollaborator && counts.checklistOpen > 0
+          ? [
+              {
+                id: 'checklist' as NavSection,
+                label: 'Checklist & Semana',
+                icon: <CheckSquare className="w-4 h-4" />,
+                badge: String(counts.checklistOpen),
+              },
+            ]
+          : []),
+        {
+          id: 'project',
+          label: 'Projeto',
+          icon: <FolderOpen className="w-4 h-4" />,
+          badge: counts.projectDocs > 0 ? String(counts.projectDocs) : undefined,
+        },
+        ...(!isCollaborator
+          ? [
+              {
+                id: 'kickoff' as NavSection,
+                label: 'Kickoff',
+                icon: <ClipboardList className="w-4 h-4" />,
+                badge:
+                  counts.totalKickoff > 0
+                    ? `${counts.answeredKickoff}/${counts.totalKickoff}`
+                    : undefined,
+              },
+            ]
+          : []),
+        {
+          id: 'curations',
+          label: 'Curadoria',
+          icon: <Compass className="w-4 h-4" />,
+          badge: counts.curations > 0 ? String(counts.curations) : undefined,
+        },
+        {
+          id: 'scripts',
+          label: 'Roteiros',
+          icon: <FileText className="w-4 h-4" />,
+          badge: counts.scripts > 0 ? String(counts.scripts) : undefined,
+        },
+        ...(counts.ads > 0
+          ? [
+              {
+                id: 'ads' as NavSection,
+                label: 'Anúncios',
+                icon: <Megaphone className="w-4 h-4" />,
+                badge: String(counts.ads),
+              },
+            ]
+          : []),
+        ...(!isCollaborator && counts.feedbacks > 0
+          ? [
+              {
+                id: 'feedbacks' as NavSection,
+                label: 'Feedbacks',
+                icon: <MessageSquareHeart className="w-4 h-4" />,
+                badge: String(counts.feedbacks),
+              },
+            ]
+          : []),
+        {
+          id: 'references',
+          label: 'Referências',
+          icon: <Bookmark className="w-4 h-4" />,
+          badge: counts.references > 0 ? String(counts.references) : undefined,
+        },
+      ];
 
   const sidebarContent = (
     <aside className="h-full w-64 bg-forest-grid text-[#FAF6EC] flex flex-col border-r border-[#3B572B] shadow-2xl select-none">

@@ -27,3 +27,30 @@ export const EditorialAsterisk: React.FC<IconProps> = ({ className = 'w-4 h-4' }
     <path d="M12 1.5c1.1 0 1.8 3.6 1.8 6.8 2.6-1.8 5.5-3.4 6.2-2.2.7 1.1-1.9 3.6-4.7 5.2 2.8 1.6 5.4 4.1 4.7 5.2-.7 1.1-3.6-.4-6.2-2.2 0 3.2-.7 6.8-1.8 6.8s-1.8-3.6-1.8-6.8c-2.6 1.8-5.5 3.3-6.2 2.2-.7-1.1 1.9-3.6 4.7-5.2C5.9 9.7 3.3 7.2 4 6.1c.7-1.2 3.6.4 6.2 2.2C10.2 5.1 10.9 1.5 12 1.5Z" />
   </svg>
 );
+
+/**
+ * Custom fusion emblem: Tinder-inspired crimson flame silhouette (Diandra's red brand ID)
+ * holding Lorena Severino's official Monstera Pen emblem inside in warm ivory.
+ */
+export const TinderMonsteraBadge: React.FC<IconProps> = ({ className = 'w-11 h-11' }) => (
+  <div
+    className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}
+    aria-hidden="true"
+  >
+    <svg viewBox="0 0 64 64" className="w-full h-full drop-shadow-sm" fill="none">
+      <defs>
+        <linearGradient id="diandraFlameGrad" x1="12%" y1="90%" x2="88%" y2="8%">
+          <stop offset="0%" stopColor="#7C1419" />
+          <stop offset="52%" stopColor="#9E1F24" />
+          <stop offset="100%" stopColor="#D63B3F" />
+        </linearGradient>
+      </defs>
+      {/* Classic Tinder-inspired asymmetric flame drop in Diandra's crimson red */}
+      <path
+        d="M36.5 4.5C38.6 13.8 32.8 20.6 25.8 23.4C24.2 19.6 23.8 16.4 24.4 13.4C15.8 18.8 10 27.6 10 37.8C10 50.6 20 59.5 32.2 59.5C44.8 59.5 54 50.1 54 37.4C54 24.1 46.2 11.4 36.5 4.5Z"
+        fill="url(#diandraFlameGrad)"
+      />
+    </svg>
+    <MonsteraPenIcon className="w-[46%] h-[52%] text-[#FAF6EC] absolute translate-y-[9%] drop-shadow-[0_1px_1px_rgba(80,10,14,0.45)]" />
+  </div>
+);
