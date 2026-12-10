@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   LayoutDashboard,
+  Bell,
   FolderOpen,
   ClipboardList,
   Compass,
@@ -31,11 +32,14 @@ interface SidebarProps {
   activeSection: NavSection;
   onSelectSection: (section: NavSection) => void;
   counts: {
+    unreadNotifications: number;
     projectDocs: number;
     answeredKickoff: number;
     totalKickoff: number;
     curations: number;
     scripts: number;
+    scriptsToApprove: number;
+    scriptsToRecord: number;
     ads: number;
     feedbacks: number;
     checklistOpen: number;
@@ -77,6 +81,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: isDiandra ? 'Linhas Editoriais' : 'Visão Geral',
       icon: <LayoutDashboard className="w-4 h-4" />,
     },
+    {
+      id: 'notifications',
+      label: 'Notificações',
+      icon: <Bell className="w-4 h-4" />,
+      badge: counts.unreadNotifications > 0 ? String(counts.unreadNotifications) : undefined,
+    },
     ...(!isCollaborator && (isDiandra || counts.checklistOpen > 0)
       ? [
           {
@@ -116,7 +126,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'scripts',
       label: 'Roteiros',
       icon: <FileText className="w-4 h-4" />,
-      badge: counts.scripts > 0 ? String(counts.scripts) : undefined,
+      badge:
+        counts.scriptsToApprove > 0
+          ? `${counts.scriptsToApprove} aprovar`
+          : counts.scriptsToRecord > 0
+            ? `${counts.scriptsToRecord} gravar`
+            : counts.scripts > 0
+              ? String(counts.scripts)
+              : undefined,
     },
     ...(isDiandra || counts.ads > 0
       ? [

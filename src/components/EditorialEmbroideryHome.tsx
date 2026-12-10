@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
+  Bell,
   Flame,
   Megaphone,
   Compass,
@@ -14,6 +15,7 @@ import {
   Pencil,
   X,
   MessageSquareHeart,
+  Video,
 } from 'lucide-react';
 import type { ChecklistItem, Client, NavSection } from '../types';
 import { supabase } from '../lib/supabase';
@@ -126,10 +128,13 @@ interface EditorialEmbroideryHomeProps {
   checklistItems: ChecklistItem[];
   onRefreshChecklist: () => void;
   onSelectSection: (section: NavSection) => void;
+  onOpenScriptsTab?: (tab: 'tinder' | 'record' | 'list') => void;
   onClientUpdated?: (updated: Client) => void;
   pendingCounts: {
     scriptsPending: number;
+    scriptsToRecord: number;
     scriptsTotal: number;
+    unreadNotifications: number;
     adsPending: number;
     adsTotal: number;
     radarPending: number;
@@ -148,6 +153,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
   checklistItems,
   onRefreshChecklist,
   onSelectSection,
+  onOpenScriptsTab,
   onClientUpdated,
   pendingCounts,
 }) => {
@@ -222,17 +228,34 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
             </p>
           </div>
 
-          {totalToApprove > 0 && (
-            <button
-              type="button"
-              onClick={() => onSelectSection('scripts')}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold shadow-sm transition-all cursor-pointer shrink-0"
-            >
-              <Flame className="w-4 h-4 text-[#F8D08B]" />
-              Revisar {pendingCounts.scriptsPending} roteiros no Modo Tinder
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {pendingCounts.scriptsPending > 0 && (
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenScriptsTab ? onOpenScriptsTab('tinder') : onSelectSection('scripts')
+                }
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold shadow-sm transition-all cursor-pointer"
+              >
+                <Flame className="w-4 h-4 text-[#F8D08B]" />
+                Para Aprovar ({pendingCounts.scriptsPending})
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {pendingCounts.scriptsToRecord > 0 && (
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenScriptsTab ? onOpenScriptsTab('record') : onSelectSection('scripts')
+                }
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold shadow-sm transition-all cursor-pointer"
+              >
+                <Video className="w-4 h-4 text-[#C5F04A]" />
+                Para Gravar ({pendingCounts.scriptsToRecord})
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Artisanal Interlacing Embroidery Canvas with 3 Needles (2 Greens + 1 Red) */}
@@ -811,11 +834,13 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
         />
       )}
 
-      {/* Action Hub Cards: Tinder Scripts, Ads, Personal Brand Radar, Kickoff, Docs */}
+      {/* Action Hub Cards: Para Aprovar, Para Gravar, Notificações, Anúncios, Radar, Docs */}
       <div className={`grid sm:grid-cols-2 ${isCollaborator ? '' : 'lg:grid-cols-3'} gap-4`}>
         <button
           type="button"
-          onClick={() => onSelectSection('scripts')}
+          onClick={() =>
+            onOpenScriptsTab ? onOpenScriptsTab('tinder') : onSelectSection('scripts')
+          }
           className="text-left group cursor-pointer flex"
         >
           <LaceCard
@@ -827,16 +852,84 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 <Flame className="w-4 h-4 text-[#9E1F24]" />
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-[#9E1F24] text-white text-[11px] font-bold">
-                {pendingCounts.scriptsPending} pendentes
+                {pendingCounts.scriptsPending} para aprovar
               </span>
             </div>
             <div>
               <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
-                Aprovar Roteiros
+                Para Aprovar (Tinder)
                 <ArrowRight className="w-4 h-4 text-[#9E1F24]" />
               </h3>
               <p className="text-xs text-[#55614A] mt-1">
-                Modo Tinder para aprovar Reels, Carrosséis e YouTube rápido, com link direto do Docs.
+                Roteiros novos esperando seu sim, ajuste ou comentário por linha antes de irem para a câmera.
+              </p>
+            </div>
+          </LaceCard>
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            onOpenScriptsTab ? onOpenScriptsTab('record') : onSelectSection('scripts')
+          }
+          className="text-left group cursor-pointer flex"
+        >
+          <LaceCard
+            compact
+            className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
+          >
+            <div className="flex items-center justify-between">
+              <span className="p-2 rounded-xl bg-[#E9EDD8]">
+                <Video className="w-4 h-4 text-[#263D1A]" />
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#263D1A] text-[#C5F04A] text-[11px] font-bold">
+                {pendingCounts.scriptsToRecord} prontos
+              </span>
+            </div>
+            <div>
+              <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
+                Para Gravar
+                <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
+              </h3>
+              <p className="text-xs text-[#55614A] mt-1">
+                Fila de câmera com roteiros já aprovados, direção de cena destacada e botão Já gravei.
+              </p>
+            </div>
+          </LaceCard>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelectSection('notifications')}
+          className="text-left group cursor-pointer flex"
+        >
+          <LaceCard
+            compact
+            className="w-full p-4 flex flex-col justify-between gap-3 transition-transform group-hover:-translate-y-0.5"
+          >
+            <div className="flex items-center justify-between">
+              <span className="p-2 rounded-xl bg-sky-50">
+                <Bell className="w-4 h-4 text-sky-800" />
+              </span>
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                  pendingCounts.unreadNotifications > 0
+                    ? 'bg-[#9E1F24] text-white'
+                    : 'bg-[#E6EAD2] text-[#263D1A]'
+                }`}
+              >
+                {pendingCounts.unreadNotifications > 0
+                  ? `${pendingCounts.unreadNotifications} novas`
+                  : 'Tudo lido'}
+              </span>
+            </div>
+            <div>
+              <h3 className="font-editorial text-xl text-[#1E2817] flex items-center justify-between">
+                Notificações & Docs
+                <ArrowRight className="w-4 h-4 text-[#4A6D38]" />
+              </h3>
+              <p className="text-xs text-[#55614A] mt-1">
+                Comentários unificados do Google Docs e do Olhar do Criador para ninguém perder nenhuma nota.
               </p>
             </div>
           </LaceCard>

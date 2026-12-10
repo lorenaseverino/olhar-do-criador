@@ -11,6 +11,7 @@ import type {
   KickoffAnswer,
   KickoffQuestion,
   NavSection,
+  NotificationItem,
   ReferenceItem,
   ScriptItem,
 } from './types';
@@ -19,11 +20,12 @@ import { AuthScreen } from './components/AuthScreen';
 import { Sidebar } from './components/Sidebar';
 import { OverviewSection } from './components/OverviewSection';
 import { EditorialEmbroideryHome } from './components/EditorialEmbroideryHome';
+import { NotificationsSection } from './components/NotificationsSection';
 import { ChecklistSection } from './components/ChecklistSection';
 import { ProjectDocsSection } from './components/ProjectDocsSection';
 import { KickoffSection } from './components/KickoffSection';
 import { CurationsSection } from './components/CurationsSection';
-import { ScriptsSection } from './components/ScriptsSection';
+import { ScriptsSection, type ScriptsViewTab } from './components/ScriptsSection';
 import { FeedbacksSection } from './components/FeedbacksSection';
 import { ReferencesSection } from './components/ReferencesSection';
 import { ChangePasswordModal, NewClientModal } from './components/Modals';
@@ -43,6 +45,8 @@ export const App: React.FC = () => {
   const [inlineClaimError, setInlineClaimError] = useState<string | null>(null);
 
   const [activeSection, setActiveSection] = useState<NavSection>('overview');
+  const [scriptsInitialTab, setScriptsInitialTab] = useState<ScriptsViewTab | undefined>(undefined);
+  const [focusScriptId, setFocusScriptId] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showNewClientModal, setShowNewClientModal] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
@@ -51,6 +55,7 @@ export const App: React.FC = () => {
   const [answersMap, setAnswersMap] = useState<Record<number, KickoffAnswer>>({});
   const [curations, setCurations] = useState<CurationItem[]>([]);
   const [scripts, setScripts] = useState<ScriptItem[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>([]);
   const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([]);
   const [references, setReferences] = useState<ReferenceItem[]>([]);
@@ -131,7 +136,7 @@ export const App: React.FC = () => {
 
   const loadClientData = useCallback(
     async (clientId: number, restrictSensitive = false) => {
-      const [cRes, sRes, rRes, qRes, aRes, fRes, chRes] = await Promise.all([
+      const [cRes, sRes, nRes, rRes, qRes, aRes, fRes, chRes] = await Promise.all([
         supabase
           .from('curations')
           .select('*')
@@ -144,6 +149,12 @@ export const App: React.FC = () => {
           .eq('client_id', clientId)
           .order('sort_order', { ascending: true })
           .order('id', { ascending: true }),
+        supabase
+          .from('notifications')
+          .select('*')
+          .eq('client_id', clientId)
+          .order('created_at', { ascending: false })
+          .limit(120),
         supabase
           .from('references_items')
           .select('*')
@@ -188,6 +199,7 @@ export const App: React.FC = () => {
 
       setCurations((cRes.data as CurationItem[] | null) ?? []);
       setScripts((sRes.data as ScriptItem[] | null) ?? []);
+      setNotifications((nRes.data as NotificationItem[] | null) ?? []);
       setReferences((rRes.data as ReferenceItem[] | null) ?? []);
       setFeedbacks((fRes.data as FeedbackItem[] | null) ?? []);
       setChecklistItems((chRes.data as ChecklistItem[] | null) ?? []);
@@ -233,23 +245,30 @@ export const App: React.FC = () => {
     const answeredKickoff = questions.filter(
       (q) => (answersMap[q.id]?.answer_text ?? '').trim().length > 0
     ).length;
+    const scriptsToApprove = organicScripts.filter((s) => s.status === 'aprovacao').length;
+    const scriptsToRecord = organicScripts.filter((s) => s.status === 'aprovado').length;
+    const unreadNotifications = notifications.filter((n) => !n.is_read).length;
     return {
+      unreadNotifications,
       projectDocs: projectDocs.length,
       answeredKickoff,
       totalKickoff: questions.length,
       curations: curations.length,
       scripts: organicScripts.length,
+      scriptsToApprove,
+      scriptsToRecord,
       ads: adScripts.length,
       feedbacks: feedbacks.length,
       checklistOpen: checklistItems.filter((i) => !i.is_done).length,
       references: creativeReferences.length,
     };
   }, [
+    notifications,
     projectDocs.length,
     questions,
     answersMap,
     curations.length,
-    organicScripts.length,
+    organicScripts,
     adScripts.length,
     feedbacks.length,
     checklistItems,
@@ -258,10 +277,10 @@ export const App: React.FC = () => {
 
   const diandraPendingCounts = useMemo(
     () => ({
-      scriptsPending: organicScripts.filter(
-        (s) => s.status === 'aprovacao' || s.status === 'em_producao'
-      ).length,
+      scriptsPending: organicScripts.filter((s) => s.status === 'aprovacao').length,
+      scriptsToRecord: organicScripts.filter((s) => s.status === 'aprovado').length,
       scriptsTotal: organicScripts.length,
+      unreadNotifications: notifications.filter((n) => !n.is_read).length,
       adsPending: adScripts.filter(
         (s) => s.status === 'aprovacao' || s.status === 'em_producao'
       ).length,
@@ -277,6 +296,7 @@ export const App: React.FC = () => {
     }),
     [
       organicScripts,
+      notifications,
       adScripts,
       curations,
       projectDocs.length,
@@ -285,6 +305,13 @@ export const App: React.FC = () => {
       counts.totalKickoff,
     ]
   );
+
+  const currentAuthorName = useMemo(() => {
+    if (isAdmin) return 'Lorena Severino';
+    if (activeCollaborator?.display_name) return activeCollaborator.display_name;
+    if (selectedClient?.name) return selectedClient.name;
+    return session?.user?.email || 'Equipe';
+  }, [isAdmin, activeCollaborator, selectedClient, session?.user?.email]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -463,7 +490,16 @@ export const App: React.FC = () => {
                     isCollaborator={isCollaborator}
                     checklistItems={checklistItems}
                     onRefreshChecklist={() => void loadClientData(selectedClient.id, isCollaborator)}
-                    onSelectSection={setActiveSection}
+                    onSelectSection={(sec) => {
+                      setFocusScriptId(null);
+                      setScriptsInitialTab(undefined);
+                      setActiveSection(sec);
+                    }}
+                    onOpenScriptsTab={(tab) => {
+                      setFocusScriptId(null);
+                      setScriptsInitialTab(tab);
+                      setActiveSection('scripts');
+                    }}
                     onClientUpdated={(updated) => {
                       setSelectedClient(updated);
                       setClients((prev) =>
@@ -486,6 +522,21 @@ export const App: React.FC = () => {
                     }}
                   />
                 ))}
+
+              {activeSection === 'notifications' && (
+                <NotificationsSection
+                  client={selectedClient}
+                  notifications={notifications}
+                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
+                  onOpenScript={(scriptId) => {
+                    if (!scriptId) return;
+                    const target = scripts.find((s) => s.id === scriptId);
+                    setFocusScriptId(scriptId);
+                    setScriptsInitialTab(target?.status === 'aprovado' ? 'record' : 'list');
+                    setActiveSection(target?.category === 'Anúncio' ? 'ads' : 'scripts');
+                  }}
+                />
+              )}
 
               {activeSection === 'checklist' && !isCollaborator && (
                 <ChecklistSection
@@ -536,6 +587,9 @@ export const App: React.FC = () => {
                   isAdmin={isAdmin}
                   scripts={organicScripts}
                   mode="scripts"
+                  initialTab={scriptsInitialTab}
+                  focusScriptId={focusScriptId}
+                  currentAuthorName={currentAuthorName}
                   onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
                 />
               )}
@@ -546,6 +600,8 @@ export const App: React.FC = () => {
                   isAdmin={isAdmin}
                   scripts={adScripts}
                   mode="ads"
+                  focusScriptId={focusScriptId}
+                  currentAuthorName={currentAuthorName}
                   onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
                 />
               )}

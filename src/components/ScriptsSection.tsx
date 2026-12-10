@@ -12,9 +12,13 @@ import {
   Flame,
   LayoutGrid,
   Megaphone,
+  Video,
+  CheckCircle2,
+  Clapperboard,
 } from 'lucide-react';
 import type { Client, ScriptItem, ScriptStatus } from '../types';
 import { supabase } from '../lib/supabase';
+import { parseClientNotes } from '../lib/lineComments';
 import { LaceCard } from './StationeryUI';
 import { FormattedScriptDoc } from './FormattedScriptDoc';
 import {
@@ -23,19 +27,24 @@ import {
   type TinderDecision,
 } from './TinderReviewDeck';
 
+export type ScriptsViewTab = 'tinder' | 'record' | 'list';
+
 interface ScriptsSectionProps {
   client: Client;
   isAdmin: boolean;
   scripts: ScriptItem[];
   onRefresh: () => void;
   mode?: 'scripts' | 'ads';
+  initialTab?: ScriptsViewTab;
+  focusScriptId?: number | null;
+  currentAuthorName?: string;
 }
 
 const STATUS_META: Record<ScriptStatus, { label: string; badge: string }> = {
-  ideia: { label: 'Ideia', badge: 'bg-[#E6EAD2] text-[#39532A]' },
+  ideia: { label: 'Pausado / Ideia', badge: 'bg-[#E6EAD2] text-[#39532A]' },
   em_producao: { label: 'Em produção', badge: 'bg-amber-100 text-amber-900' },
-  aprovacao: { label: 'Para aprovação', badge: 'bg-[#F3E298] text-[#4A3B00]' },
-  aprovado: { label: 'Aprovado', badge: 'bg-[#C8DF8A] text-[#1D3014]' },
+  aprovacao: { label: 'Para aprovar', badge: 'bg-[#F3E298] text-[#4A3B00]' },
+  aprovado: { label: 'Para gravar', badge: 'bg-[#C8DF8A] text-[#1D3014]' },
   ajustar: { label: 'Pedir ajuste', badge: 'bg-orange-100 text-orange-900' },
   reprovado: { label: 'Reprovado', badge: 'bg-[#F9E3E4] text-[#8B181D]' },
   gravado: { label: 'Gravado', badge: 'bg-sky-100 text-sky-900' },
@@ -73,16 +82,45 @@ const NATALIA_CATEGORIES = [
 
 const ADS_CATEGORIES = ['Anúncio'];
 
+function extractRecordingCue(bodyText: string): string {
+  if (!bodyText) return '';
+  const lines = bodyText.split('\n').map((l) => l.trim()).filter(Boolean);
+  for (let i = 0; i < lines.length; i++) {
+    const clean = lines[i].replace(/[*#|`]/g, '').trim();
+    const low = clean.toLowerCase();
+    if (
+      low.startsWith('instruções de gravação:') ||
+      low.startsWith('instrucoes de gravacao:') ||
+      low.startsWith('formato:')
+    ) {
+      return clean;
+    }
+    if (low === 'instruções especialista' || low === 'instrucoes especialista') {
+      for (let j = i + 1; j < Math.min(i + 4, lines.length); j++) {
+        const nextClean = lines[j].replace(/[*#|`]/g, '').trim();
+        if (nextClean && !/^[-:|]+$/.test(nextClean)) {
+          return nextClean;
+        }
+      }
+    }
+  }
+  return '';
+}
+
 export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
   client,
   isAdmin,
   scripts,
   onRefresh,
   mode = 'scripts',
+  initialTab,
+  focusScriptId = null,
+  currentAuthorName = '',
 }) => {
   const isDiandra = client.slug === 'diandra-santos';
   const isNatalia = client.slug === 'natalia-palmero';
   const isAdsMode = mode === 'ads';
+  const authorLabel = currentAuthorName || (isAdmin ? 'Lorena Severino' : client.name);
 
   const categoriesList = isAdsMode
     ? ADS_CATEGORIES
@@ -97,21 +135,47 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     [scripts]
   );
 
-  const [viewMode, setViewMode] = useState<'tinder' | 'list'>(
-    isDiandra ? 'tinder' : 'list'
+  const toRecordItems = useMemo(
+    () => scripts.filter((s) => s.status === 'aprovado'),
+    [scripts]
   );
+
+  const defaultTab: ScriptsViewTab =
+    initialTab ?? (isDiandra ? 'tinder' : 'list');
+
+  const [viewMode, setViewMode] = useState<ScriptsViewTab>(defaultTab);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [filterCat, setFilterCat] = useState('all');
   const [filterStatus, setFilterStatus] = useState<'all' | ScriptStatus>('all');
+  const [recordCatFilter, setRecordCatFilter] = useState('all');
   const [actionError, setActionError] = useState<string | null>(null);
+  const [recordingBusyId, setRecordingBusyId] = useState<number | null>(null);
 
   useEffect(() => {
-    setViewMode(isDiandra ? 'tinder' : 'list');
+    setViewMode(initialTab ?? (isDiandra ? 'tinder' : 'list'));
     setFilterCat('all');
     setFilterStatus('all');
-  }, [client.id, mode, isDiandra]);
+    setRecordCatFilter('all');
+  }, [client.id, mode, isDiandra, initialTab]);
+
+  useEffect(() => {
+    if (!focusScriptId) return;
+    const found = scripts.find((s) => s.id === focusScriptId);
+    if (!found) return;
+    if (found.status === 'aprovado' && !isAdsMode) {
+      setViewMode('record');
+    } else {
+      setViewMode('list');
+      setFilterCat('all');
+      setFilterStatus('all');
+    }
+    setTimeout(() => {
+      const el = document.getElementById(`script-card-${focusScriptId}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120);
+  }, [focusScriptId, scripts, isAdsMode]);
 
   const [form, setForm] = useState({
     code: '',
@@ -125,6 +189,49 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
 
   const [noteDrafts, setNoteDrafts] = useState<Record<number, string>>({});
   const [noteSaved, setNoteSaved] = useState<Record<number, boolean>>({});
+
+  const logOlharNotification = async (
+    item: ScriptItem,
+    eventType: 'comment' | 'status_change',
+    message: string,
+    quotedText = ''
+  ) => {
+    if (!message.trim()) return;
+    await supabase.from('notifications').insert({
+      client_id: client.id,
+      script_id: item.id,
+      script_code: item.code || '',
+      script_title: item.title || '',
+      docs_url: item.docs_url || '',
+      docs_tab_id: item.docs_tab_id || '',
+      source: 'olhar_do_criador',
+      event_type: eventType,
+      author_name: authorLabel,
+      quote_text: quotedText.slice(0, 240),
+      message: message.trim(),
+      synced_to_docs: false,
+      is_read: false,
+    });
+  };
+
+  const logDiffComments = async (item: ScriptItem, previousRaw: string, nextRaw: string) => {
+    const prevParsed = parseClientNotes(previousRaw);
+    const nextParsed = parseClientNotes(nextRaw);
+
+    for (const [lineKey, entry] of Object.entries(nextParsed.lineComments)) {
+      const oldEntry = prevParsed.lineComments[lineKey];
+      if (!oldEntry || oldEntry.comment !== entry.comment) {
+        await logOlharNotification(item, 'comment', entry.comment, entry.snippet);
+      }
+    }
+
+    if (
+      nextParsed.generalNote.trim() &&
+      nextParsed.generalNote.trim() !== prevParsed.generalNote.trim()
+    ) {
+      await logOlharNotification(item, 'comment', nextParsed.generalNote.trim(), '');
+    }
+  };
 
   const openNew = () => {
     setEditingId(null);
@@ -202,11 +309,13 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
 
   const handleSaveClientNote = async (item: ScriptItem) => {
     const text = noteDrafts[item.id] ?? item.client_notes;
+    const prevText = item.client_notes ?? '';
     const { error } = await supabase
       .from('scripts')
       .update({ client_notes: text })
       .eq('id', item.id);
     if (!error) {
+      await logDiffComments(item, prevText, text);
       setNoteSaved((p) => ({ ...p, [item.id]: true }));
       setTimeout(() => setNoteSaved((p) => ({ ...p, [item.id]: false })), 2500);
       onRefresh();
@@ -214,11 +323,16 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
   };
 
   const handleSaveNoteDirect = async (id: number, note: string): Promise<boolean> => {
+    const item = scripts.find((s) => s.id === id);
+    const prevText = item?.client_notes ?? '';
     const { error } = await supabase
       .from('scripts')
       .update({ client_notes: note })
       .eq('id', id);
     if (error) return false;
+    if (item) {
+      await logDiffComments(item, prevText, note);
+    }
     setNoteDrafts((p) => ({ ...p, [id]: note }));
     setNoteSaved((p) => ({ ...p, [id]: true }));
     setTimeout(() => setNoteSaved((p) => ({ ...p, [id]: false })), 2000);
@@ -232,6 +346,8 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     note?: string
   ): Promise<boolean> => {
     setActionError(null);
+    const item = scripts.find((s) => s.id === id);
+    const prevText = item?.client_notes ?? '';
     const nextStatus: ScriptStatus =
       decision === 'approve' ? 'aprovado' : decision === 'adjust' ? 'ajustar' : 'reprovado';
 
@@ -245,8 +361,42 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       setActionError('Não foi possível salvar a decisão agora. Tente novamente.');
       return false;
     }
+
+    if (item) {
+      if (note !== undefined && note !== prevText) {
+        await logDiffComments(item, prevText, note);
+      }
+      const decisionLabel =
+        decision === 'approve'
+          ? 'Aprovado no Olhar do Criador e movido para a fila Para Gravar.'
+          : decision === 'adjust'
+            ? 'Pedido de ajuste enviado no Olhar do Criador.'
+            : 'Reprovado no Olhar do Criador.';
+      await logOlharNotification(item, 'status_change', decisionLabel);
+    }
+
     onRefresh();
     return true;
+  };
+
+  const handleMarkRecorded = async (item: ScriptItem) => {
+    setActionError(null);
+    setRecordingBusyId(item.id);
+    const { error } = await supabase
+      .from('scripts')
+      .update({ status: 'gravado' })
+      .eq('id', item.id);
+    setRecordingBusyId(null);
+    if (error) {
+      setActionError('Não foi possível marcar como gravado agora. Tente novamente.');
+      return;
+    }
+    await logOlharNotification(
+      item,
+      'status_change',
+      'Marcado como GRAVADO na fila de câmera do Olhar do Criador.'
+    );
+    onRefresh();
   };
 
   const handleUndoDecision = async (card: TinderCardData): Promise<boolean> => {
@@ -278,6 +428,14 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     [pendingItems]
   );
 
+  const filteredRecord = useMemo(
+    () =>
+      toRecordItems.filter(
+        (s) => recordCatFilter === 'all' || s.category === recordCatFilter
+      ),
+    [toRecordItems, recordCatFilter]
+  );
+
   const filtered = scripts.filter((s) => {
     const okCat = filterCat === 'all' || s.category === filterCat;
     const okStatus = filterStatus === 'all' || s.status === filterStatus;
@@ -288,6 +446,8 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     () => ({
       pending: scripts.filter((s) => s.status === 'aprovacao').length,
       approved: scripts.filter((s) => s.status === 'aprovado').length,
+      recorded: scripts.filter((s) => s.status === 'gravado').length,
+      posted: scripts.filter((s) => s.status === 'postado').length,
       adjust: scripts.filter((s) => s.status === 'ajustar').length,
       rejected: scripts.filter((s) => s.status === 'reprovado').length,
     }),
@@ -300,7 +460,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="font-hand text-xl text-[#4A6D38] leading-none">
-              {isAdsMode ? 'Tráfego pago & hooks de conversão' : 'Copy bruta, hooks & decupagem'}
+              {isAdsMode ? 'Tráfego pago & hooks de conversão' : 'Aprovação rápida, fila de câmera e arquivo'}
             </span>
             <h1 className="font-editorial text-3xl text-[#1E2817] leading-tight">
               {isAdsMode ? 'Anúncios' : 'Roteiros'}
@@ -308,52 +468,11 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
             <p className="text-xs text-[#55614A] mt-0.5">
               {isAdsMode
                 ? `Espaço exclusivo de anúncios de ${client.project_name} para aprovar rápido ou abrir no Google Docs.`
-                : `Reels, Carrosséis e YouTube de ${client.project_name} com aprovação rápida e link direto do Docs.`}
+                : 'Aprove os roteiros novos no Modo Tinder, acesse os já aprovados prontos para gravar e consulte todo o histórico postado.'}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* View Mode Toggle: Tinder vs List */}
-            {scripts.length > 0 && (
-              <div className="inline-flex rounded-xl bg-[#ECE6D5] p-1 border border-[#D4CBB6]">
-                <button
-                  type="button"
-                  onClick={() => setViewMode('tinder')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    viewMode === 'tinder'
-                      ? 'bg-[#9E1F24] text-[#FAF6EC] shadow-xs'
-                      : 'text-[#3F4A36] hover:text-[#1E2817]'
-                  }`}
-                >
-                  <Flame className="w-3.5 h-3.5" />
-                  Modo Tinder
-                  {stats.pending > 0 && (
-                    <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                        viewMode === 'tinder'
-                          ? 'bg-white/20 text-white'
-                          : 'bg-[#9E1F24] text-white'
-                      }`}
-                    >
-                      {stats.pending}
-                    </span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('list')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    viewMode === 'list'
-                      ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
-                      : 'text-[#3F4A36] hover:text-[#1E2817]'
-                  }`}
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  Lista ({scripts.length})
-                </button>
-              </div>
-            )}
-
             {isAdmin && (
               <button
                 type="button"
@@ -366,6 +485,76 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
             )}
           </div>
         </div>
+
+        {/* 3 Clear Workflow Tabs: Para Aprovar (Tinder) | Para Gravar (Camera Queue) | Todos (Full Archive) */}
+        {scripts.length > 0 && (
+          <div className="pt-2.5 border-t border-dashed border-[#D8CEB9] flex flex-wrap items-center gap-2">
+            <div className="inline-flex flex-wrap rounded-xl bg-[#ECE6D5] p-1 border border-[#D4CBB6] gap-1">
+              <button
+                type="button"
+                onClick={() => setViewMode('tinder')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  viewMode === 'tinder'
+                    ? 'bg-[#9E1F24] text-[#FAF6EC] shadow-xs'
+                    : 'text-[#3F4A36] hover:text-[#1E2817]'
+                }`}
+              >
+                <Flame className="w-3.5 h-3.5" />
+                Para Aprovar
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    viewMode === 'tinder'
+                      ? 'bg-white/20 text-white'
+                      : stats.pending > 0
+                        ? 'bg-[#9E1F24] text-white'
+                        : 'bg-[#D8D1BE] text-[#4E5A45]'
+                  }`}
+                >
+                  {stats.pending}
+                </span>
+              </button>
+
+              {!isAdsMode && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode('record')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    viewMode === 'record'
+                      ? 'bg-[#263D1A] text-[#C5F04A] shadow-xs'
+                      : 'text-[#3F4A36] hover:text-[#1E2817]'
+                  }`}
+                >
+                  <Video className="w-3.5 h-3.5" />
+                  Para Gravar
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                      viewMode === 'record'
+                        ? 'bg-[#C5F04A] text-[#1D3014]'
+                        : stats.approved > 0
+                          ? 'bg-[#263D1A] text-[#FAF6EC]'
+                          : 'bg-[#D8D1BE] text-[#4E5A45]'
+                    }`}
+                  >
+                    {stats.approved}
+                  </span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setViewMode('list')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  viewMode === 'list'
+                    ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
+                    : 'text-[#3F4A36] hover:text-[#1E2817]'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                Todos ({scripts.length})
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Direct Ads Doc shortcuts for Diandra */}
         {isAdsMode && isDiandra && (
@@ -428,7 +617,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                   type="text"
                   value={form.code}
                   onChange={(e) => setForm({ ...form, code: e.target.value })}
-                  placeholder={isAdsMode ? 'AD1' : 'R01'}
+                  placeholder={isAdsMode ? 'AD1' : 'R5-#1 · R20'}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-sm font-mono"
                 />
               </div>
@@ -539,12 +728,16 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
         </LaceCard>
       )}
 
-      {/* TINDER MODE */}
+      {/* TAB 1: PARA APROVAR (MODO TINDER) */}
       {viewMode === 'tinder' && scripts.length > 0 ? (
         <TinderReviewDeck
           items={tinderCards}
           emptyTitle={isAdsMode ? 'Todos os anúncios revisados!' : 'Todos os roteiros revisados!'}
-          emptySubtitle="Você já decidiu sobre todos os itens pendentes desta fila. Tudo ficou salvo na nuvem para a Lorena."
+          emptySubtitle={
+            !isAdsMode && stats.approved > 0
+              ? `Você zerou a fila de aprovação. Agora há ${stats.approved} ${stats.approved === 1 ? 'roteiro pronto' : 'roteiros prontos'} na aba Para Gravar.`
+              : 'Você já decidiu sobre todos os itens pendentes desta fila. Tudo ficou salvo na nuvem para a Lorena.'
+          }
           approveLabel="Aprovar"
           adjustLabel="Ajustar"
           rejectLabel="Reprovar"
@@ -553,11 +746,184 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
           onDecide={(card, decision, note) => handleQuickDecision(card.id, decision, note)}
           onSaveNote={(card, note) => handleSaveNoteDirect(card.id, note)}
           onUndo={handleUndoDecision}
-          onSwitchToList={() => setViewMode('list')}
+          onSwitchToList={() => setViewMode(!isAdsMode && stats.approved > 0 ? 'record' : 'list')}
         />
+      ) : viewMode === 'record' && !isAdsMode ? (
+        /* TAB 2: PARA GRAVAR (FILA DE CÂMERA) */
+        <div className="space-y-4">
+          <div className="rounded-2xl bg-[#1F3115]/90 border border-[#617D47]/60 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#E4EAD0]">
+            <div className="flex items-center gap-2">
+              <Clapperboard className="w-4 h-4 text-[#C5F04A] shrink-0" />
+              <span>
+                <strong className="text-white">Fila de Câmera:</strong> tudo que está aqui já foi aprovado e está pronto para gravar. Assim que terminar um vídeo, clique em <strong className="text-[#C5F04A]">Já gravei</strong>.
+              </span>
+            </div>
+          </div>
+
+          {toRecordItems.length > 1 && (
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setRecordCatFilter('all')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
+                  recordCatFilter === 'all'
+                    ? 'bg-[#263D1A] text-[#C5F04A]'
+                    : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
+                }`}
+              >
+                Todos para gravar ({toRecordItems.length})
+              </button>
+              {Array.from(new Set(toRecordItems.map((s) => s.category))).map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setRecordCatFilter(cat)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
+                    recordCatFilter === cat
+                      ? 'bg-[#263D1A] text-[#C5F04A]'
+                      : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {filteredRecord.length === 0 ? (
+            <LaceCard compact className="p-10 text-center space-y-3 max-w-lg mx-auto">
+              <div className="w-12 h-12 rounded-2xl bg-[#E6EAD2] flex items-center justify-center mx-auto">
+                <Video className="w-5 h-5 text-[#4A6D38]" />
+              </div>
+              <h3 className="font-editorial text-2xl text-[#1E2817]">
+                Nenhum roteiro aguardando gravação
+              </h3>
+              <p className="text-xs text-[#55614A] leading-relaxed">
+                Assim que você aprovar roteiros na aba Para Aprovar, eles aparecem automaticamente aqui prontos para ir para a câmera.
+              </p>
+              {stats.pending > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode('tinder')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold cursor-pointer"
+                >
+                  <Flame className="w-3.5 h-3.5 text-[#F8D08B]" />
+                  Ir para Para Aprovar ({stats.pending})
+                </button>
+              )}
+            </LaceCard>
+          ) : (
+            <div className="space-y-5">
+              {filteredRecord.map((item) => {
+                const currentNote = noteDrafts[item.id] ?? item.client_notes ?? '';
+                const cue = extractRecordingCue(item.body_text);
+                return (
+                  <LaceCard
+                    key={item.id}
+                    compact
+                    className="p-5 sm:p-6 space-y-4 ring-1 ring-[#7E9A46]/35"
+                  >
+                    <div id={`script-card-${item.id}`} className="space-y-3">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {item.code && (
+                            <span className="px-2.5 py-0.5 rounded bg-[#263D1A] text-[#FAF6EC] font-typewriter text-xs font-bold">
+                              {item.code}
+                            </span>
+                          )}
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#C8DF8A] text-[#1D3014] text-[11px] font-bold">
+                            Pronto para gravar
+                          </span>
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#EFEAD9] text-[#4E5A45] text-[11px] font-semibold">
+                            {item.category}
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={recordingBusyId === item.id}
+                          onClick={() => void handleMarkRecorded(item)}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-60 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                        >
+                          <CheckCircle2 className="w-4 h-4" />
+                          {recordingBusyId === item.id ? 'Salvando...' : 'Já gravei'}
+                        </button>
+                      </div>
+
+                      <h2 className="font-editorial text-2xl sm:text-[26px] text-[#1E2817] leading-snug">
+                        {item.title}
+                      </h2>
+
+                      {cue && (
+                        <div className="rounded-xl bg-[#EEF4DC] border border-[#C5D69E] px-4 py-2.5 text-xs text-[#1D3014] leading-relaxed">
+                          <span className="font-typewriter text-[10px] uppercase tracking-wider font-bold text-[#3D5B2B] block mb-0.5">
+                            Direção de cena & gravação
+                          </span>
+                          {cue}
+                        </div>
+                      )}
+
+                      {item.body_text && (
+                        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#DED5C2] max-h-[480px] overflow-y-auto shadow-inner">
+                          <FormattedScriptDoc
+                            bodyText={item.body_text}
+                            clientNotes={currentNote}
+                            enableLineComments
+                            onNotesChange={(next) =>
+                              setNoteDrafts((p) => ({ ...p, [item.id]: next }))
+                            }
+                            onSaveNotes={(next) => {
+                              void handleSaveNoteDirect(item.id, next);
+                            }}
+                          />
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {item.docs_url && (
+                            <a
+                              href={item.docs_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold"
+                            >
+                              Abrir no Google Docs
+                              <ExternalLink className="w-3.5 h-3.5 text-[#C5F04A]" />
+                            </a>
+                          )}
+                          {item.design_url && (
+                            <a
+                              href={item.design_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold"
+                            >
+                              Abrir Design
+                              <ExternalLink className="w-3.5 h-3.5 text-[#F8D08B]" />
+                            </a>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => void handleQuickDecision(item.id, 'adjust')}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold cursor-pointer"
+                        >
+                          <Pencil className="w-3 h-3" />
+                          Pedir ajuste antes de gravar
+                        </button>
+                      </div>
+                    </div>
+                  </LaceCard>
+                );
+              })}
+            </div>
+          )}
+        </div>
       ) : (
+        /* TAB 3: TODOS (ARQUIVO COMPLETO + POSTADOS) */
         <>
-          {/* Filter bar in List mode */}
           {scripts.length > 0 && (
             <div className="space-y-2">
               {!isAdsMode && (
@@ -594,8 +960,10 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                 {(
                   [
                     ['all', `Todos os status (${scripts.length})`],
-                    ['aprovacao', `Para aprovação (${stats.pending})`],
-                    ['aprovado', `Aprovados (${stats.approved})`],
+                    ['aprovacao', `Para aprovar (${stats.pending})`],
+                    ['aprovado', `Para gravar (${stats.approved})`],
+                    ['gravado', `Gravados (${stats.recorded})`],
+                    ['postado', `Postados (${stats.posted})`],
                     ['ajustar', `Para ajustar (${stats.adjust})`],
                     ['reprovado', `Reprovados (${stats.rejected})`],
                   ] as const
@@ -655,6 +1023,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                 const st = STATUS_META[item.status] || STATUS_META.em_producao;
                 const currentNote = noteDrafts[item.id] ?? item.client_notes ?? '';
                 const isOddLast = filtered.length % 2 === 1 && idx === filtered.length - 1;
+                const isHighlighted = focusScriptId === item.id;
 
                 return (
                   <LaceCard
@@ -662,9 +1031,9 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                     compact
                     className={`p-4 sm:p-5 flex flex-col justify-between gap-4 ${
                       isOddLast ? 'md:col-span-2 md:w-[calc(50%-0.625rem)] md:mx-auto w-full' : ''
-                    }`}
+                    } ${isHighlighted ? 'ring-2 ring-[#9E1F24]' : ''}`}
                   >
-                    <div className="space-y-3">
+                    <div id={`script-card-${item.id}`} className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {item.code && (
@@ -725,45 +1094,59 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                         </div>
                       )}
 
-                      {/* Quick Approve / Adjust / Reject buttons directly on list cards */}
-                      <div className="grid grid-cols-3 gap-1.5 pt-1">
+                      {/* Quick action bar */}
+                      {item.status !== 'postado' && (
+                        <div className="grid grid-cols-3 gap-1.5 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => void handleQuickDecision(item.id, 'approve')}
+                            className={`inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${
+                              item.status === 'aprovado'
+                                ? 'bg-[#263D1A] text-[#C5F04A] border-[#263D1A]'
+                                : 'bg-[#EEF4DC] hover:bg-[#DFEBBF] text-[#1D3014] border-[#C5D69E]'
+                            }`}
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                            Aprovar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleQuickDecision(item.id, 'adjust')}
+                            className={`inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${
+                              item.status === 'ajustar'
+                                ? 'bg-amber-600 text-white border-amber-600'
+                                : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200'
+                            }`}
+                          >
+                            <Pencil className="w-3 h-3" />
+                            Ajustar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleQuickDecision(item.id, 'reject')}
+                            className={`inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${
+                              item.status === 'reprovado'
+                                ? 'bg-[#9E1F24] text-white border-[#9E1F24]'
+                                : 'bg-[#FCE7E8] hover:bg-[#F7D3D5] text-[#8B181D] border-[#E6B3B6]'
+                            }`}
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            Reprovar
+                          </button>
+                        </div>
+                      )}
+
+                      {item.status === 'aprovado' && !isAdsMode && (
                         <button
                           type="button"
-                          onClick={() => void handleQuickDecision(item.id, 'approve')}
-                          className={`inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${
-                            item.status === 'aprovado'
-                              ? 'bg-[#263D1A] text-[#C5F04A] border-[#263D1A]'
-                              : 'bg-[#EEF4DC] hover:bg-[#DFEBBF] text-[#1D3014] border-[#C5D69E]'
-                          }`}
+                          disabled={recordingBusyId === item.id}
+                          onClick={() => void handleMarkRecorded(item)}
+                          className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold cursor-pointer"
                         >
-                          <Check className="w-3.5 h-3.5" />
-                          Aprovar
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          {recordingBusyId === item.id ? 'Salvando...' : 'Já gravei este vídeo'}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleQuickDecision(item.id, 'adjust')}
-                          className={`inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${
-                            item.status === 'ajustar'
-                              ? 'bg-amber-600 text-white border-amber-600'
-                              : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200'
-                          }`}
-                        >
-                          <Pencil className="w-3 h-3" />
-                          Ajustar
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleQuickDecision(item.id, 'reject')}
-                          className={`inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${
-                            item.status === 'reprovado'
-                              ? 'bg-[#9E1F24] text-white border-[#9E1F24]'
-                              : 'bg-[#FCE7E8] hover:bg-[#F7D3D5] text-[#8B181D] border-[#E6B3B6]'
-                          }`}
-                        >
-                          <X className="w-3.5 h-3.5" />
-                          Reprovar
-                        </button>
-                      </div>
+                      )}
 
                       {(item.docs_url || item.design_url) && (
                         <div className="flex flex-wrap gap-2">

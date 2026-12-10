@@ -276,12 +276,17 @@ create table if not exists public.scripts (
   design_url text not null default '',
   status text not null default 'em_producao' check (status in ('ideia', 'em_producao', 'aprovacao', 'aprovado', 'ajustar', 'reprovado', 'gravado', 'postado')),
   client_notes text not null default '',
+  docs_tab_id text,
+  clickup_task_id text,
+  remessa text,
+  global_number integer,
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
 create index if not exists scripts_client_id_idx on public.scripts (client_id, sort_order, id);
+create index if not exists scripts_client_docs_tab_idx on public.scripts (client_id, docs_tab_id) where docs_tab_id is not null;
 
 drop trigger if exists trg_scripts_updated_at on public.scripts;
 create trigger trg_scripts_updated_at
@@ -366,7 +371,7 @@ begin
     new.docs_url := old.docs_url;
     new.design_url := old.design_url;
     new.sort_order := old.sort_order;
-    if new.status not in ('aprovacao', 'aprovado', 'ajustar', 'reprovado') then
+    if new.status not in ('aprovacao', 'aprovado', 'ajustar', 'reprovado', 'gravado') then
       new.status := old.status;
     end if;
   end if;

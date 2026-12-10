@@ -68,11 +68,37 @@ export interface ScriptItem {
   body_text: string;
   docs_url: string;
   design_url?: string;
+  docs_tab_id?: string | null;
+  clickup_task_id?: string | null;
+  remessa?: string | null;
+  global_number?: number | null;
   status: ScriptStatus;
   client_notes: string;
   sort_order: number;
   created_at: string;
   updated_at: string;
+}
+
+export type NotificationSource = 'google_docs' | 'olhar_do_criador' | 'clickup' | 'sistema';
+export type NotificationEventType = 'comment' | 'status_change' | 'new_script';
+
+export interface NotificationItem {
+  id: number;
+  client_id: number;
+  script_id: number | null;
+  script_code: string;
+  script_title: string;
+  docs_url: string;
+  docs_tab_id: string;
+  source: NotificationSource;
+  event_type: NotificationEventType;
+  author_name: string;
+  quote_text: string;
+  message: string;
+  external_id: string | null;
+  synced_to_docs: boolean;
+  is_read: boolean;
+  created_at: string;
 }
 
 export type CurationStatus =
@@ -159,6 +185,7 @@ export interface ClientCollaborator {
 
 export type NavSection =
   | 'overview'
+  | 'notifications'
   | 'checklist'
   | 'project'
   | 'kickoff'
