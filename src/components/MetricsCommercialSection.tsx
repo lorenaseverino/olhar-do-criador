@@ -199,7 +199,7 @@ export const MetricsCommercialSection: React.FC<MetricsCommercialSectionProps> =
     if (authorFilter === 'lorena') {
       return metrics.filter((m) => m.authored_by.toLowerCase().includes('lorena'));
     }
-    return metrics.filter((m) => !m.authored_by.toLowerCase().includes('lorena (roteiro)'));
+    return metrics.filter((m) => !m.authored_by.toLowerCase().includes('lorena'));
   }, [metrics, authorFilter]);
 
   const openNewGoal = () => {
@@ -1199,7 +1199,7 @@ export const MetricsCommercialSection: React.FC<MetricsCommercialSectionProps> =
                   2. Gargalo está nos 3 primeiros segundos
                 </span>
                 <p className="text-xs text-[#3A4632] leading-relaxed">
-                  A média de pulados está em <strong>54,8%</strong> e 85% a 97% do alcance fica preso no Feed. Baixar pulados para <strong>&lt; 45%</strong> e cortar a duração para 60s a 90s destrava Aba Reels e Explorar.
+                  A média de pulados está em <strong>{formatPct(summary.avgSkip)}</strong> e, em 6 de 8 vídeos, mais de 85% do alcance fica preso no Feed. Baixar pulados para <strong>&lt; 45%</strong> e cortar a duração para 60s a 90s destrava Aba Reels e Explorar.
                 </p>
               </div>
 

@@ -876,3 +876,80 @@ alter table public.notifications enable row level security;
 revoke all on public.notifications from anon;
 grant select, insert, update, delete on public.notifications to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
+
+-- =====================================================================
+-- 9. MÉTRICAS DE CONTEÚDO (Reels / YouTube / Carrosséis / Anúncios)
+-- =====================================================================
+create table if not exists public.content_metrics (
+  id bigint generated always as identity primary key,
+  client_id text not null references public.clients(id) on delete cascade,
+  script_code text not null default '',
+  title text not null,
+  channel text not null default 'Reels',
+  editorial_line text not null default '',
+  authored_by text not null default '',
+  published_date text not null default '',
+  duration_label text not null default '',
+  views integer not null default 0,
+  viewers integer not null default 0,
+  avg_watch_seconds integer not null default 0,
+  skip_rate numeric(5,2),
+  likes integer not null default 0,
+  comments integer not null default 0,
+  reposts integer not null default 0,
+  shares integer not null default 0,
+  saves integer not null default 0,
+  profile_visits integer,
+  bio_link_clicks integer,
+  new_followers integer not null default 0,
+  feed_source_pct numeric(5,2),
+  diagnosis text not null default '',
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists content_metrics_client_sort_idx
+  on public.content_metrics (client_id, sort_order);
+
+drop trigger if exists trg_content_metrics_updated_at on public.content_metrics;
+create trigger trg_content_metrics_updated_at
+  before update on public.content_metrics
+  for each row execute function public.set_updated_at();
+
+alter table public.content_metrics enable row level security;
+revoke all on public.content_metrics from anon;
+grant select, insert, update, delete on public.content_metrics to authenticated;
+
+-- =====================================================================
+-- 10. METAS COMERCIAIS & KPIs
+-- =====================================================================
+create table if not exists public.commercial_goals (
+  id bigint generated always as identity primary key,
+  client_id text not null references public.clients(id) on delete cascade,
+  pillar text not null default 'comercial' check (pillar in ('comercial', 'alcance', 'posicionamento', 'producao')),
+  horizon text not null default 'Dezembro 2026',
+  title text not null,
+  current_value text not null default '',
+  target_value text not null default '',
+  progress_pct integer not null default 0 check (progress_pct >= 0 and progress_pct <= 100),
+  owner_label text not null default '',
+  notes text not null default '',
+  status text not null default 'em_andamento' check (status in ('em_andamento', 'atencao', 'atingida', 'planejada')),
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists commercial_goals_client_sort_idx
+  on public.commercial_goals (client_id, sort_order);
+
+drop trigger if exists trg_commercial_goals_updated_at on public.commercial_goals;
+create trigger trg_commercial_goals_updated_at
+  before update on public.commercial_goals
+  for each row execute function public.set_updated_at();
+
+alter table public.commercial_goals enable row level security;
+revoke all on public.commercial_goals from anon;
+grant select, insert, update, delete on public.commercial_goals to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
