@@ -276,7 +276,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
             : meta.sourceName || undefined,
         originTone: meta.lane === 'instagram' ? 'instagram' : 'media',
         body: item.summary,
-        extraLabel: isDiandra ? 'Conexão com Marca Pessoal' : 'Ângulo & tese',
+        extraLabel: isDiandra ? 'Lente Casa Vorus · Marca Pessoal' : 'Ângulo & tese',
         extraText: item.thesis,
         externalUrl: item.source_url,
         externalLabel:
@@ -889,7 +889,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                           }`}
                         >
                           <Sparkles className="w-3 h-3" />
-                          {isDiandra ? 'Conexão com marca pessoal' : 'Ângulo & tese'}
+                          {isDiandra ? 'Lente Casa Vorus · Marca Pessoal' : 'Ângulo & tese'}
                         </p>
                         <p className="text-xs text-[#F2EFE8] leading-relaxed whitespace-pre-wrap">
                           {item.thesis}
