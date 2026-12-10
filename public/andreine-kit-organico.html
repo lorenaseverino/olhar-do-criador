@@ -1,0 +1,2707 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <title>Kit Orgânico · Andreine Busnello | Olhar do Criador</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --paper-cream: #fbf8f1;
+      --paper-warm: #f3efe4;
+      --paper-desk: #f7f2e4;
+      --sage-border: #d4dac7;
+      --verde-1: #a4b05b;
+      --verde-2: #799349;
+      --verde-3: #4a6d38;
+      --verde-4: #263d1a;
+      --verde-deep: #1a2c12;
+      --lime: #c5f04a;
+      --ink: #182113;
+      --ink-soft: #33402a;
+      --ink-muted: #505c48;
+      --postit-yellow: #fbf1b8;
+      --postit-yellow-bd: #dfd07c;
+      --postit-sage: #e4eed8;
+      --postit-sage-bd: #bacd9f;
+      --postit-kraft: #f6e6d8;
+      --postit-kraft-bd: #dfc1a9;
+      --crimson: #8f2a22;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: #2f4521;
+      background-image:
+        linear-gradient(180deg, rgba(38, 61, 26, 0.34) 0%, rgba(45, 70, 31, 0.26) 45%, rgba(26, 44, 18, 0.44) 100%),
+        url('./textures/meadow-green-blur.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      padding: 20px 14px 64px;
+    }
+
+    .font-editorial { font-family: 'Newsreader', Georgia, serif; }
+    .font-hand { font-family: 'Caveat', cursive; }
+    .font-typewriter { font-family: 'Courier Prime', 'Courier New', monospace; }
+
+    /* Official Olhar do Criador doily lace card */
+    .lace-card {
+      position: relative;
+      border: 22px solid transparent;
+      border-image-source: url('./textures/doily-frame.png');
+      border-image-slice: 76 66 76 66 fill;
+      border-image-width: 36px 32px 36px 32px;
+      border-image-repeat: round;
+      filter: drop-shadow(0 12px 26px rgba(16, 28, 10, 0.28));
+    }
+
+    .lace-card-sm {
+      position: relative;
+      border: 18px solid transparent;
+      border-image-source: url('./textures/doily-frame.png');
+      border-image-slice: 76 66 76 66 fill;
+      border-image-width: 30px 26px 30px 26px;
+      border-image-repeat: round;
+      filter: drop-shadow(0 8px 18px rgba(16, 28, 10, 0.22));
+    }
+
+    .stitched-inner {
+      border: 1px dashed #c8d1b5;
+      background-color: rgba(244, 245, 236, 0.85);
+      border-radius: 14px;
+    }
+
+    .graph-surface {
+      background-color: var(--paper-desk);
+      background-image:
+        linear-gradient(to right, rgba(74, 109, 56, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(74, 109, 56, 0.11) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 1px solid #d8cfb8;
+      border-radius: 18px;
+      box-shadow: inset 0 2px 10px rgba(30, 40, 23, 0.05);
+    }
+
+    .label-tape {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 3px;
+      background: #1e2817;
+      color: #faf6ec;
+      font-family: 'Courier Prime', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Wax seal centered at top of main hero */
+    .wax-seal-wrap {
+      position: absolute;
+      top: -36px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 48px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Header & Gamification HUD */
+    .hero-top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #ded5c2;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      font-family: 'Courier Prime', monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .price-widget {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f2ece0;
+      border: 1px solid #d4cab4;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: var(--verde-4);
+    }
+
+    .price-widget input {
+      width: 92px;
+      border: 1px solid #b6c29d;
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--verde-4);
+      outline: none;
+    }
+    .price-widget input:focus {
+      border-color: var(--verde-3);
+      box-shadow: 0 0 0 2px rgba(74, 109, 56, 0.2);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.08;
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink-soft);
+      margin-top: 10px;
+    }
+
+    /* Gamification Progress Box */
+    .hud-box {
+      background: #f5f0e2;
+      border: 1px solid #d9cfb8;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .hud-xp {
+      font-family: 'Courier Prime', monospace;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--verde-3);
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e1dbc9;
+      overflow: hidden;
+      border: 1px solid #cfc7b2;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--verde-3), var(--verde-2), #9ec63b);
+      border-radius: 999px;
+      transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px dashed #c8c0ab;
+      background: rgba(255, 255, 255, 0.65);
+      color: #7c8573;
+      transition: all 260ms ease;
+    }
+
+    .badge-chip.unlocked {
+      background: #263d1a;
+      border: 1px solid #263d1a;
+      color: #c5f04a;
+      box-shadow: 0 3px 8px rgba(38, 61, 26, 0.22);
+      transform: translateY(-1px);
+    }
+
+    /* Main Tabs Navigation */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid rgba(250, 246, 236, 0.24);
+      background: rgba(26, 44, 18, 0.82);
+      backdrop-filter: blur(8px);
+      color: #e7edd9;
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 200ms ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 6px 14px rgba(10, 20, 6, 0.22);
+    }
+
+    .tab-btn:hover {
+      background: rgba(38, 61, 26, 0.94);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: var(--paper-cream);
+      color: var(--ink);
+      border-color: var(--lime);
+      box-shadow: 0 10px 24px rgba(10, 20, 6, 0.34), 0 0 0 2px rgba(197, 240, 74, 0.55);
+    }
+
+    .tab-kicker {
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.78;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tab-btn.active .tab-kicker {
+      color: var(--verde-3);
+      opacity: 1;
+      font-weight: 700;
+    }
+
+    .tab-label {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 220ms ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section typography inside lace cards */
+    .sec-pad { padding: 14px 16px; }
+    @media (min-width: 640px) { .sec-pad { padding: 22px 26px; } }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px dashed #d8ceb9;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .sec-title {
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.12;
+    }
+
+    .sec-desc {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      margin-top: 6px;
+      max-width: 660px;
+    }
+
+    /* Stepper trail for Aba 1 (5 blocks) */
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .step-postit {
+      appearance: none;
+      border: 1px solid #ddd2b4;
+      background: #fffdf6;
+      border-radius: 6px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 180ms ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 104px;
+      position: relative;
+      box-shadow: 0 3px 8px rgba(30, 40, 23, 0.08);
+    }
+
+    .step-postit:hover {
+      transform: translateY(-2px);
+      border-color: var(--verde-2);
+    }
+
+    .step-postit.selected {
+      background: var(--postit-yellow);
+      border-color: #c9b555;
+      box-shadow: 0 8px 18px rgba(30, 40, 23, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .step-postit.done {
+      border-top: 4px solid var(--verde-3);
+    }
+
+    .step-num {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Courier Prime', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--verde-3);
+    }
+
+    .step-check-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1.5px solid #b5bfa3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: transparent;
+      background: #fff;
+    }
+
+    .step-postit.done .step-check-dot {
+      background: var(--verde-3);
+      border-color: var(--verde-3);
+      color: #c5f04a;
+    }
+
+    .step-name {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .step-detail-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-detail-card p {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--ink-soft);
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bullet-list li {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #e0d8c3;
+      border-left: 4px solid var(--verde-3);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-soft);
+    }
+
+    .one-belief-box {
+      background: #263d1a;
+      color: #faf6ec;
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 6px 16px rgba(26, 44, 18, 0.22);
+    }
+
+    .one-belief-box .kicker {
+      font-family: 'Courier Prime', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-bottom: 6px;
+    }
+
+    .one-belief-box p {
+      color: #faf6ec;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 17px;
+      line-height: 1.48;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .pillar-postit {
+      border-radius: 4px;
+      padding: 14px;
+      box-shadow: 0 4px 10px rgba(30, 40, 23, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pillar-postit.y { background: var(--postit-yellow); border: 1px solid var(--postit-yellow-bd); transform: rotate(-0.7deg); }
+    .pillar-postit.g { background: var(--postit-sage); border: 1px solid var(--postit-sage-bd); transform: rotate(0.6deg); }
+    .pillar-postit.k { background: var(--postit-kraft); border: 1px solid var(--postit-kraft-bd); transform: rotate(-0.4deg); }
+    .pillar-postit:hover { transform: rotate(0deg) translateY(-2px); transition: transform 180ms ease; }
+
+    .pillar-postit h4 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 16px;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .pillar-postit p {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+
+    /* Interactive Objection Accordion */
+    .obj-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .obj-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid #d7ceb8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+
+    .obj-btn:hover { border-color: var(--verde-3); }
+
+    .obj-q {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--verde-4);
+    }
+
+    .obj-a {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #ddd4be;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-soft);
+    }
+
+    .obj-btn.open .obj-a { display: block; }
+
+    .two-paths {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .path-card {
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .path-card.worst {
+      background: #fbf2ee;
+      border: 1px solid #e4c5ba;
+      color: #4f251f;
+    }
+
+    .path-card.best {
+      background: #e8f1da;
+      border: 1px solid #bfd3a4;
+      color: #1f3414;
+    }
+
+    /* Mission toggle button */
+    .mission-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--verde-4);
+      background: #ffffff;
+      color: var(--verde-4);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+
+    .mission-btn:hover { background: #eef4e2; }
+
+    .mission-btn.done {
+      background: var(--verde-4);
+      color: var(--lime);
+      border-color: var(--verde-4);
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #cfc7b2;
+      background: #ffffff;
+      color: var(--verde-4);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+
+    .action-btn:hover { background: #f2ece0; border-color: var(--verde-3); }
+
+    .action-btn.primary {
+      background: var(--verde-4);
+      color: #faf6ec;
+      border-color: var(--verde-4);
+    }
+
+    .action-btn.primary:hover { background: #1d3014; }
+
+    .nota-lo {
+      background: #e6f4ea;
+      border: 1px solid #badac3;
+      border-left: 4px solid var(--verde-3);
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #1e3322;
+    }
+
+    /* Aba 2: Reels script & teleprompter */
+    .script-sheet {
+      background: #fffdf8;
+      border: 1px solid #ded5c2;
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 240ms ease;
+    }
+
+    .script-sheet p {
+      font-size: 15px;
+      line-height: 1.72;
+      color: var(--ink);
+    }
+
+    .script-sheet.teleprompter {
+      background: #162310;
+      border-color: #365226;
+      padding: 28px 26px;
+    }
+
+    .script-sheet.teleprompter p {
+      color: #faf6ec;
+      font-size: 20px;
+      line-height: 1.75;
+    }
+
+    .script-sheet.teleprompter strong { color: var(--lime); }
+
+    .mission-checklist {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .check-tile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #d9cfb8;
+      background: #faf6ec;
+      cursor: pointer;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 180ms ease;
+    }
+
+    .check-tile:hover { border-color: var(--verde-3); }
+
+    .check-tile.done {
+      background: #e7f2d6;
+      border-color: var(--verde-3);
+      color: var(--verde-4);
+    }
+
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid #96a47e;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #fff;
+      color: transparent;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .check-tile.done .check-box {
+      background: var(--verde-4);
+      border-color: var(--verde-4);
+      color: var(--lime);
+    }
+
+    /* Aba 3: STORIES + INTERACTIVE SMARTPHONE MOCKUP */
+    .pairing-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pair-pill {
+      appearance: none;
+      border: 1px solid #d4cab4;
+      background: #ffffff;
+      color: var(--ink-soft);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 160ms ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pair-pill:hover { border-color: var(--verde-3); background: #f5f2e6; }
+
+    .pair-pill.active {
+      background: var(--verde-4);
+      color: #faf6ec;
+      border-color: var(--verde-4);
+      box-shadow: 0 4px 10px rgba(38, 61, 26, 0.24);
+    }
+
+    .pair-pill .pill-tag {
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(74, 109, 56, 0.14);
+      color: var(--verde-4);
+    }
+
+    .pair-pill.active .pill-tag {
+      background: rgba(197, 240, 74, 0.22);
+      color: var(--lime);
+    }
+
+    .stories-studio {
+      display: grid;
+      grid-template-columns: 336px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Smartphone Frame */
+    .phone-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .iphone-bezel {
+      width: 318px;
+      height: 618px;
+      background: linear-gradient(145deg, #252824, #111310);
+      border-radius: 46px;
+      padding: 11px;
+      box-shadow:
+        0 24px 48px rgba(14, 24, 10, 0.42),
+        0 0 0 2px #42493e,
+        inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      position: relative;
+      user-select: none;
+    }
+
+    .iphone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 36px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #1f2b1a;
+      color: #ffffff;
+    }
+
+    /* Scene backgrounds inside the phone */
+    .scene-mesa {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(251, 241, 184, 0.28), transparent 55%),
+        linear-gradient(160deg, #3a4f2c 0%, #24351b 55%, #192412 100%);
+    }
+    .scene-camera {
+      background:
+        radial-gradient(circle at 50% 24%, rgba(235, 224, 198, 0.24), transparent 52%),
+        linear-gradient(175deg, #4b5542 0%, #2e3827 58%, #1a2116 100%);
+    }
+    .scene-estante {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(164, 176, 91, 0.14) 0px,
+          rgba(164, 176, 91, 0.14) 18px,
+          rgba(122, 45, 36, 0.18) 18px,
+          rgba(122, 45, 36, 0.18) 38px,
+          rgba(38, 61, 26, 0.28) 38px,
+          rgba(38, 61, 26, 0.28) 62px
+        ),
+        linear-gradient(180deg, #2b3822 0%, #192214 100%);
+    }
+    .scene-neutro {
+      background: linear-gradient(165deg, #f5efe0 0%, #e7dec8 100%);
+      color: #182113;
+    }
+    .scene-repost {
+      background: linear-gradient(165deg, #273720 0%, #182214 100%);
+    }
+    .scene-indicacao {
+      background: linear-gradient(165deg, #3b4b31 0%, #212e1a 100%);
+    }
+
+    .dynamic-island {
+      width: 84px;
+      height: 22px;
+      background: #090a08;
+      border-radius: 999px;
+      margin: 8px auto 0;
+      position: relative;
+      z-index: 15;
+    }
+
+    .ig-top {
+      padding: 8px 12px 6px;
+      position: relative;
+      z-index: 15;
+    }
+
+    .ig-bars {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 9px;
+    }
+
+    .ig-bar {
+      flex: 1;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.34);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .scene-neutro .ig-bar { background: rgba(24, 33, 19, 0.2); }
+    .ig-bar.seen { background: #ffffff; }
+    .ig-bar.current { background: var(--lime); }
+    .scene-neutro .ig-bar.seen { background: var(--verde-4); }
+    .scene-neutro .ig-bar.current { background: var(--verde-3); }
+
+    .ig-user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ig-user {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .ig-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #c5f04a, #4a6d38);
+      color: #182113;
+      font-family: 'Newsreader', serif;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #fff;
+    }
+
+    .ig-badge-slide {
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.34);
+      color: #fff;
+    }
+
+    .scene-neutro .ig-badge-slide {
+      background: rgba(38, 61, 26, 0.14);
+      color: var(--verde-4);
+    }
+
+    /* Tap zones left/right */
+    .tap-left, .tap-right {
+      position: absolute;
+      top: 72px;
+      bottom: 64px;
+      z-index: 5;
+      cursor: pointer;
+    }
+    .tap-left { left: 0; width: 30%; }
+    .tap-right { right: 0; width: 30%; }
+
+    /* Story canvas content */
+    .ig-body {
+      flex: 1;
+      padding: 10px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 11px;
+      position: relative;
+      z-index: 10;
+      overflow-y: auto;
+    }
+
+    .ig-cue-pill {
+      align-self: center;
+      font-family: 'Courier Prime', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.36);
+      color: #e6f0d0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      text-align: center;
+    }
+
+    .scene-neutro .ig-cue-pill {
+      background: rgba(38, 61, 26, 0.1);
+      color: var(--verde-4);
+      border-color: rgba(38, 61, 26, 0.2);
+    }
+
+    .ig-text-bubble {
+      background: rgba(251, 248, 241, 0.96);
+      color: #182113;
+      border-radius: 14px;
+      padding: 12px 13px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .ig-repost-card {
+      background: rgba(20, 29, 16, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: #faf6ec;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ig-repost-card small {
+      font-family: 'Courier Prime', monospace;
+      font-size: 9.5px;
+      color: var(--lime);
+      text-transform: uppercase;
+    }
+
+    .ig-repost-card strong {
+      font-family: 'Newsreader', serif;
+      font-size: 14.5px;
+      line-height: 1.2;
+    }
+
+    .ig-mini-postits {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .ig-mini-note {
+      border-radius: 3px;
+      padding: 7px 6px;
+      font-family: 'Caveat', cursive;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #182113;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Interactive Poll Sticker */
+    .ig-poll {
+      background: #ffffff;
+      color: #182113;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .ig-poll-q {
+      background: #1e2817;
+      color: #faf6ec;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 7px 10px;
+      text-align: center;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-family: 'Courier Prime', monospace;
+    }
+
+    .ig-poll-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+    }
+
+    .ig-poll-opt {
+      width: 100%;
+      border: 1px solid #dde3d2;
+      background: #f6f8f2;
+      color: #182113;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 160ms ease;
+    }
+
+    .ig-poll-opt:hover { background: #ebf3de; border-color: var(--verde-3); }
+    .ig-poll-opt.voted { background: var(--verde-4); color: var(--lime); border-color: var(--verde-4); }
+
+    /* Interactive Question Box Sticker */
+    .ig-qbox {
+      background: #ffffff;
+      color: #182113;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .ig-qbox-head {
+      background: #263d1a;
+      color: #faf6ec;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 10px 12px;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .ig-qbox-input {
+      padding: 10px 12px;
+      font-size: 11px;
+      color: #7c8675;
+      text-align: center;
+      background: #f9faf6;
+    }
+
+    /* Instagram Link Sticker */
+    .ig-link-sticker {
+      align-self: center;
+      background: #ffffff;
+      color: #0b5ed7;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ig-footer {
+      padding: 8px 14px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 15;
+    }
+
+    .ig-reply-bar {
+      flex: 1;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 99px;
+      padding: 6px 12px;
+      font-size: 11px;
+      opacity: 0.72;
+    }
+
+    .scene-neutro .ig-reply-bar {
+      border-color: rgba(24, 33, 19, 0.25);
+      color: #33402a;
+    }
+
+    .phone-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .story-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .variant-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f3eee0;
+      border: 1px solid #dcd3bd;
+    }
+
+    .variant-chip {
+      border: 1px solid #c9c0a8;
+      background: #fff;
+      color: var(--ink-soft);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .variant-chip.active {
+      background: var(--verde-3);
+      color: #faf6ec;
+      border-color: var(--verde-3);
+    }
+
+    /* Aba 4: Falas-coringa + Estante */
+    .coringa-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .coringa-card {
+      background: #fffdf7;
+      border: 1px solid #dcd2bc;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 10px rgba(30, 40, 23, 0.06);
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .book-card {
+      background: #faf6ec;
+      border: 1px solid #ddd3bd;
+      border-left: 5px solid var(--verde-4);
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .book-tag {
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--verde-3);
+      text-transform: uppercase;
+    }
+
+    .book-card h4 {
+      font-family: 'Newsreader', serif;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .book-card p {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e2817;
+      color: #faf6ec;
+      border: 1px solid var(--lime);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 240ms ease;
+      z-index: 999;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Mini Post-it Confetti Celebration */
+    .confetti-piece {
+      position: fixed;
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 1000;
+      animation: confettiFall 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.7); opacity: 0; }
+    }
+
+    .footer-bar {
+      text-align: center;
+      color: rgba(250, 246, 236, 0.82);
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .footer-bar button {
+      background: transparent;
+      border: 1px solid rgba(250, 246, 236, 0.35);
+      color: #faf6ec;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .footer-bar button:hover { background: rgba(255, 255, 255, 0.12); }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .tabs-bar { grid-template-columns: repeat(2, 1fr); }
+      .stepper-grid { grid-template-columns: repeat(2, 1fr); }
+      .pillars-grid, .coringa-grid, .mission-checklist { grid-template-columns: 1fr; }
+      .stories-studio { grid-template-columns: 1fr; }
+      .phone-column { position: static; }
+      .two-paths, .books-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- HERO + GAMIFICATION HUD -->
+    <section class="lace-card">
+      <!-- Olive Wax Seal SVG -->
+      <div class="wax-seal-wrap" aria-hidden="true">
+        <svg viewBox="0 0 80 80" style="width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.25))">
+          <defs>
+            <radialGradient id="waxGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#94A458" />
+              <stop offset="55%" stop-color="#6B7E3C" />
+              <stop offset="100%" stop-color="#465726" />
+            </radialGradient>
+          </defs>
+          <path d="M41 5 C53 4 64 11 71 21 C77 31 76 46 71 57 C65 68 54 75 41 75 C28 76 15 70 9 58 C3 46 5 31 11 20 C17 10 29 6 41 5 Z" fill="url(#waxGrad)" />
+          <circle cx="40" cy="40" r="25" fill="none" stroke="#4A5B28" stroke-width="2.4" opacity="0.7" />
+          <circle cx="40" cy="40" r="22" fill="none" stroke="#B3C275" stroke-width="0.9" opacity="0.55" />
+          <text x="40" y="45" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="600" fill="#2A3A15">AB</text>
+        </svg>
+      </div>
+
+      <div class="sec-pad">
+        <div class="hero-top-meta">
+          <span>Olhar do Criador · Entrega Exclusiva para Andreine Busnello (@andreinebusnello)</span>
+          <label class="price-widget" title="Mude o valor e todos os roteiros e telas de Stories atualizam automaticamente!">
+            <span>Valor do curso:</span>
+            <input id="coursePriceInput" type="text" value="R$ 49,90" aria-label="Valor do curso" />
+          </label>
+        </div>
+
+        <div class="hero-grid">
+          <div>
+            <p class="font-hand" style="font-size:24px;color:var(--verde-3);line-height:1;">
+              Kit orgânico interativo · por Lorena Severino
+            </p>
+            <h1 class="font-editorial hero-title">
+              Descomplicando com Post-its
+            </h1>
+            <p class="hero-sub">
+              Organizei tudo o que construímos para você vender o seu curso no orgânico sem complicação: a estrutura de 5 passos para aulas, o roteiro pronto do pronunciamento no Reels, as falas-coringa e um estúdio de <strong>Stories no celular</strong> para testar cada tela antes de gravar.
+            </p>
+          </div>
+
+          <!-- Gamified Progress HUD -->
+          <div class="hud-box">
+            <div class="hud-header">
+              <span class="label-tape">Etiquetadora · Progresso</span>
+              <span class="hud-xp" id="hudScoreText">0 / 15 missões · 0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="hudProgressBar"></div>
+            </div>
+            <div class="badges-row" id="badgesRow">
+              <span class="badge-chip" data-badge="aulas">★ Mestra da Aula</span>
+              <span class="badge-chip" data-badge="reels">★ Quem Me Conhece Sabe</span>
+              <span class="badge-chip" data-badge="stories">★ Bastidor Ativo</span>
+              <span class="badge-chip" data-badge="coringa">★ Ponte Natural</span>
+              <span class="badge-chip" data-badge="master">✦ Gavetas 100%</span>
+            </div>
+            <p id="hudMessage" style="font-size:12px;color:var(--ink-muted);line-height:1.45;">
+              Vá marcando cada bloco conforme aplicar na prática. Seu progresso fica salvo automaticamente neste aparelho.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 MAIN INTERACTIVE TABS -->
+    <nav class="tabs-bar" role="tablist" aria-label="Seções do Kit Orgânico">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="aulas">
+        <span class="tab-kicker"><span>Aba 01</span><span id="count-aulas">0/5</span></span>
+        <span class="tab-label">Como vender nas aulas</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="reels">
+        <span class="tab-kicker"><span>Aba 02</span><span id="count-reels">0/3</span></span>
+        <span class="tab-label">Reels de anúncio</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="stories">
+        <span class="tab-kicker"><span>Aba 03 · Celular</span><span id="count-stories">0/4</span></span>
+        <span class="tab-label">Stories prontos</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="coringas">
+        <span class="tab-kicker"><span>Aba 04</span><span id="count-coringas">0/3</span></span>
+        <span class="tab-label">Falas-coringa &amp; Estante</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- ABA 1: COMO VENDER NAS AULAS (5 PASSOS INTERATIVOS)       -->
+    <!-- ========================================================= -->
+    <section id="panel-aulas" class="tab-panel active">
+      <div class="lace-card">
+        <div class="sec-pad">
+          <div class="sec-head">
+            <div>
+              <p class="font-hand" style="font-size:22px;color:var(--verde-3);line-height:1;">
+                Estrutura em 5 movimentos · para aulas, lives e Riverside
+              </p>
+              <h2 class="font-editorial sec-title">Como vender nas aulas?</h2>
+              <p class="sec-desc">
+                Como especialista, você já sabe de cor e salteado como ajudar as pessoas que chegam até a descomplicação. Aqui estão os 5 blocos para saber o que encaixar no começo, meio e fim para a venda acontecer de forma natural. Clique em cada post-it abaixo para explorar:
+              </p>
+            </div>
+          </div>
+
+          <!-- 5-step interactive Post-it stepper -->
+          <div class="stepper-grid" id="aulaStepper"></div>
+
+          <!-- Active step details on graph-paper desk -->
+          <div class="graph-surface step-detail-card" id="aulaDetailCard"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 2: REELS PARA ANUNCIAR O CURSO                        -->
+    <!-- ========================================================= -->
+    <section id="panel-reels" class="tab-panel">
+      <div class="lace-card">
+        <div class="sec-pad">
+          <div class="sec-head">
+            <div>
+              <p class="font-hand" style="font-size:22px;color:var(--verde-3);line-height:1;">
+                Estilo pronunciamento de camiseta branca · "Quem me conhece sabe"
+              </p>
+              <h2 class="font-editorial sec-title">Reels para anunciar o curso em si</h2>
+              <p class="sec-desc">
+                Gravar em frente à nossa querida estante de livros (ou usando o seu fundo neutro novo de tecido), segurando um bloquinho de post-its na mão. Tela cheia no Riverside ou Edits, para modular a experiência da aula já. A ideia aqui é parecer que você está fazendo um pronunciamento daquele estilo de colocar camiseta branca e falar: "Quem me conhece sabe", de maneira engraçada, leve e criativa.
+              </p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="action-btn" id="toggleTeleprompterBtn">
+                Modo teleprompter
+              </button>
+              <button type="button" class="action-btn primary" id="copyReelsScriptBtn">
+                Copiar roteiro
+              </button>
+            </div>
+          </div>
+
+          <div class="script-sheet" id="reelsScriptSheet">
+            <p><strong>Quem me conhece, sabe.</strong></p>
+            <p>Acabou de ir ao ar o <strong>Descomplicando com Post-its</strong>.</p>
+            <p>E já vou avisando logo de cara: eu não saí colando papelzinho colorido na parede porque achei bonito no Pinterest. Quem me conhece sabe que eu tenho mais de 500 livros nessa estante e que eu gosto de entender <strong>por que</strong> uma ferramenta funciona no cérebro antes de ensinar alguém a usar.</p>
+            <p>Existe um conceito na ciência cognitiva chamado <strong>mente estendida</strong>, popularizado no livro <em>The Extended Mind</em>, da Annie Murphy Paul. A lógica é direta: a nossa memória de trabalho é pequena. Quando você tenta segurar tarefas, projetos, decisões e preocupações tudo dentro do mesmo crânio, a cabeça congestiona e você empaca.</p>
+            <p>O post-it resolve isso porque tem limite físico, fica diante dos seus olhos e tira o peso do perfeccionismo: mudou de ideia, você descola e troca de lugar em 2 segundos.</p>
+            <p>Dentro do <strong>Descomplicando com Post-its</strong>, eu reuni mais de 20 ferramentas práticas que eu uso nos meus atendimentos individuais (inclusive com clientes de mente acelerada e TDAH), em aulas curtas, direto ao ponto e com os mapas de apoio prontos para você consultar na hora.</p>
+            <p>Tem ferramenta para esvaziar a cabeça antes de dormir usando o Efeito Zeigarnik, tem a técnica do <em>Sim e Não</em> para descomplicar escolhas difíceis, tem a minha adaptação dos <em>7 Chapéus</em> em cima do método clássico de Edward de Bono para tirar projetos da gaveta e tem até a <em>Escala da Tragédia</em> para os dias em que a ansiedade tenta mandar na sua rotina.</p>
+            <p>Tudo isso por <strong class="dyn-price">R$ 49,90</strong> em pagamento único, justamente para ser uma porta de entrada leve e sem desculpa para você testar o meu método na prática ainda esta semana.</p>
+            <p>O link está aqui na minha bio. Clica lá, dá uma olhada em tudo o que entra e bora descomplicar!</p>
+          </div>
+
+          <div class="nota-lo" style="margin-top:16px;">
+            <strong>Nota da Lô:</strong> repare que você não recita os 5 módulos inteiros. Citar só 4 nomes curiosos junto com referências de peso (<em>Annie Murphy Paul</em>, <em>Edward de Bono</em>, <em>Zeigarnik</em>) passa muito mais autoridade e deixa quem assiste querendo clicar para ver o resto.
+          </div>
+
+          <!-- Ready Caption Box -->
+          <div class="stitched-inner" style="padding:18px 20px;margin-top:18px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+              <div>
+                <span class="label-tape">Legenda pronta para o feed</span>
+              </div>
+              <button type="button" class="action-btn primary" id="copyReelsCaptionBtn">
+                Copiar legenda + hashtags
+              </button>
+            </div>
+            <div id="reelsCaptionText" style="font-size:13.5px;line-height:1.68;color:var(--ink-soft);display:flex;flex-direction:column;gap:10px;">
+              <p>Ele finalmente saiu do papel: o <strong>Descomplicando com Post-its</strong> já está no ar.</p>
+              <p>Criei este curso para ser a porta de entrada mais prática e acessível do meu trabalho, usando ciência cognitiva (<em>The Extended Mind</em>, Efeito Zeigarnik, economia comportamental) aplicada a um simples bloquinho de papel.</p>
+              <p>Em aulas curtas, sem enrolação e com diagramas prontos para aplicar na hora, você recebe mais de 20 ferramentas práticas para esvaziar a cabeça quando ela não desliga à noite (o <em>Gancho</em> e o <em>Estacionamento de Ideias</em>), resolver decisões que ficam dando voltas há semanas (<em>Sim e Não</em> e <em>Anjo e Demônio</em>), montar uma rotina que aguenta o dia a dia sem depender de aplicativos complexos (<em>Mapa do Tesouro</em>) e tirar projetos da gaveta acalmando o sabotador (<em>7 Chapéus</em>, <em>Escala da Tragédia</em> e <em>Monte das Conquistas</em>).</p>
+              <p>Acesso completo + 3 ferramentas bônus + mapas de apoio por <strong class="dyn-price">R$ 49,90</strong> (pagamento único, 7 dias de garantia). O link está na bio. Bora descomplicar!</p>
+              <p style="font-family:'Courier Prime',monospace;font-size:12px;color:var(--verde-3);">#descomplicandocompostits #especialistaemdescomplicar #organizacaomental #inteligenciaartesanal #produtividade</p>
+            </div>
+          </div>
+
+          <!-- Gamified Reels Checklist -->
+          <div class="mission-checklist">
+            <button type="button" class="check-tile" data-mission="reel-gravar">
+              <span class="check-box">✓</span>
+              <span>Gravar o pronunciamento na estante</span>
+            </button>
+            <button type="button" class="check-tile" data-mission="reel-postar">
+              <span class="check-box">✓</span>
+              <span>Publicar o Reels com a legenda</span>
+            </button>
+            <button type="button" class="check-tile" data-mission="reel-stories">
+              <span class="check-box">✓</span>
+              <span>Subir a Sequência 1 de Stories 1h depois</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 3: STORIES NO CELULAR (MOCKUP INTERATIVO)             -->
+    <!-- ========================================================= -->
+    <section id="panel-stories" class="tab-panel">
+      <div class="lace-card">
+        <div class="sec-pad">
+          <div class="sec-head">
+            <div>
+              <p class="font-hand" style="font-size:22px;color:var(--verde-3);line-height:1;">
+                Pareamento pronto com a sua planilha · clique no post do dia
+              </p>
+              <h2 class="font-editorial sec-title">Estúdio de Stories no celular</h2>
+              <p class="sec-desc">
+                Escolha abaixo o que saiu hoje no feed ou no YouTube: o celular carrega na hora a sequência certa, tela por tela. Você pode clicar nas laterais da tela do celular (ou nas setas) para passar os Stories, testar as enquetes e copiar o texto de cada tela.
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive Pairing Trigger Bar -->
+          <div style="margin-bottom:8px;font-family:'Courier Prime',monospace;font-size:11px;font-weight:700;color:var(--verde-3);text-transform:uppercase;">
+            O que saiu hoje no feed / YouTube?
+          </div>
+          <div class="pairing-pills" id="pairingPills"></div>
+
+          <!-- 2-Column Studio: Left Smartphone Mockup + Right Direction Panel -->
+          <div class="stories-studio">
+            <!-- Left: Realistic Interactive Smartphone -->
+            <div class="phone-column">
+              <div class="iphone-bezel">
+                <div class="iphone-screen scene-mesa" id="iphoneScreen">
+                  <div class="dynamic-island"></div>
+
+                  <div class="ig-top">
+                    <div class="ig-bars" id="igBars"></div>
+                    <div class="ig-user-row">
+                      <div class="ig-user">
+                        <span class="ig-avatar">AB</span>
+                        <span>andreinebusnello</span>
+                        <span style="opacity:0.65;font-weight:400;font-size:10.5px;">agora</span>
+                      </div>
+                      <span class="ig-badge-slide" id="igSlideCounter">1/6</span>
+                    </div>
+                  </div>
+
+                  <div class="tap-left" id="tapLeft" title="Tela anterior"></div>
+                  <div class="tap-right" id="tapRight" title="Próxima tela"></div>
+
+                  <div class="ig-body" id="igBody"></div>
+
+                  <div class="ig-footer">
+                    <div class="ig-reply-bar">Enviar mensagem...</div>
+                    <span style="font-size:16px;opacity:0.85;">♡</span>
+                    <span style="font-size:15px;opacity:0.85;">➤</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="phone-nav">
+                <button type="button" class="action-btn" id="prevSlideBtn">◀ Anterior</button>
+                <span id="phoneNavLabel" class="font-typewriter" style="font-size:12px;font-weight:700;color:var(--verde-4);">Tela 1 de 6</span>
+                <button type="button" class="action-btn primary" id="nextSlideBtn">Próxima ▶</button>
+              </div>
+            </div>
+
+            <!-- Right: Execution Guide & Controls -->
+            <div class="story-panel">
+              <div class="graph-surface" style="padding:18px 20px;display:flex;flex-direction:column;gap:14px;">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                  <span class="label-tape" id="seqTagLabel">Sequência 1 · 6 telas</span>
+                  <span id="seqTimingBadge" style="font-size:11.5px;font-weight:700;color:var(--verde-3);background:#e7f1d6;padding:4px 10px;border-radius:99px;">
+                    Timing: No mesmo dia, 1h após o Reel
+                  </span>
+                </div>
+
+                <div>
+                  <h3 class="font-editorial" id="seqTitleHeading" style="font-size:24px;color:var(--ink);line-height:1.2;"></h3>
+                  <p id="seqIntroText" style="font-size:13.5px;line-height:1.6;color:var(--ink-soft);margin-top:6px;"></p>
+                </div>
+
+                <!-- Contextual variant switcher (Seq 2 feed openings / Seq 3 caixinha answers / Seq 4 client name) -->
+                <div id="storyVariantBox" style="display:none;"></div>
+
+                <!-- Current Frame Direction -->
+                <div style="background:#ffffff;border:1px solid #ddd3bd;border-radius:14px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span id="frameTitleLabel" style="font-weight:700;font-size:14px;color:var(--verde-4);"></span>
+                    <button type="button" class="action-btn" id="copySlideTextBtn" style="padding:6px 10px;font-size:11.5px;">
+                      Copiar texto da tela
+                    </button>
+                  </div>
+                  <p id="frameDirectionText" style="font-size:13.5px;line-height:1.62;color:var(--ink-soft);"></p>
+                  <div id="frameCopyPreview" style="background:#f7f3e8;border-left:3px solid var(--verde-3);padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.55;color:var(--ink);"></div>
+                </div>
+
+                <!-- Lô's strategic tip for the sequence -->
+                <div class="nota-lo" id="seqTipBox"></div>
+
+                <!-- Gamified Mark Sequence Done -->
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-top:4px;">
+                  <button type="button" class="mission-btn" id="markSeqDoneBtn">
+                    <span id="markSeqDoneIcon">○</span>
+                    <span id="markSeqDoneText">Marcar esta sequência como feita</span>
+                  </button>
+                  <span style="font-family:'Courier Prime',monospace;font-size:11px;color:var(--ink-muted);">
+                    Dica: clique nas barrinhas do topo do celular para pular telas
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 4: FALAS-CORINGA & ESTANTE DE BOLSO                   -->
+    <!-- ========================================================= -->
+    <section id="panel-coringas" class="tab-panel">
+      <div class="lace-card">
+        <div class="sec-pad">
+          <div class="sec-head">
+            <div>
+              <p class="font-hand" style="font-size:22px;color:var(--verde-3);line-height:1;">
+                Pontes naturais de 20 segundos · Papo de Quinta e Reels
+              </p>
+              <h2 class="font-editorial sec-title">Falas-coringa até março</h2>
+              <p class="sec-desc">
+                No <em>Papo de Quinta</em> no YouTube ou nos Reels, não precisa fazer um vídeo inteiro de venda toda semana: funciona muito melhor encaixar uma ponte natural de 20 segundos quando o tema puxar uma destas situações.
+              </p>
+            </div>
+          </div>
+
+          <div class="coringa-grid">
+            <div class="coringa-card">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <span class="label-tape">Tema 01 · Indecisão</span>
+                <h3 class="font-editorial" style="font-size:20px;color:var(--ink);">Estudo de Shane Frederick (2009)</h3>
+                <p style="font-size:13.5px;line-height:1.62;color:var(--ink-soft);">
+                  Quando o assunto cair em indecisão, puxe o estudo de 2009 de Shane Frederick e diga:
+                </p>
+                <div style="background:#f7f2e4;border-left:3px solid var(--verde-3);padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.58;font-style:italic;" id="coringa-text-1">
+                  "Sempre que um cliente empaca numa escolha, eu puxo uma ferramenta do Descomplicando com Post-its em que a gente escreve fisicamente o lado do NÃO no papel. Quando você enxerga o custo de oportunidade na frente, a decisão anda em minutos. O link fica sempre na bio..."
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
+                <button type="button" class="action-btn copy-coringa-btn" data-target="coringa-text-1">Copiar fala</button>
+                <button type="button" class="check-tile" data-mission="coringa-1" style="padding:7px 10px;font-size:12px;">
+                  <span class="check-box">✓</span><span>Já usei</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="coringa-card">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <span class="label-tape">Tema 02 · Mente acelerada</span>
+                <h3 class="font-editorial" style="font-size:20px;color:var(--ink);">TDAH, insônia e excesso de abas</h3>
+                <p style="font-size:13.5px;line-height:1.62;color:var(--ink-soft);">
+                  Se surgir conversa sobre mente acelerada, TDAH ou insônia, puxe as duas técnicas de 3 minutos do módulo 1:
+                </p>
+                <div style="background:#f7f2e4;border-left:3px solid var(--verde-3);padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.58;font-style:italic;" id="coringa-text-2">
+                  "No módulo 1 do Descomplicando com Post-its eu ensino o Gancho na cabeceira antes de dormir (usando o Efeito Zeigarnik para a mente desligar o alerta) e a Técnica do 'Já Volto' para capturar uma ideia urgente em 5 segundos sem abandonar o foco do trabalho."
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
+                <button type="button" class="action-btn copy-coringa-btn" data-target="coringa-text-2">Copiar fala</button>
+                <button type="button" class="check-tile" data-mission="coringa-2" style="padding:7px 10px;font-size:12px;">
+                  <span class="check-box">✓</span><span>Já usei</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="coringa-card">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <span class="label-tape">Tema 03 · Rotina e celular</span>
+                <h3 class="font-editorial" style="font-size:20px;color:var(--ink);">Mapa do Tesouro e bloqueios físicos</h3>
+                <p style="font-size:13.5px;line-height:1.62;color:var(--ink-soft);">
+                  Se o papo for sobre rotina que desaba ou celular roubando atenção, mostre um pedaço de dentro da plataforma:
+                </p>
+                <div style="background:#f7f2e4;border-left:3px solid var(--verde-3);padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.58;font-style:italic;" id="coringa-text-3">
+                  "Lá no Descomplicando com Post-its tem um módulo inteiro de rotina sem atrito: do Mapa do Tesouro até bloqueios físicos com post-it no celular e no controle da TV para quebrar o piloto automático sem depender de força de vontade."
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
+                <button type="button" class="action-btn copy-coringa-btn" data-target="coringa-text-3">Copiar fala</button>
+                <button type="button" class="check-tile" data-mission="coringa-3" style="padding:7px 10px;font-size:12px;">
+                  <span class="check-box">✓</span><span>Já usei</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pocket Scientific Bookshelf -->
+          <div style="margin-top:26px;padding-top:20px;border-top:1px dashed #d8ceb9;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px;">
+              <div>
+                <p class="font-hand" style="font-size:21px;color:var(--verde-3);line-height:1;">
+                  Catalogada por assunto, nunca por cor!
+                </p>
+                <h3 class="font-editorial" style="font-size:26px;color:var(--ink);">
+                  Cola científica de bolso para suas aulas
+                </h3>
+              </div>
+              <span class="label-tape">8 âncoras do kit</span>
+            </div>
+
+            <div class="books-grid">
+              <div class="book-card">
+                <span class="book-tag">Mente estendida · Introdução &amp; Reels</span>
+                <h4>Andy Clark &amp; David Chalmers (1998) / Annie Murphy Paul (2021)</h4>
+                <p><em>The Extended Mind</em>: pensar fora do crânio usando o espaço físico (<em>cognitive offloading</em>) alivia a memória de trabalho e melhora decisões.</p>
+              </div>
+              <div class="book-card">
+                <span class="book-tag">Escrita à mão · Contraponto a apps</span>
+                <h4>Pam Mueller &amp; Daniel Oppenheimer (2014)</h4>
+                <p>Estudo de Princeton (<em>Psychological Science</em>): escrever à mão obriga o cérebro a sintetizar em profundidade, enquanto digitar favorece registro mecânico.</p>
+              </div>
+              <div class="book-card">
+                <span class="book-tag">Telas e atenção · Aulas de foco</span>
+                <h4>Michel Desmurget (2019)</h4>
+                <p><em>A Fábrica de Cretinos Digitais</em>: o excesso de telas enfraquece atenção, leitura profunda e escrita.</p>
+              </div>
+              <div class="book-card">
+                <span class="book-tag">Esvaziar a mente · Módulo 1</span>
+                <h4>David Allen (2001)</h4>
+                <p><em>A Arte de Fazer Acontecer</em>: "A sua mente é para ter ideias, não para guardá-las."</p>
+              </div>
+              <div class="book-card">
+                <span class="book-tag">Decisões · Ferramenta Sim e Não</span>
+                <h4>Shane Frederick et al. (2009)</h4>
+                <p><em>Opportunity Cost Neglect</em> (<em>Journal of Consumer Research</em>): raramente pensamos sozinhos no que deixamos de ter até escrever o lado do "não".</p>
+              </div>
+              <div class="book-card">
+                <span class="book-tag">Sono e foco · O Gancho</span>
+                <h4>Bluma Zeigarnik (1927) + Masicampo &amp; Baumeister (2011)</h4>
+                <p><em>Consider It Done!</em> (<em>JPSP</em>): registrar um plano concreto fora da cabeça desliga o alerta mental das pendências sem precisar concluir tudo à noite.</p>
+              </div>
+              <div class="book-card">
+                <span class="book-tag">Projetos · 7 Chapéus</span>
+                <h4>Edward de Bono (1985) + 7º chapéu autoral</h4>
+                <p><em>Os Seis Chapéus do Pensamento</em>: separar modos de pensar evita misturar criatividade, dados e crítica (e a Andreine criou o 7º chapéu para projetos maiores).</p>
+              </div>
+              <div class="book-card">
+                <span class="book-tag">Abertura e venda natural · Copy</span>
+                <h4>Henry Cowen (Boardroom) &amp; Gary Bencivenga</h4>
+                <p>Reconhecer logo de cara a pressa e o ceticismo da plateia (alinhamento honesto) e fazer o convite final em voz de mentora, nunca em tom de propaganda.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-bar">
+      <span>Olhar do Criador · Entrega exclusiva feita com carinho por Lorena Severino para Andreine Busnello</span>
+      <button type="button" id="resetProgressBtn">Zerar progresso salvo</button>
+    </footer>
+  </div>
+
+  <div id="toast">Copiado!</div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'andreine_kit_organico_v1';
+
+      const defaultState = {
+        price: 'R$ 49,90',
+        partnerName: 'Fulana',
+        completed: {},
+        unlockedBadges: {},
+        activeTab: 'aulas',
+        activeAulaStep: 0,
+        activePairId: 'anuncio',
+        activeSlideIdx: 0,
+        seq3Scenario: 0,
+        votedPolls: {}
+      };
+
+      let state = Object.assign({}, defaultState);
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        state = Object.assign({}, defaultState, saved);
+        state.completed = Object.assign({}, saved.completed || {});
+        state.unlockedBadges = Object.assign({}, saved.unlockedBadges || {});
+        state.votedPolls = Object.assign({}, saved.votedPolls || {});
+      } catch (e) {}
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function priceVal() {
+        return (state.price || 'R$ 49,90').trim() || 'R$ 49,90';
+      }
+
+      function partnerVal() {
+        return (state.partnerName || 'Fulana').trim() || 'Fulana';
+      }
+
+      function fmtPrice(str) {
+        return str.replace(/\{\{PRICE\}\}/g, priceVal()).replace(/\{\{PARTNER\}\}/g, partnerVal());
+      }
+
+      /* ---------------- TOAST & MINI POST-IT CONFETTI ---------------- */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function burstPostItConfetti() {
+        const colors = ['#FBF1B8', '#E4EED8', '#C5F04A', '#F6E6D8', '#4A6D38'];
+        const cx = window.innerWidth / 2;
+        const cy = 140;
+        for (let i = 0; i < 24; i++) {
+          const sq = document.createElement('div');
+          sq.className = 'confetti-piece';
+          const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.4;
+          const dist = 80 + Math.random() * 140;
+          sq.style.left = cx + 'px';
+          sq.style.top = cy + 'px';
+          sq.style.backgroundColor = colors[i % colors.length];
+          sq.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+          sq.style.setProperty('--dy', Math.sin(angle) * dist + 70 + 'px');
+          sq.style.setProperty('--rot', (Math.random() * 480 - 240) + 'deg');
+          document.body.appendChild(sq);
+          setTimeout(() => sq.remove(), 1350);
+        }
+      }
+
+      function copyText(text, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(label || 'Copiado!'));
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast(label || 'Copiado!');
+        }
+      }
+
+      /* ---------------- ABA 1 DATA: 5 BLOCOS DE AULA ---------------- */
+      const AULA_STEPS = [
+        {
+          id: 'aula-1',
+          num: '01',
+          short: 'Lead (a famosa!)',
+          title: '1. Lead / como abrir sem parecer palestra promocional',
+          summary: 'Comece sempre prendendo atenção pela dor específica e já fazendo um alinhamento honesto nos primeiros segundos. Isso alivia muito conforme o seu modelo mental e quebra a quarta parede com a audiência.',
+          renderBody: function () {
+            return `
+              <p>Henry Cowen, um dos grandes nomes da editora Boardroom, usava um recurso simples que combinava demais com o jeito Andreine: começava reconhecendo de cara a pressa e o ceticismo da plateia. Logo na entrada, vale fazer aquele alinhamento honesto de que você não é psicóloga nem fada madrinha com fórmula mágica...</p>
+              <p><strong>Por isso, escolha a lead conforme quem estiver presente:</strong></p>
+              <ul class="bullet-list">
+                <li><strong>Exemplo prático (público empacado em decisões):</strong> pergunte quem ali está há dias rodando em círculo na própria cabeça sem conseguir bater o martelo. Emende explicando que quase nunca falta informação, o cérebro só está tentando resolver dentro do crânio algo que precisa ser visto fora dele, ou puxando a analogia do estacionamento.</li>
+                <li><strong>Público de mente acelerada / sobrecarga / TDAH:</strong> abra com a cena de deitar a cabeça no travesseiro exausta enquanto o cérebro abre 20 abas ao mesmo tempo.</li>
+                <li><strong>Público corporativo:</strong> vá na contramão das palestras de rotina perfeita e diga que vai mostrar na tela o que um bloquinho de papel de R$ 5 faz melhor do que muito aplicativo caro de planejamento.</li>
+              </ul>
+            `;
+          }
+        },
+        {
+          id: 'aula-2',
+          num: '02',
+          short: 'História (3 blocos)',
+          title: '2. História / fundo, emocional e descoberta',
+          summary: 'É o momento de falar bastante mesmo, trazendo imagens mentais construídas e dizendo o que pode ser óbvio para você, mas com certeza absoluta não é óbvio para eles. Dá para olhar os 12 passos da jornada do herói tradicional, reduzir e medir o tempo conforme o que você tiver na hora.',
+          renderBody: function () {
+            return `
+              <p>Antes de entrar na ciência de fato ou abrir os materiais, especialmente quando você fala para a audiência de um parceiro que ainda não te conhece, esses 3 movimentos de história vão ajudar a ganhar tempo de tela e a confiança do cérebro da audiência:</p>
+              <ul class="bullet-list">
+                <li><strong>História de fundo (credibilidade):</strong> conte quem você é, fale sobre a estante atrás e o porquê de a IA não substituir isso, ciência cognitiva e gestão, e o trabalho diário em atendimentos individuais...</li>
+                <li><strong>História emocional (aborde a frustração mais para o racional):</strong> fale do incômodo que você via toda semana nas sessões: gente muito boa chegando exausta, convencida de que o defeito estava nela porque já tinha tentado x, y e z.</li>
+                <li><strong>História de descoberta (a nossa ponte para o mecanismo):</strong> o que virou a chave nos seus atendimentos? Como você descobriu os post-its?</li>
+              </ul>
+            `;
+          }
+        },
+        {
+          id: 'aula-3',
+          num: '03',
+          short: 'Tese (One Belief)',
+          title: '3. Tese de marketing (One Belief) + prática "quem sabe faz ao vivo"',
+          summary: 'Mostrar por que o que a pessoa tentou antes falhou, explicar o mecanismo com ciência cognitiva e fazer a ferramenta funcionar estilo "quem sabe faz ao vivo".',
+          renderBody: function () {
+            return `
+              <div class="one-belief-box">
+                <div class="kicker">One Belief · a única verdade antes de falar de produto</div>
+                <p>Tirar o caos da memória de trabalho e manipular no espaço físico (desejo necessário) é a chave para decidir e executar sem sobrecarga (desejo primário), e isso funciona melhor com estruturas de post-its baseadas em ciência cognitiva (mecanismo único).</p>
+              </div>
+              <p>Para essa tese ficar clara como água na cabeça de quem ouve, passe pelos 3 pontos do mecanismo puxando as referências da estante na Aba 04:</p>
+              <ul class="bullet-list">
+                <li><strong>Mecanismo do problema:</strong> explique por que o que a pessoa tentou antes não funcionou: a memória de trabalho segura pouquíssimos blocos ao mesmo tempo, e aplicativos cheios de funções criam atrito cognitivo.</li>
+                <li><strong>Função no cérebro:</strong> traga o conceito de <strong>mente estendida</strong> (Andy Clark e David Chalmers, 1998 / livro <em>The Extended Mind</em>, de Annie Murphy Paul, 2021) e a descarga cognitiva (<em>cognitive offloading</em>, que você me falou), lembrando a frase de David Allen em <em>A Arte de Fazer Acontecer</em> de que a cabeça serve para ter ideias, não para guardar ideias.</li>
+                <li><strong>Mecanismo da solução:</strong> fale do porquê o post-it funciona: os limites físicos, zero perfeccionismo e escrita à mão obrigando o cérebro a sintetizar em profundidade (dá até para citar <em>A Fábrica de Cretinos Digitais</em>, de Michel Desmurget, o livro que falamos em reunião).</li>
+              </ul>
+              <div class="nota-lo">
+                <strong>Semente no meio da prática:</strong> não espere acabar a aula para falar do curso pela primeira vez, pois soltar uma frase natural bem no meio da demonstração abre uma curiosidade espontânea na hora em que a atenção está no pico.
+              </div>
+            `;
+          }
+        },
+        {
+          id: 'aula-4',
+          num: '04',
+          short: 'Construção de produto',
+          title: '4. Construção de produto na mente deles',
+          summary: 'Aaaaantes de anunciar preço ou link, expandir o mecanismo nos 3 pilares de que a pessoa precisa para o método sustentar a semana inteira (e não só o alívio de uma boa ferramenta), gerando aquele clique de continuação da aula.',
+          renderBody: function () {
+            return `
+              <p>Mostre que uma ferramenta solta resolve o aperto de hoje, mas a semana inteira pede 3 pilares organizados no papel (e os três estão lá dentro do <strong>Descomplicando com Post-its</strong>):</p>
+              <div class="pillars-grid">
+                <div class="pillar-postit y">
+                  <span class="label-tape" style="align-self:flex-start;">Pilar 1</span>
+                  <h4>Esvaziar a mente acelerada e proteger o foco</h4>
+                  <p>Tirar as pendências da cabeça antes de dormir e capturar ideias urgentes sem abandonar a tarefa do momento, com ferramentas como o <em>Gancho</em>, o <em>Estacionamento de Ideias</em> e a <em>Técnica do "Já Volto"</em>.</p>
+                </div>
+                <div class="pillar-postit g">
+                  <span class="label-tape" style="align-self:flex-start;background:#345424;">Pilar 2</span>
+                  <h4>Decidir sem rodar em círculo e criar rotina sem atrito</h4>
+                  <p>Enxergar perdas e ganhos no papel e montar uma rotina que aguenta imprevistos sem depender de força de vontade, com o <em>Sim e Não</em>, <em>Anjo e Demônio</em>, <em>Mapa do Tesouro</em> e bloqueios físicos no celular...</p>
+                </div>
+                <div class="pillar-postit k">
+                  <span class="label-tape" style="align-self:flex-start;background:#7a2d24;">Pilar 3</span>
+                  <h4>Tirar projetos da gaveta e acalmar o sabotador</h4>
+                  <p>Enxergar o projeto de fora e encolher o exagero da ansiedade nos dias difíceis (com os <em>7 Chapéus</em>, <em>Escala da Tragédia</em> e <em>Monte das Conquistas</em>).</p>
+                </div>
+              </div>
+            `;
+          }
+        },
+        {
+          id: 'aula-5',
+          num: '05',
+          short: 'Oferta & fechamento',
+          title: '5. Oferta, quebra de objeções e fechamento',
+          summary: 'Na escola de Gary Bencivenga, depois que a plateia sentiu alívio na prática, o convite funciona melhor como recomendação de mentora do que como propaganda. Responder dúvidas diretas pesa muito mais na conversão do que alongar o discurso.',
+          renderBody: function () {
+            return `
+              <p><strong>Clique nas 3 objeções abaixo para abrir como contornar antes mesmo de perguntarem:</strong></p>
+              <div class="obj-list">
+                <button type="button" class="obj-btn open" onclick="this.classList.toggle('open')">
+                  <div class="obj-q"><span>1. "Eu sempre abandono métodos de organização em 3 dias"</span><span>▾</span></div>
+                  <div class="obj-a">Aqui você não precisa manter um sistema gigante todos os dias. Escolha uma ferramenta para o nó daquela semana e aplique em poucos minutos.</div>
+                </button>
+                <button type="button" class="obj-btn" onclick="this.classList.toggle('open')">
+                  <div class="obj-q"><span>2. "Não tenho tempo para mais um curso..."</span><span>▾</span></div>
+                  <div class="obj-a">As aulas são curtas e direto ao ponto. Você escolhe a dor de hoje, assiste em poucos minutos e aplica na mesa na mesma hora.</div>
+                </button>
+                <button type="button" class="obj-btn" onclick="this.classList.toggle('open')">
+                  <div class="obj-q"><span>3. "Post-it não é simples demais para o meu caso?"</span><span>▾</span></div>
+                  <div class="obj-a">Simples kkkk? Essa palavra não é sinônimo de raso. A minha metodologia estruturada vem da ciência cognitiva e da economia comportamental, o papel é só o caminho sem atrito para agir...</div>
+                </button>
+              </div>
+              <p><strong>Desarme do valor:</strong> conte que criou o curso de propósito para ser a porta de entrada mais acessível do seu trabalho (por <strong class="dyn-price">${priceVal()}</strong> em pagamento único e 7 dias de garantia, que é pela lei!), sem teatro de fingir que custaria R$ 2.000. Lembre que post-it colado na parede sozinho não faz milagre (você entrega o mapa, o movimento é de quem aplica) e feche retomando a lógica da aula.</p>
+              <div class="two-paths">
+                <div class="path-card worst">
+                  <div style="font-family:'Courier Prime',monospace;font-size:10.5px;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Técnica dos dois caminhos · Pior caso</div>
+                  A pessoa entra, testa por 7 dias, vê que não combina com ela e pede 100% do valor de volta sem burocracia. Risco zero.
+                </div>
+                <div class="path-card best">
+                  <div style="font-family:'Courier Prime',monospace;font-size:10.5px;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Técnica dos dois caminhos · Melhor caso</div>
+                  Tira da cabeça decisões e projetos empacados há meses gastando menos do que num livro!!
+                </div>
+              </div>
+            `;
+          }
+        }
+      ];
+
+      function renderAulaSection() {
+        const stepper = document.getElementById('aulaStepper');
+        stepper.innerHTML = AULA_STEPS.map((st, idx) => {
+          const isSel = state.activeAulaStep === idx;
+          const isDone = !!state.completed[st.id];
+          return `
+            <button type="button" class="step-postit ${isSel ? 'selected' : ''} ${isDone ? 'done' : ''}" data-step="${idx}">
+              <span class="step-num">
+                <span>PASSO ${st.num}</span>
+                <span class="step-check-dot">✓</span>
+              </span>
+              <span class="step-name">${st.short}</span>
+            </button>
+          `;
+        }).join('');
+
+        stepper.querySelectorAll('.step-postit').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeAulaStep = Number(btn.dataset.step);
+            saveState();
+            renderAulaSection();
+          });
+        });
+
+        const cur = AULA_STEPS[state.activeAulaStep];
+        const isDone = !!state.completed[cur.id];
+        const card = document.getElementById('aulaDetailCard');
+        card.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div>
+              <span class="label-tape">Bloco ${cur.num} de 05</span>
+              <h3 class="font-editorial" style="font-size:24px;color:var(--ink);margin-top:8px;line-height:1.2;">${cur.title}</h3>
+            </div>
+            <div style="display:flex;gap:8px;">
+              ${state.activeAulaStep > 0 ? '<button type="button" class="action-btn" id="prevAulaStep">◀ Anterior</button>' : ''}
+              ${state.activeAulaStep < AULA_STEPS.length - 1 ? '<button type="button" class="action-btn primary" id="nextAulaStep">Próximo bloco ▶</button>' : ''}
+            </div>
+          </div>
+          <p style="font-style:italic;color:var(--ink-muted);border-bottom:1px dashed #dcd2bc;padding-bottom:12px;">${cur.summary}</p>
+          ${cur.renderBody()}
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:10px;border-top:1px dashed #dcd2bc;">
+            <button type="button" class="mission-btn ${isDone ? 'done' : ''}" id="toggleAulaMission">
+              <span>${isDone ? '✓' : '○'}</span>
+              <span>${isDone ? 'Bloco dominado e marcado!' : 'Marcar este bloco como pronto para a aula'}</span>
+            </button>
+          </div>
+        `;
+
+        const prevBtn = document.getElementById('prevAulaStep');
+        const nextBtn = document.getElementById('nextAulaStep');
+        if (prevBtn) prevBtn.addEventListener('click', () => { state.activeAulaStep--; saveState(); renderAulaSection(); });
+        if (nextBtn) nextBtn.addEventListener('click', () => { state.activeAulaStep++; saveState(); renderAulaSection(); });
+        document.getElementById('toggleAulaMission').addEventListener('click', () => {
+          toggleMission(cur.id);
+          renderAulaSection();
+        });
+      }
+
+      /* ---------------- ABA 3 DATA: STORIES & MOCKUP ---------------- */
+      const PAIRING_OPTIONS = [
+        { id: 'anuncio', label: 'Vídeo de anúncio do curso', pill: 'Seq. 1', seqId: 'seq-1', timing: 'No mesmo dia, 1h após postar o Reel', variant: null },
+        { id: 'r14', label: 'R14 (Breaking Bad)', pill: 'Seq. 2', seqId: 'seq-2', timing: 'No mesmo dia à tarde ou na manhã seguinte', variant: 'r14' },
+        { id: 'r13', label: 'R13 (Hábitos que pioram)', pill: 'Seq. 2', seqId: 'seq-2', timing: 'No mesmo dia à tarde', variant: 'r13' },
+        { id: 'r4r11', label: 'R4 (Isopor) ou R11 (Brejo)', pill: 'Seq. 2', seqId: 'seq-2', timing: 'No dia em que sair do modo teste e entrar no feed', variant: 'r4r11' },
+        { id: 'r12', label: 'R12 (Viciada em organização)', pill: 'Seq. 3', seqId: 'seq-3', timing: 'No mesmo dia, aproveitando a curiosidade sobre as suas gavetas', variant: null },
+        { id: 'papo', label: 'Papo de Quinta (YouTube)', pill: 'Seq. 2', seqId: 'seq-2', timing: 'Quinta no fim da tarde, puxando para o vídeo longo e para o curso', variant: 'papo' },
+        { id: 'indicacao', label: 'Ex-cliente indicou o curso', pill: 'Seq. 4', seqId: 'seq-4', timing: 'Assim que a marcação aparecer', variant: null }
+      ];
+
+      const SEQ2_OPENINGS = {
+        r14: {
+          label: 'R14 · Breaking Bad',
+          repostTitle: 'R14 | Um império controlado com post-its',
+          text: 'Os roteiristas de Breaking Bad ficavam 2 semanas movendo papéis na parede antes de abrir qualquer computador. Você é do time que organiza na tela ou no papel?',
+          poll: ['Só funciono no papel', 'Vivo brigando com aplicativo']
+        },
+        r13: {
+          label: 'R13 · Hábitos que pioram',
+          repostTitle: 'R13 | Hábitos de organização que pioram a situação',
+          text: 'Confessa aqui: já baixou algum aplicativo de planejamento que parecia exigir pós-graduação só para anotar 3 tarefas?',
+          poll: ['Vários', 'Sou culpada']
+        },
+        r4r11: {
+          label: 'R4 / R11 · Isopor ou Brejo',
+          repostTitle: 'R4 Rotina de isopor / R11 A vaca foi pro brejo',
+          text: 'A gente olha aquelas rotinas perfeitas de internet e acha que o defeito é nosso quando a terça-feira atropela tudo. Acontece por aí também?',
+          poll: ['Toda semana', 'Nem me fala']
+        },
+        papo: {
+          label: 'Papo de Quinta (YouTube)',
+          repostTitle: 'Papo de Quinta · Novo episódio no YouTube',
+          text: 'Acabou de sair Papo de Quinta novo no YouTube! Compartilha aqui: qual parte desse assunto mais pegou você hoje?',
+          poll: ['Já fui assistir!', 'Vou ver no café']
+        }
+      };
+
+      const SEQ3_SCENARIOS = [
+        {
+          label: 'Mil ideias / foco',
+          question: '"Tenho mil ideias e não consigo focar em nenhuma"',
+          answer: 'Tentar segurar tudo na cabeça congestiona a memória de trabalho. Nos atendimentos (inclusive com clientes de TDAH), eu uso a Técnica do "Já Volto" e o Estacionamento de Ideias do módulo 1 do curso para capturar a ideia em 5 segundos sem perder o foco.'
+        },
+        {
+          label: 'Indecisão / projeto',
+          question: '"Não consigo decidir se aceito tal projeto ou mudo de rota"',
+          answer: 'Escreve a coluna do "não" no papel (estudo de Shane Frederick, 2009): quando você enxerga o que está abrindo mão, a decisão anda na hora. Essa é a aula do Sim e Não lá dentro do Descomplicando com Post-its.'
+        },
+        {
+          label: 'Medo de errar',
+          question: '"Começo empolgada e depois empaco de medo de errar"',
+          answer: 'Isso é a Síndrome do Quase em ação! Para enxergar o projeto fora da cabeça e encolher a ansiedade, lá dentro do curso eu ensino a Escala da Tragédia e os 7 Chapéus (com o 7º chapéu que eu criei).'
+        }
+      ];
+
+      function getSequenceConfig(pair) {
+        if (pair.seqId === 'seq-1') {
+          return {
+            id: 'seq-1',
+            tag: 'Sequência 1 · 6 telas',
+            title: 'Dia em que sair o vídeo de anúncio do curso',
+            intro: 'Esta é a sequência mais direta das quatro (trilha para quem já te acompanha e quer entender o que acabou de nascer). Funciona muito bem soltar cerca de 1 hora depois de publicar o Reel do anúncio no feed.',
+            tip: '<strong>Dica da Lô:</strong> a enquete logo na Tela 1 faz o Instagram entregar os 5 Stories seguintes para muito mais gente, porque sinaliza conversa ativa antes mesmo de aparecer qualquer link. Não é recomendado começar a sequência já colando o link na primeira tela.',
+            slides: [
+              {
+                title: 'Tela 1 · Foto da mesa + enquete',
+                scene: 'scene-mesa',
+                cue: 'Foto da mesa com bloquinho de post-its + caneta',
+                direction: 'Tire uma foto espontânea da mesa com o bloquinho e a caneta e coloque a enquete de aquecimento antes de falar do curso:',
+                text: 'Seja sincera: quantas vezes você já começou um aplicativo ou caderno de organização e abandonou antes de fechar a semana?',
+                poll: ['Nem me lembra', 'Eu tento, juro']
+              },
+              {
+                title: 'Tela 2 · Vídeo falando para a câmera (15 a 20s)',
+                scene: 'scene-camera',
+                cue: 'Vídeo curto · 15 a 20 segundos',
+                direction: 'Conte que acabou de subir no feed um vídeo sobre algo que muita gente te pedia há meses. Coloque a figurinha do Reel ou indique "tá lá no feed".',
+                text: 'Acabou de subir no feed um vídeo sobre algo que muita gente me pedia há meses: uma porta de entrada acessível para conhecer o meu jeito de descomplicar, sem precisar contratar o acompanhamento individual. Tá lá no feed!',
+                repostTitle: 'Reels no feed · Descomplicando com Post-its'
+              },
+              {
+                title: 'Tela 3 · Foto da estante ou esquema de post-its',
+                scene: 'scene-estante',
+                cue: 'Foto dos +500 livros na estante',
+                direction: 'Foto aberta da estante de livros ou de um esquema com post-its explicando o fundamento por trás:',
+                text: 'Quem me conhece sabe que eu não saí colando papel colorido na parede à toa. Existe ciência cognitiva atrás disso (The Extended Mind, Efeito Zeigarnik, economia comportamental...).'
+              },
+              {
+                title: 'Tela 4 · Foto de 3 post-its escritos à mão na mesa',
+                scene: 'scene-mesa',
+                cue: 'Foto de 3 post-its escritos à mão',
+                direction: 'Mostre na mão 3 nomes curiosos do curso (O Gancho, Sim e Não / Shane Frederick 2009, e Os 7 Chapéus / Edward de Bono), sem recitar a grade inteira:',
+                text: 'E lá dentro tem mais de 20 ferramentas práticas assim, com os mapas prontos para consultar.',
+                miniPostIts: [
+                  { bg: '#FBF1B8', txt: 'O Gancho (sono)' },
+                  { bg: '#E4EED8', txt: 'Sim e Não (decisão)' },
+                  { bg: '#F6E6D8', txt: 'Os 7 Chapéus (projetos)' }
+                ]
+              },
+              {
+                title: 'Tela 5 · Vídeo rapidinho ou texto em fundo neutro',
+                scene: 'scene-neutro',
+                cue: 'Texto limpo em fundo neutro ou vídeo curto',
+                direction: 'Faça o desarme do valor com total naturalidade e transparência:',
+                text: 'Fiz de propósito por {{PRICE}} em pagamento único, sem teatro de fingir que vale R$ 2.000. É para você testar na prática ainda hoje, sem o preço virar desculpa.'
+              },
+              {
+                title: 'Tela 6 · Foto segurando o bloquinho + figurinha de link',
+                scene: 'scene-camera',
+                cue: 'Foto segurando o bloquinho + link',
+                direction: 'Feche com acesso imediato, garantia clara e o link limpo:',
+                text: 'Acesso imediato + 7 dias de garantia. Se olhar o lado do sim e o lado do não e fizer sentido para a sua semana, o link está aqui.',
+                linkLabel: 'Descomplicando com Post-its · {{PRICE}}'
+              }
+            ]
+          };
+        }
+
+        if (pair.seqId === 'seq-2') {
+          const openKey = pair.variant || 'r14';
+          const op = SEQ2_OPENINGS[openKey] || SEQ2_OPENINGS.r14;
+          return {
+            id: 'seq-2',
+            tag: 'Sequência 2 · 5 telas (reaproveitável)',
+            title: 'Para fazer junto quando sair post no feed ou Papo de Quinta',
+            intro: 'Essa aqui é a que você mais vai reaproveitar entre janeiro e março: o Reel (ou Papo de Quinta) levanta o problema no feed, e os Stories funcionam como uma conversa de bastidores no café logo depois, entregando uma micro-solução e abrindo espaço para o curso.',
+            tip: '<strong>Dica da Lô:</strong> comece sempre repostando o vídeo do feed na Tela 1, mas nunca coloque o vídeo solto com "post novo" ou só compartilhar, não me maaaata do coração! Cubra parte do vídeo com uma frase que você pensou de verdade e uma enquete ligada ao tema do dia.',
+            slides: [
+              {
+                title: 'Tela 1 · Repost do feed/YouTube + frase + enquete',
+                scene: 'scene-repost',
+                cue: 'Repost do vídeo + frase autoral + enquete',
+                direction: 'Compartilhe o post do dia cobrindo parte da tela com uma frase sua e uma enquete direta:',
+                repostTitle: op.repostTitle,
+                text: op.text,
+                poll: op.poll
+              },
+              {
+                title: 'Tela 2 · Um passo prático fora do vídeo (20s)',
+                scene: 'scene-mesa',
+                cue: 'Câmera virada para a mesa · 20 segundinhos',
+                direction: 'Dê um passo fora do vídeo: vire a câmera para a mesa (ou fale por uns 20 segundinhos) mostrando 1 micro-uso ligado àquele tema. Se o post falou de indecisão ou rotina, mostre 2 colunas rápidas do Sim e Não.',
+                text: 'Olha na prática aqui na minha mesa: quando a gente tira da cabeça e separa em 2 colunas no papel (o que eu ganho no SIM e o que eu abro mão no NÃO), o cérebro resolve em 5 minutos.',
+                miniPostIts: [
+                  { bg: '#E4EED8', txt: 'Coluna do SIM' },
+                  { bg: '#F6E6D8', txt: 'Coluna do NÃO' },
+                  { bg: '#FBF1B8', txt: 'Decisão clara!' }
+                ]
+              },
+              {
+                title: 'Tela 3 · Caixinha de perguntas ou termômetro',
+                scene: 'scene-camera',
+                cue: 'Caixinha fácil de responder',
+                direction: 'Abra uma caixinha bem específica para gerar conversa ativa antes de soltar o link:',
+                text: 'Deixa eu te ajudar rapidinho aqui nos Stories:',
+                questionBox: 'Qual é a pendência ou decisão que está ocupando espaço na sua cabeça hoje?'
+              },
+              {
+                title: 'Tela 4 · Ponte leve para o curso',
+                scene: 'scene-estante',
+                cue: 'Foto da mesa ou vídeo curto (sem cortar o assunto)',
+                direction: 'Conte que aquela micro-técnica é só um pedaço do que está no curso:',
+                text: 'Essa micro-técnica aqui é só um pedaço do que está no Descomplicando com Post-its, onde eu reuni mais de 20 ferramentas práticas com base científica e mapas prontos para quem quer tirar o caos da cabeça sem complicar a rotina.'
+              },
+              {
+                title: 'Tela 5 · Link com o valor + frase curta',
+                scene: 'scene-neutro',
+                cue: 'Fundo neutro ou bloquinho + figurinha de link',
+                direction: 'Feche com o link limpo e transparente:',
+                text: 'Para quem viu o vídeo de hoje e quer começar a aplicar no papel ainda esta semana. Acesso imediato por {{PRICE}}.',
+                linkLabel: 'Quero o Descomplicando com Post-its · {{PRICE}}'
+              }
+            ]
+          };
+        }
+
+        if (pair.seqId === 'seq-3') {
+          const sc = SEQ3_SCENARIOS[state.seq3Scenario] || SEQ3_SCENARIOS[0];
+          return {
+            id: 'seq-3',
+            tag: 'Sequência 3 · 5 telas',
+            title: 'Bastidor da mesa + caixinha "me conta o seu nó"',
+            intro: 'Use esta sequência no dia em que sair o R12 (Viciada em organização), num dia tranquilo de bastidor de escritório ou numa quinta preparando o Papo de Quinta. Você abre a janela da rotina e deixa o público puxar o assunto.',
+            tip: '<strong>Truque ninja da Lô:</strong> se num dia a caixinha tiver poucas perguntas, não tem problema nenhum pegar uma dúvida que um cliente trouxe no atendimento da semana (sem identificar ninguém) e escrever: <em>"Essa aqui apareceu numa sessão esta semana e sei que ajuda muita gente por aqui..."</em>. Funciona MUITO e ninguém vai saber!',
+            slides: [
+              {
+                title: 'Tela 1 · Foto espontânea do seu ambiente',
+                scene: 'scene-mesa',
+                cue: 'Etiquetadora na mesa, post-its nos livros ou armário',
+                direction: 'Foto espontânea (etiquetadora, post-its colados nos livros, armário ou preparo da gravação) com legenda bem-humorada:',
+                text: 'Momento de terapia que não é terapia: arrumando as gavetas e os bloquinhos antes de começar os atendimentos.'
+              },
+              {
+                title: 'Tela 2 · Caixinha de perguntas bem específica',
+                scene: 'scene-camera',
+                cue: 'Caixinha específica (evite "me pergunte algo")',
+                direction: 'Caixinha genérica costuma ficar vazia. Jogue uma pergunta direta e fácil de responder em 1 frase:',
+                text: 'Aproveitando que estou com a cabeça ligada no modo descomplicar:',
+                questionBox: 'Me conta em 1 frase qual decisão, rotina ou projeto está empacado aí hoje.'
+              },
+              {
+                title: 'Tela 3 · Respondendo a caixinha (orientação concreta)',
+                scene: 'scene-estante',
+                cue: 'Texto curto ou vídeo de 20s respondendo',
+                direction: 'Escolha 2 ou 3 respostas da caixinha e entregue uma orientação concreta citando de passagem a ferramenta exata do curso. Use os botões acima para testar os 3 roteiros de resposta!',
+                questionBox: sc.question,
+                text: sc.answer
+              },
+              {
+                title: 'Tela 4 · Segunda resposta da caixinha + ponte',
+                scene: 'scene-mesa',
+                cue: 'Segunda pergunta respondida + mostra o mapa',
+                direction: 'Repita a lógica com mais 1 pergunta da caixinha (ou com uma dúvida que apareceu em sessão na semana):',
+                questionBox: SEQ3_SCENARIOS[(state.seq3Scenario + 1) % 3].question,
+                text: SEQ3_SCENARIOS[(state.seq3Scenario + 1) % 3].answer
+              },
+              {
+                title: 'Tela 5 · Convite simples + link',
+                scene: 'scene-neutro',
+                cue: 'Convite leve + figurinha de link',
+                direction: 'Feche conectando as ferramentas citadas nas respostas ao curso:',
+                text: 'Várias das ferramentas que eu citei nas respostas aqui de cima estão reunidas em aulas curtinhas no Descomplicando com Post-its ({{PRICE}}). Se quiser o mapa completo na mão, o link está aqui.',
+                linkLabel: 'Ver o mapa completo · {{PRICE}}'
+              }
+            ]
+          };
+        }
+
+        // seq-4
+        return {
+          id: 'seq-4',
+          tag: 'Sequência 4 · 4 telas',
+          title: 'Quando um ex-cliente indicar ou chegar retorno de aluno',
+          intro: 'Como janeiro e fevereiro vão ter foco forte nas indicações dos seus ex-clientes parceiros, vale ter esse fechamento acertado para quando alguém marcar @andreinebusnello nos Stories ou mandar um áudio/mensagem elogiando o curso (porque vai acontecer hehehehe).',
+          tip: '<strong>Dica de ouro da Lô:</strong> sempre salve esses reposts e retornos de alunos em um <strong>destaque chamado "Post-its"</strong> (oOOOOu "Curso") no seu perfil. Quem vier dos seus Trial Reels ou do <em>Papo de Quinta</em> entre janeiro e março vai ver, clicar nesse destaque e encontrar prova social orgânica + link para comprar!',
+          slides: [
+            {
+              title: 'Tela 1 · Repost agradecendo com carinho humano',
+              scene: 'scene-indicacao',
+              cue: 'Repost da marcação ou print do retorno',
+              direction: 'Reposte agradecendo e explicando rapidamente quem é a pessoa e o que vocês já descomplicaram juntas (sem expor intimidades). Mostra que veio de quem viveu o método meeeeesmo ;)',
+              repostTitle: 'Menção de @{{PARTNER}} · Ex-cliente parceira',
+              text: 'Que alegria ler isso, {{PARTNER}}! A gente já descomplicou tanta coisa boa junta nas sessões que ver você indicando o curso faz meu coração de organizadora sorrir.'
+            },
+            {
+              title: 'Tela 2 · Detalhe curioso + 1 página de apoio',
+              scene: 'scene-mesa',
+              cue: 'Foto de 1 mapa de apoio (borrado de leve)',
+              direction: 'Puxe um detalhe curioso do que a pessoa citou e explique em 2 linhas por que aquela ferramenta funciona no cérebro (pode mostrar a foto de 1 página dos mapas de apoio, borrada de leve para guardar mistério):',
+              text: 'A ferramenta que a {{PARTNER}} comentou funciona porque tira a pendência da memória de trabalho e joga para o papel: o cérebro desliga o alerta e você volta a agir sem gastar energia à toa.'
+            },
+            {
+              title: 'Tela 3 · Quebra de objeção leve (jeito soft)',
+              scene: 'scene-camera',
+              cue: 'Fala próxima ou texto sobre foto da mesa',
+              direction: 'Quebre a objeção de quem está olhando de fora com leveza:',
+              text: 'O que mais me deixa feliz nessas mensagens é ver gente que achava que "não levava jeito para organização" percebendo que só precisava de uma lógica mais simples do que um aplicativo cheio de regras.'
+            },
+            {
+              title: 'Tela 4 · Fechamento + link + salvar no Destaque',
+              scene: 'scene-neutro',
+              cue: 'Link limpo + salvar no destaque "Post-its"',
+              direction: 'Feche com o convite simples e lembre de salvar esta sequência no destaque "Post-its" (ou "Curso"):',
+              text: 'Se você quiser conhecer o Descomplicando com Post-its que a {{PARTNER}} comentou aqui atrás, são mais de 20 ferramentas práticas por {{PRICE}} em pagamento único. Link aqui embaixo.',
+              linkLabel: 'Conhecer o curso · {{PRICE}}'
+            }
+          ]
+        };
+      }
+
+      function renderStoriesStudio() {
+        const pair = PAIRING_OPTIONS.find((p) => p.id === state.activePairId) || PAIRING_OPTIONS[0];
+        const seq = getSequenceConfig(pair);
+        if (state.activeSlideIdx >= seq.slides.length) state.activeSlideIdx = 0;
+        const slide = seq.slides[state.activeSlideIdx];
+
+        // 1. Pairing pills
+        const pillsEl = document.getElementById('pairingPills');
+        pillsEl.innerHTML = PAIRING_OPTIONS.map((p) => {
+          const isAct = p.id === pair.id;
+          const isSeqDone = !!state.completed[p.seqId];
+          return `
+            <button type="button" class="pair-pill ${isAct ? 'active' : ''}" data-pair="${p.id}">
+              <span>${isSeqDone ? '✓ ' : ''}${p.label}</span>
+              <span class="pill-tag">${p.pill}</span>
+            </button>
+          `;
+        }).join('');
+
+        pillsEl.querySelectorAll('.pair-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activePairId = btn.dataset.pair;
+            state.activeSlideIdx = 0;
+            saveState();
+            renderStoriesStudio();
+          });
+        });
+
+        // 2. Smartphone screen rendering
+        const screen = document.getElementById('iphoneScreen');
+        screen.className = 'iphone-screen ' + slide.scene;
+
+        const bars = document.getElementById('igBars');
+        bars.innerHTML = seq.slides.map((_, idx) => {
+          const cls = idx < state.activeSlideIdx ? 'seen' : idx === state.activeSlideIdx ? 'current' : '';
+          return `<div class="ig-bar ${cls}" data-idx="${idx}" title="Ir para Tela ${idx + 1}"></div>`;
+        }).join('');
+        bars.querySelectorAll('.ig-bar').forEach((b) => {
+          b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.activeSlideIdx = Number(b.dataset.idx);
+            saveState();
+            renderStoriesStudio();
+          });
+        });
+
+        document.getElementById('igSlideCounter').textContent = `${state.activeSlideIdx + 1}/${seq.slides.length}`;
+        document.getElementById('phoneNavLabel').textContent = `Tela ${state.activeSlideIdx + 1} de ${seq.slides.length}`;
+
+        const resolvedText = fmtPrice(slide.text);
+        let bodyHtml = `<div class="ig-cue-pill">${slide.cue}</div>`;
+
+        if (slide.repostTitle) {
+          bodyHtml += `
+            <div class="ig-repost-card">
+              <small>Repost no Story</small>
+              <strong>${fmtPrice(slide.repostTitle)}</strong>
+            </div>
+          `;
+        }
+
+        if (slide.miniPostIts) {
+          bodyHtml += `
+            <div class="ig-mini-postits">
+              ${slide.miniPostIts.map((n) => `<div class="ig-mini-note" style="background:${n.bg}">${n.txt}</div>`).join('')}
+            </div>
+          `;
+        }
+
+        if (slide.questionBox) {
+          bodyHtml += `
+            <div class="ig-qbox">
+              <div class="ig-qbox-head">${slide.questionBox}</div>
+              <div class="ig-qbox-input">Digite algo...</div>
+            </div>
+          `;
+        }
+
+        bodyHtml += `<div class="ig-text-bubble">${resolvedText}</div>`;
+
+        if (slide.poll) {
+          const pollKey = `${pair.id}-${state.activeSlideIdx}`;
+          const voted = state.votedPolls[pollKey];
+          bodyHtml += `
+            <div class="ig-poll">
+              <div class="ig-poll-q">Enquete interativa (clique para testar)</div>
+              <div class="ig-poll-opts">
+                ${slide.poll.map((opt, oi) => {
+                  const isVoted = voted === oi;
+                  const pct = voted !== undefined ? (isVoted ? '76%' : '24%') : '';
+                  return `
+                    <button type="button" class="ig-poll-opt ${isVoted ? 'voted' : ''}" data-poll="${pollKey}" data-opt="${oi}">
+                      <span>${opt}</span>
+                      <span>${pct}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        if (slide.linkLabel) {
+          bodyHtml += `<div class="ig-link-sticker">🔗 ${fmtPrice(slide.linkLabel)}</div>`;
+        }
+
+        const igBody = document.getElementById('igBody');
+        igBody.innerHTML = bodyHtml;
+
+        igBody.querySelectorAll('.ig-poll-opt').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.votedPolls[btn.dataset.poll] = Number(btn.dataset.opt);
+            saveState();
+            renderStoriesStudio();
+            showToast('Enquete testada! É assim que puxa conversa na Tela 1.');
+          });
+        });
+
+        // 3. Right Direction Panel
+        document.getElementById('seqTagLabel').textContent = seq.tag;
+        document.getElementById('seqTimingBadge').textContent = 'Timing: ' + pair.timing;
+        document.getElementById('seqTitleHeading').textContent = seq.title;
+        document.getElementById('seqIntroText').textContent = seq.intro;
+        document.getElementById('frameTitleLabel').textContent = slide.title;
+        document.getElementById('frameDirectionText').textContent = slide.direction;
+        document.getElementById('frameCopyPreview').textContent = '"' + resolvedText + '"';
+        document.getElementById('seqTipBox').innerHTML = seq.tip;
+
+        // Contextual variant controls
+        const vBox = document.getElementById('storyVariantBox');
+        if (seq.id === 'seq-3') {
+          vBox.style.display = 'block';
+          vBox.innerHTML = `
+            <div class="variant-row">
+              <span style="width:100%;font-size:11px;font-weight:700;color:var(--verde-4);font-family:'Courier Prime',monospace;text-transform:uppercase;">
+                Simular resposta da caixinha nas Telas 3 e 4:
+              </span>
+              ${SEQ3_SCENARIOS.map((sc, i) => `
+                <button type="button" class="variant-chip ${state.seq3Scenario === i ? 'active' : ''}" data-sc="${i}">
+                  ${sc.label}
+                </button>
+              `).join('')}
+            </div>
+          `;
+          vBox.querySelectorAll('.variant-chip').forEach((b) => {
+            b.addEventListener('click', () => {
+              state.seq3Scenario = Number(b.dataset.sc);
+              if (state.activeSlideIdx < 2) state.activeSlideIdx = 2;
+              saveState();
+              renderStoriesStudio();
+            });
+          });
+        } else if (seq.id === 'seq-4') {
+          vBox.style.display = 'block';
+          let existingInput = document.getElementById('partnerNameInput');
+          if (!existingInput) {
+            vBox.innerHTML = `
+              <div class="variant-row" style="align-items:center;">
+                <label style="font-size:12px;font-weight:700;color:var(--verde-4);display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span>Nome do ex-cliente que te marcou:</span>
+                  <input id="partnerNameInput" type="text" value="${partnerVal()}" style="padding:5px 10px;border:1px solid #b8c4a0;border-radius:8px;font-size:12.5px;font-weight:600;background:#fff;color:#182113;width:150px;" />
+                </label>
+              </div>
+            `;
+            document.getElementById('partnerNameInput').addEventListener('input', (e) => {
+              state.partnerName = e.target.value;
+              saveState();
+              renderStoriesStudio();
+            });
+          }
+        } else {
+          vBox.style.display = 'none';
+          vBox.innerHTML = '';
+        }
+
+        // Done button state
+        const isDone = !!state.completed[seq.id];
+        const doneBtn = document.getElementById('markSeqDoneBtn');
+        doneBtn.className = 'mission-btn ' + (isDone ? 'done' : '');
+        document.getElementById('markSeqDoneIcon').textContent = isDone ? '✓' : '○';
+        document.getElementById('markSeqDoneText').textContent = isDone
+          ? 'Sequência concluída! (+25 pts)'
+          : 'Marcar esta sequência como feita';
+        doneBtn.onclick = () => {
+          toggleMission(seq.id);
+          renderStoriesStudio();
+        };
+
+        document.getElementById('copySlideTextBtn').onclick = () => {
+          copyText(resolvedText, 'Texto da Tela ' + (state.activeSlideIdx + 1) + ' copiado!');
+        };
+      }
+
+      /* ---------------- GAMIFICATION ENGINE ---------------- */
+      const GROUPS = {
+        aulas: ['aula-1', 'aula-2', 'aula-3', 'aula-4', 'aula-5'],
+        reels: ['reel-gravar', 'reel-postar', 'reel-stories'],
+        stories: ['seq-1', 'seq-2', 'seq-3', 'seq-4'],
+        coringas: ['coringa-1', 'coringa-2', 'coringa-3']
+      };
+
+      const ALL_MISSIONS = [].concat(GROUPS.aulas, GROUPS.reels, GROUPS.stories, GROUPS.coringas);
+
+      function toggleMission(id) {
+        state.completed[id] = !state.completed[id];
+        saveState();
+        updateGamificationHUD(true);
+      }
+
+      function updateGamificationHUD(celebrateNew) {
+        const doneTotal = ALL_MISSIONS.filter((m) => state.completed[m]).length;
+        const pct = Math.round((doneTotal / ALL_MISSIONS.length) * 100);
+        document.getElementById('hudScoreText').textContent = `${doneTotal} / ${ALL_MISSIONS.length} missões · ${pct}%`;
+        document.getElementById('hudProgressBar').style.width = pct + '%';
+
+        // Per-tab counts
+        Object.keys(GROUPS).forEach((g) => {
+          const d = GROUPS[g].filter((m) => state.completed[m]).length;
+          const el = document.getElementById('count-' + g);
+          if (el) el.textContent = `${d}/${GROUPS[g].length}`;
+        });
+
+        // Badge unlocks
+        const badgeStatus = {
+          aulas: GROUPS.aulas.every((m) => state.completed[m]),
+          reels: GROUPS.reels.every((m) => state.completed[m]),
+          stories: GROUPS.stories.every((m) => state.completed[m]),
+          coringa: GROUPS.coringas.every((m) => state.completed[m]),
+          master: doneTotal === ALL_MISSIONS.length
+        };
+
+        let newlyUnlocked = null;
+        Object.keys(badgeStatus).forEach((bk) => {
+          const chip = document.querySelector(`.badge-chip[data-badge="${bk}"]`);
+          if (chip) chip.classList.toggle('unlocked', badgeStatus[bk]);
+          if (badgeStatus[bk] && !state.unlockedBadges[bk]) {
+            state.unlockedBadges[bk] = true;
+            newlyUnlocked = bk;
+          } else if (!badgeStatus[bk]) {
+            state.unlockedBadges[bk] = false;
+          }
+        });
+        saveState();
+
+        const msg = document.getElementById('hudMessage');
+        if (badgeStatus.master) {
+          msg.innerHTML = '<strong>Gavetas 100% em ordem!</strong> Você concluiu todo o Kit Orgânico do Descomplicando com Post-its. A etiquetadora está orgulhosa :)';
+        } else if (doneTotal === 0) {
+          msg.textContent = 'Vá marcando cada bloco conforme aplicar na prática. Seu progresso fica salvo automaticamente neste aparelho.';
+        } else {
+          msg.textContent = `Ótimo ritmo! Faltam ${ALL_MISSIONS.length - doneTotal} missões para fechar todas as etiquetas do kit.`;
+        }
+
+        if (celebrateNew && newlyUnlocked) {
+          burstPostItConfetti();
+          const names = {
+            aulas: 'Etiqueta desbloqueada: Mestra da Aula!',
+            reels: 'Etiqueta desbloqueada: Quem Me Conhece Sabe!',
+            stories: 'Etiqueta desbloqueada: Bastidor Ativo!',
+            coringa: 'Etiqueta desbloqueada: Ponte Natural!',
+            master: '100% concluído! Todas as gavetas em ordem!'
+          };
+          showToast(names[newlyUnlocked] || 'Etiqueta desbloqueada!');
+        }
+
+        // Sync standalone check tiles (Reels + Coringas)
+        document.querySelectorAll('.check-tile[data-mission]').forEach((tile) => {
+          tile.classList.toggle('done', !!state.completed[tile.dataset.mission]);
+        });
+      }
+
+      /* ---------------- LIVE PRICE SYNC ---------------- */
+      function syncDynamicPrices() {
+        const val = priceVal();
+        document.querySelectorAll('.dyn-price').forEach((el) => { el.textContent = val; });
+        renderStoriesStudio();
+      }
+
+      /* ---------------- TABS & EVENT WIRING ---------------- */
+      function setActiveTab(tabId) {
+        state.activeTab = tabId;
+        saveState();
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const act = b.dataset.tab === tabId;
+          b.classList.toggle('active', act);
+          b.setAttribute('aria-selected', act ? 'true' : 'false');
+        });
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          p.classList.toggle('active', p.id === 'panel-' + tabId);
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+
+      const priceInput = document.getElementById('coursePriceInput');
+      priceInput.value = priceVal();
+      priceInput.addEventListener('input', (e) => {
+        state.price = e.target.value;
+        saveState();
+        syncDynamicPrices();
+      });
+
+      document.getElementById('toggleTeleprompterBtn').addEventListener('click', (e) => {
+        const sheet = document.getElementById('reelsScriptSheet');
+        const active = sheet.classList.toggle('teleprompter');
+        e.currentTarget.textContent = active ? 'Sair do teleprompter' : 'Modo teleprompter';
+      });
+
+      document.getElementById('copyReelsScriptBtn').addEventListener('click', () => {
+        const txt = Array.from(document.querySelectorAll('#reelsScriptSheet p')).map((p) => p.innerText).join('\n\n');
+        copyText(txt, 'Roteiro do Reels copiado!');
+      });
+
+      document.getElementById('copyReelsCaptionBtn').addEventListener('click', () => {
+        const txt = Array.from(document.querySelectorAll('#reelsCaptionText p')).map((p) => p.innerText).join('\n\n');
+        copyText(txt, 'Legenda + hashtags copiadas!');
+      });
+
+      document.querySelectorAll('.check-tile[data-mission]').forEach((tile) => {
+        tile.addEventListener('click', () => toggleMission(tile.dataset.mission));
+      });
+
+      document.querySelectorAll('.copy-coringa-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const txt = document.getElementById(btn.dataset.target).innerText.trim();
+          copyText(txt, 'Fala-coringa copiada!');
+        });
+      });
+
+      function stepSlide(delta) {
+        const pair = PAIRING_OPTIONS.find((p) => p.id === state.activePairId) || PAIRING_OPTIONS[0];
+        const seq = getSequenceConfig(pair);
+        state.activeSlideIdx = (state.activeSlideIdx + delta + seq.slides.length) % seq.slides.length;
+        saveState();
+        renderStoriesStudio();
+      }
+
+      document.getElementById('prevSlideBtn').addEventListener('click', () => stepSlide(-1));
+      document.getElementById('nextSlideBtn').addEventListener('click', () => stepSlide(1));
+      document.getElementById('tapLeft').addEventListener('click', () => stepSlide(-1));
+      document.getElementById('tapRight').addEventListener('click', () => stepSlide(1));
+
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        if (!window.confirm('Zerar todas as missões marcadas neste aparelho?')) return;
+        state.completed = {};
+        state.unlockedBadges = {};
+        state.votedPolls = {};
+        saveState();
+        renderAulaSection();
+        renderStoriesStudio();
+        updateGamificationHUD(false);
+        showToast('Progresso zerado!');
+      });
+
+      /* ---------------- INITIAL RENDER ---------------- */
+      renderAulaSection();
+      renderStoriesStudio();
+      syncDynamicPrices();
+      setActiveTab(state.activeTab || 'aulas');
+      updateGamificationHUD(false);
+    })();
+  </script>
+</body>
+</html>
