@@ -494,21 +494,25 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
 
         {/* 3 Clear Workflow Tabs: Para Aprovar (Tinder) | Para Gravar (Camera Queue) | Todos (Full Archive) */}
         {scripts.length > 0 && (
-          <div className="pt-2.5 border-t border-dashed border-[#D8CEB9] flex flex-wrap items-center gap-2">
-            <div className="inline-flex flex-wrap rounded-xl bg-[#ECE6D5] p-1 border border-[#D4CBB6] gap-1">
+          <div className="pt-2.5 border-t border-dashed border-[#D8CEB9]">
+            <div
+              className={`w-full sm:w-auto grid ${
+                isAdsMode ? 'grid-cols-2' : 'grid-cols-3'
+              } sm:inline-flex rounded-xl bg-[#ECE6D5] p-1 border border-[#D4CBB6] gap-1`}
+            >
               <button
                 type="button"
                 onClick={() => setViewMode('tinder')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
                   viewMode === 'tinder'
                     ? 'bg-[#9E1F24] text-[#FAF6EC] shadow-xs'
                     : 'text-[#3F4A36] hover:text-[#1E2817]'
                 }`}
               >
-                <Flame className="w-3.5 h-3.5" />
-                Para Aprovar
+                <Flame className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Aprovar</span>
                 <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                     viewMode === 'tinder'
                       ? 'bg-white/20 text-white'
                       : stats.pending > 0
@@ -524,16 +528,16 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setViewMode('record')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
                     viewMode === 'record'
                       ? 'bg-[#263D1A] text-[#C5F04A] shadow-xs'
                       : 'text-[#3F4A36] hover:text-[#1E2817]'
                   }`}
                 >
-                  <Video className="w-3.5 h-3.5" />
-                  Para Gravar
+                  <Video className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">Gravar</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                       viewMode === 'record'
                         ? 'bg-[#C5F04A] text-[#1D3014]'
                         : stats.approved > 0
@@ -549,14 +553,14 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
                   viewMode === 'list'
                     ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
                     : 'text-[#3F4A36] hover:text-[#1E2817]'
                 }`}
               >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                Todos ({scripts.length})
+                <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Todos ({scripts.length})</span>
               </button>
             </div>
           </div>

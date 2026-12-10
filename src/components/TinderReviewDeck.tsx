@@ -369,7 +369,7 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
             </div>
           )}
 
-          <LaceCard className="p-5 sm:p-6 space-y-4">
+          <LaceCard className="p-4 sm:p-6 space-y-4">
             {/* Draggable Card Header + Docs link */}
             <div className="cursor-grab active:cursor-grabbing space-y-2.5 border-b border-dashed border-[#D5CBB5] pb-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -582,7 +582,7 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
             )}
 
             {/* CLASSIC TINDER CIRCULAR ACTION BAR: BIG RED X + SMART CENTER + BIG GREEN CHECK */}
-            <div className="pt-4 border-t border-dashed border-[#D5CBB5] flex items-center justify-center gap-4 sm:gap-7">
+            <div className="pt-4 border-t border-dashed border-[#D5CBB5] flex items-center justify-center gap-2.5 sm:gap-7">
               {/* Small Undo Circle */}
               <div className="flex flex-col items-center gap-1">
                 <button
@@ -591,7 +591,7 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
                   onClick={() => void handleUndo()}
                   title="Desfazer última decisão"
                   aria-label="Desfazer última decisão"
-                  className="w-11 h-11 rounded-full bg-white hover:bg-[#FAF5E4] border border-[#DDD4BF] text-[#B47B14] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center shadow-xs transition-transform active:scale-90 cursor-pointer"
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white hover:bg-[#FAF5E4] border border-[#DDD4BF] text-[#B47B14] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center shadow-xs transition-transform active:scale-90 cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>
@@ -605,9 +605,9 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
                   disabled={saving}
                   onClick={() => void triggerDecision('reject')}
                   aria-label={rejectLabel}
-                  className="w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-[#E53935] hover:bg-[#CC2925] text-white flex items-center justify-center shadow-lg shadow-[#E53935]/35 ring-4 ring-[#E53935]/15 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                  className="w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-full bg-[#E53935] hover:bg-[#CC2925] text-white flex items-center justify-center shadow-lg shadow-[#E53935]/35 ring-4 ring-[#E53935]/15 transition-all hover:scale-105 active:scale-95 cursor-pointer"
                 >
-                  <X className="w-8 h-8 sm:w-9 sm:h-9 stroke-[3]" />
+                  <X className="w-7 h-7 sm:w-9 sm:h-9 stroke-[3]" />
                 </button>
                 <span className="text-[11px] font-bold text-[#B91C1C]">{rejectLabel}</span>
               </div>
@@ -625,13 +625,13 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
                         : 'Pedir ajuste (comente nas linhas acima ou clique aqui)'
                     }
                     aria-label={adjustLabel}
-                    className={`relative w-12 h-12 sm:w-13 sm:h-13 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer ${
+                    className={`relative w-11 h-11 sm:w-13 sm:h-13 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer ${
                       lineCommentCount > 0
                         ? 'bg-[#F59E0B] hover:bg-[#D97706] text-white shadow-md shadow-[#F59E0B]/35 ring-4 ring-[#F59E0B]/20'
                         : 'bg-white hover:bg-[#FEF8E3] border-2 border-[#E5C16A] text-[#B47408] shadow-xs'
                     }`}
                   >
-                    <Pencil className="w-5 h-5" />
+                    <Pencil className="w-4 h-4 sm:w-5 sm:h-5" />
                     {lineCommentCount > 0 && (
                       <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#1E2817] text-[#FAF6EC] text-[10px] font-bold flex items-center justify-center shadow">
                         {lineCommentCount}
@@ -651,9 +651,9 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
                   disabled={saving}
                   onClick={() => void triggerDecision('approve')}
                   aria-label={approveLabel}
-                  className="w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-[#22C55E] hover:bg-[#16A34A] text-white flex items-center justify-center shadow-lg shadow-[#22C55E]/35 ring-4 ring-[#22C55E]/15 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                  className="w-14 h-14 sm:w-[70px] sm:h-[70px] rounded-full bg-[#22C55E] hover:bg-[#16A34A] text-white flex items-center justify-center shadow-lg shadow-[#22C55E]/35 ring-4 ring-[#22C55E]/15 transition-all hover:scale-105 active:scale-95 cursor-pointer"
                 >
-                  <Check className="w-8 h-8 sm:w-9 sm:h-9 stroke-[3]" />
+                  <Check className="w-7 h-7 sm:w-9 sm:h-9 stroke-[3]" />
                 </button>
                 <span className="text-[11px] font-bold text-[#15803D]">{approveLabel}</span>
               </div>
@@ -666,7 +666,7 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
                   onClick={handleSkip}
                   title="Pular para ver depois"
                   aria-label="Pular para ver depois"
-                  className="w-11 h-11 rounded-full bg-white hover:bg-[#F3EFE2] border border-[#DDD4BF] text-[#55614A] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center shadow-xs transition-transform active:scale-90 cursor-pointer"
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white hover:bg-[#F3EFE2] border border-[#DDD4BF] text-[#55614A] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center shadow-xs transition-transform active:scale-90 cursor-pointer"
                 >
                   <SkipForward className="w-4 h-4" />
                 </button>

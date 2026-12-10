@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { Menu, Loader2, Sparkles, KeyRound, RefreshCw } from 'lucide-react';
+import { Menu, Loader2, Sparkles, KeyRound, RefreshCw, Bell } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import type {
   ChecklistItem,
@@ -407,7 +407,19 @@ export const App: React.FC = () => {
             <MonsteraPenIcon className="w-5 h-6 text-[#BCC97D]" />
             <span className="font-editorial text-lg">Olhar do Criador</span>
           </div>
-          <div className="w-9" />
+          <button
+            type="button"
+            onClick={() => setActiveSection('notifications')}
+            className="relative p-2 rounded-xl hover:bg-white/10 cursor-pointer"
+            aria-label="Abrir notificações"
+          >
+            <Bell className="w-5 h-5 text-[#D2DF98]" />
+            {counts.unreadNotifications > 0 && (
+              <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#E53935] text-white text-[9.5px] font-bold flex items-center justify-center">
+                {counts.unreadNotifications > 99 ? '99+' : counts.unreadNotifications}
+              </span>
+            )}
+          </button>
         </header>
 
         <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-7 py-6 sm:py-9">
