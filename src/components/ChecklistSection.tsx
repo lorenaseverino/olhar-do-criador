@@ -667,7 +667,7 @@ export const HomeChecklistCorner: React.FC<{
 
       {openItems.length === 0 ? (
         <p className="text-xs text-[#55614A] py-2">
-          Tudo em dia! Nenhum pedido em aberto no momento.
+          Nenhum pedido em aberto no momento.
         </p>
       ) : (
         <div className="space-y-2">

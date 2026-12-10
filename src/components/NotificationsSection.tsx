@@ -1,12 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Bell,
   Check,
   CheckCheck,
   ExternalLink,
   FileText,
   Pencil,
-  Sparkles,
 } from 'lucide-react';
 import type { Client, NotificationItem, NotificationSource } from '../types';
 import { supabase } from '../lib/supabase';
@@ -81,7 +79,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
 }) => {
   const isDiandra = client.slug === 'diandra-santos';
 
-  const [filter, setFilter] = useState<'unread' | 'all' | 'google_docs' | 'olhar_do_criador'>('unread');
+  const [filter, setFilter] = useState<'unread' | 'all' | 'google_docs' | 'olhar_do_criador'>('all');
   const [busyId, setBusyId] = useState<number | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
 
@@ -271,32 +269,22 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
       </LaceCard>
 
       {filtered.length === 0 ? (
-        <LaceCard compact className="px-6 py-7 text-center space-y-2 max-w-md mx-auto">
-          <div className="w-9 h-9 rounded-full bg-[#E9EDD8] flex items-center justify-center mx-auto">
-            {filter === 'unread' ? (
-              <Sparkles className="w-4 h-4 text-[#4A6D38]" />
-            ) : (
-              <Bell className="w-4 h-4 text-[#4A6D38]" />
-            )}
-          </div>
-          <p className="font-editorial text-xl text-[#1E2817]">
-            {filter === 'unread' ? 'Tudo em dia' : 'Sem registros aqui'}
-          </p>
+        <div className="px-4 py-3 text-center space-y-1.5">
           <p className="text-xs text-[#55614A]">
             {filter === 'unread'
-              ? 'Nenhuma atualização nova por enquanto.'
-              : 'Quando houver novos comentários ou conteúdos, eles aparecem aqui.'}
+              ? 'Nenhuma atualização não lida no momento.'
+              : 'Sem registros por aqui ainda.'}
           </p>
           {filter === 'unread' && notifications.length > 0 && (
             <button
               type="button"
               onClick={() => setFilter('all')}
-              className="mt-1 px-3 py-1.5 rounded-lg bg-[#EFEAD9] hover:bg-[#E4DCC6] text-[#263D1A] text-[11px] font-semibold cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#EFEAD9] hover:bg-[#E4DCC6] text-[#263D1A] text-[11px] font-semibold cursor-pointer"
             >
               Ver histórico ({notifications.length})
             </button>
           )}
-        </LaceCard>
+        </div>
       ) : (
         <LaceCard compact className="overflow-hidden p-0">
           <ul className="divide-y divide-dashed divide-[#E2DAC7]">

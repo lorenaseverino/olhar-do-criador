@@ -18,6 +18,7 @@ import {
   KeyRound,
   ChevronDown,
   ShieldCheck,
+  Lock,
   X,
 } from 'lucide-react';
 import type { Client, NavSection } from '../types';
@@ -82,8 +83,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
     label: string;
     icon: React.ReactNode;
     badge?: string;
+    privateOnly?: boolean;
   }[] = isDiandra
     ? [
+        ...(isAdmin
+          ? [
+              {
+                id: 'checklist' as NavSection,
+                label: 'Entregas da semana',
+                icon: <CheckSquare className="w-4 h-4" />,
+                badge: counts.checklistOpen > 0 ? String(counts.checklistOpen) : undefined,
+                privateOnly: true,
+              },
+            ]
+          : []),
         {
           id: 'notifications',
           label: 'Notificações',
@@ -105,19 +118,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           label: 'Métricas & Comercial',
           icon: <BarChart3 className="w-4 h-4" />,
         },
-        ...(isAdmin
-          ? [
-              {
-                id: 'checklist' as NavSection,
-                label: 'Entregas da semana',
-                icon: <CheckSquare className="w-4 h-4" />,
-                badge:
-                  counts.checklistOpen > 0
-                    ? `${counts.checklistOpen} · só você`
-                    : 'só você',
-              },
-            ]
-          : []),
         {
           id: 'curations',
           label: 'Radar VIDI',
@@ -362,27 +362,37 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onSelectSection(item.id);
                 onCloseMobile();
               }}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5F04A]/70 ${
+              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5F04A]/70 ${
                 isActive
                   ? 'bg-[#C5F04A] text-[#1A2C12] shadow-sm font-semibold'
                   : 'text-[#E3E9DA] hover:bg-white/10 hover:text-white'
               }`}
             >
-              <span className="flex items-center gap-2.5">
-                <span className={isActive ? 'text-[#1A2C12]' : 'text-[#A4B05B]'}>
+              <span className="flex items-center gap-2.5 min-w-0 text-left">
+                <span className={`shrink-0 ${isActive ? 'text-[#1A2C12]' : 'text-[#A4B05B]'}`}>
                   {item.icon}
                 </span>
-                {item.label}
+                <span className="truncate">{item.label}</span>
               </span>
-              {item.badge && (
-                <span
-                  className={`text-[10.5px] px-2 py-0.5 rounded-full font-poppins ${
-                    isActive
-                      ? 'bg-[#1A2C12]/15 text-[#1A2C12] font-semibold'
-                      : 'bg-white/10 text-[#C9D4BD]'
-                  }`}
-                >
-                  {item.badge}
+              {(item.badge || item.privateOnly) && (
+                <span className="inline-flex items-center gap-1 shrink-0">
+                  {item.privateOnly && (
+                    <Lock
+                      className={`w-3 h-3 ${isActive ? 'text-[#1A2C12]/70' : 'text-[#A4B05B]'}`}
+                      aria-label="Só você vê"
+                    />
+                  )}
+                  {item.badge && (
+                    <span
+                      className={`text-[10.5px] px-2 py-0.5 rounded-full font-poppins ${
+                        isActive
+                          ? 'bg-[#1A2C12]/15 text-[#1A2C12] font-semibold'
+                          : 'bg-white/10 text-[#C9D4BD]'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
                 </span>
               )}
             </button>

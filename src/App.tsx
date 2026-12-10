@@ -117,7 +117,7 @@ export const App: React.FC = () => {
       return preferredClient;
     });
     if (preferredClient?.slug === 'diandra-santos') {
-      setActiveSection('notifications');
+      setActiveSection(adminFlag ? 'checklist' : 'notifications');
     }
     setLoadingWorkspace(false);
   }, []);
@@ -496,7 +496,9 @@ export const App: React.FC = () => {
           setSelectedClient(c);
           setFocusScriptId(null);
           setScriptsInitialTab(undefined);
-          setActiveSection(c.slug === 'diandra-santos' ? 'notifications' : 'overview');
+          setActiveSection(
+            c.slug === 'diandra-santos' ? (isAdmin ? 'checklist' : 'notifications') : 'overview'
+          );
         }}
         onOpenNewClientModal={() => setShowNewClientModal(true)}
         activeSection={activeSection}

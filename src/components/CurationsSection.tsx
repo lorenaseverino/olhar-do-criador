@@ -686,8 +686,8 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
           clientId={client.id}
           emptyTitle={
             activeLane === 'instagram'
-              ? 'Garimpo do Instagram em dia!'
-              : 'Radar da Mídia em dia!'
+              ? 'Garimpo do Instagram revisado'
+              : 'Radar da Mídia revisado'
           }
           emptySubtitle="Você já avaliou todas as pautas novas desta frente. As aprovadas ficam separadas para virar roteiro."
           approveLabel="Quero falar"
