@@ -96,16 +96,14 @@ export const App: React.FC = () => {
 
     const list = (clientRows as Client[] | null) ?? [];
     setClients(list);
-    let nextSelected: Client | null = null;
+    const defaultClient = list[0] ?? null;
     setSelectedClient((prev) => {
       if (prev && list.some((c) => c.id === prev.id)) {
-        nextSelected = list.find((c) => c.id === prev.id) ?? list[0] ?? null;
-      } else {
-        nextSelected = list[0] ?? null;
+        return list.find((c) => c.id === prev.id) ?? defaultClient;
       }
-      return nextSelected;
+      return defaultClient;
     });
-    if (nextSelected && (nextSelected as Client).slug === 'diandra-santos') {
+    if (defaultClient?.slug === 'diandra-santos') {
       setActiveSection('notifications');
     }
     setLoadingWorkspace(false);
@@ -144,7 +142,12 @@ export const App: React.FC = () => {
   }, [isCollaborator, activeSection, selectedClient?.slug]);
 
   const loadClientData = useCallback(
-    async (clientId: number, restrictSensitive = false, clearFirst = false) => {
+    async (
+      clientId: number,
+      restrictSensitive = false,
+      clearFirst = false,
+      skipChecklist = false
+    ) => {
       if (clearFirst) {
         setLoadingClientData(true);
         setQuestions([]);
@@ -199,7 +202,7 @@ export const App: React.FC = () => {
               .eq('client_id', clientId)
               .order('sort_order', { ascending: true })
               .order('created_at', { ascending: false }),
-        restrictSensitive
+        restrictSensitive || skipChecklist
           ? Promise.resolve({ data: [] })
           : supabase
               .from('checklist_items')
@@ -230,9 +233,14 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     if (selectedClient?.id) {
-      void loadClientData(selectedClient.id, isCollaborator, true);
+      void loadClientData(
+        selectedClient.id,
+        isCollaborator,
+        true,
+        selectedClient.slug === 'diandra-santos'
+      );
     }
-  }, [selectedClient?.id, isCollaborator, loadClientData]);
+  }, [selectedClient?.id, selectedClient?.slug, isCollaborator, loadClientData]);
 
   const projectDocs = useMemo(
     () =>
@@ -566,7 +574,9 @@ export const App: React.FC = () => {
                   client={selectedClient}
                   isAdmin={isAdmin}
                   notifications={notifications}
-                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                  }
                   onClientUpdated={(updated) => {
                     setSelectedClient(updated);
                     setClients((prev) =>
@@ -598,7 +608,9 @@ export const App: React.FC = () => {
                   isAdmin={isAdmin}
                   items={checklistItems}
                   scripts={scripts}
-                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                  }
                 />
               )}
 
@@ -608,7 +620,9 @@ export const App: React.FC = () => {
                   client={selectedClient}
                   isAdmin={isAdmin}
                   docs={projectDocs}
-                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                  }
                 />
               )}
 
@@ -623,7 +637,9 @@ export const App: React.FC = () => {
                   onAnswerUpdated={(qId, ans) =>
                     setAnswersMap((prev) => ({ ...prev, [qId]: ans }))
                   }
-                  onQuestionsChanged={() => void loadClientData(selectedClient.id, isCollaborator)}
+                  onQuestionsChanged={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                  }
                 />
               )}
 
@@ -634,7 +650,9 @@ export const App: React.FC = () => {
                   isAdmin={isAdmin}
                   isCollaborator={isCollaborator}
                   curations={curations}
-                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                  }
                 />
               )}
 
@@ -648,7 +666,9 @@ export const App: React.FC = () => {
                   initialTab={scriptsInitialTab}
                   focusScriptId={focusScriptId}
                   currentAuthorName={currentAuthorName}
-                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                  }
                 />
               )}
 
@@ -662,7 +682,9 @@ export const App: React.FC = () => {
                   initialTab={scriptsInitialTab}
                   focusScriptId={focusScriptId}
                   currentAuthorName={currentAuthorName}
-                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                  }
                 />
               )}
 
@@ -676,7 +698,9 @@ export const App: React.FC = () => {
                   initialTab={scriptsInitialTab}
                   focusScriptId={focusScriptId}
                   currentAuthorName={currentAuthorName}
-                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                  }
                 />
               )}
 
@@ -690,7 +714,9 @@ export const App: React.FC = () => {
                   initialTab={scriptsInitialTab}
                   focusScriptId={focusScriptId}
                   currentAuthorName={currentAuthorName}
-                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                  }
                 />
               )}
 
@@ -700,7 +726,9 @@ export const App: React.FC = () => {
                   client={selectedClient}
                   isAdmin={isAdmin}
                   feedbacks={feedbacks}
-                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                  }
                 />
               )}
 
@@ -710,7 +738,9 @@ export const App: React.FC = () => {
                   client={selectedClient}
                   isAdmin={isAdmin}
                   references={creativeReferences}
-                  onRefresh={() => void loadClientData(selectedClient.id, isCollaborator)}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, isDiandraClient)
+                  }
                 />
               )}
             </>

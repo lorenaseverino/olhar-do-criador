@@ -597,7 +597,11 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                     : 'text-[#3F4A36] hover:text-[#1E2817]'
                 }`}
               >
-                <Video className="w-3.5 h-3.5 shrink-0" />
+                {isCarouselsMode ? (
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <Video className="w-3.5 h-3.5 shrink-0" />
+                )}
                 <span className="truncate">{isCarouselsMode ? 'Aprovados' : 'Gravar'}</span>
                 <span
                   className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${

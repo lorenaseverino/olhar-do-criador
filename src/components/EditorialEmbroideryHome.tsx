@@ -618,15 +618,17 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className="text-[10.5px] font-typewriter font-bold uppercase tracking-wider"
+                      className="text-[10.5px] font-typewriter font-bold uppercase tracking-wider whitespace-nowrap shrink-0"
                       style={{ color: line.threadColor }}
                     >
                       {line.number}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-semibold ${line.badgeBg} ${line.badgeText}`}
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap ${line.badgeBg} ${line.badgeText}`}
                     >
-                      {line.shareLabel.split('+')[0].trim()}
+                      {line.id === 'linha-2'
+                        ? '80% Reels Dez'
+                        : line.shareLabel.split('+')[0].trim()}
                     </span>
                   </div>
                   <h3 className="font-editorial text-xl font-medium text-[#1E2817] leading-snug">
