@@ -90,6 +90,7 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
   onSwitchToList,
 }) => {
   const [skippedIds, setSkippedIds] = useState<number[]>([]);
+  const [decidedIds, setDecidedIds] = useState<number[]>([]);
   const [history, setHistory] = useState<
     { item: TinderCardData; decision: TinderDecision; note: string }[]
   >([]);
@@ -111,10 +112,11 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
   const dragStartRef = useRef<{ x: number; y: number; lockedAxis: 'x' | 'y' | null } | null>(null);
 
   const orderedQueue = useMemo(() => {
-    const active = items.filter((i) => !skippedIds.includes(i.id));
-    const skipped = items.filter((i) => skippedIds.includes(i.id));
+    const remaining = items.filter((i) => !decidedIds.includes(i.id));
+    const active = remaining.filter((i) => !skippedIds.includes(i.id));
+    const skipped = remaining.filter((i) => skippedIds.includes(i.id));
     return [...active, ...skipped];
-  }, [items, skippedIds]);
+  }, [items, skippedIds, decidedIds]);
 
   const current = orderedQueue[0] ?? null;
   const nextCard = orderedQueue[1] ?? null;
@@ -213,6 +215,7 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
     setFlyOut(decision === 'approve' ? 'right' : 'left');
 
     setTimeout(() => {
+      setDecidedIds((prev) => (prev.includes(current.id) ? prev : [...prev, current.id]));
       setFlyOut(null);
       setDragX(0);
       setGeneralNoteOpen(false);
@@ -243,6 +246,7 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
     const ok = await onUndo(last.item);
     if (ok) {
       setHistory((prev) => prev.slice(1));
+      setDecidedIds((prev) => prev.filter((id) => id !== last.item.id));
       setSkippedIds((prev) => prev.filter((id) => id !== last.item.id));
     }
     setSaving(false);
