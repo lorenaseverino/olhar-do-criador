@@ -395,7 +395,7 @@ export const EditorialCalendarBoard: React.FC<EditorialCalendarBoardProps> = ({
             Visão geral · {client.name} ({client.handle} + @segueadi.daily)
           </span>
           <h1 className="font-editorial text-2xl sm:text-3xl text-[#1E2817] leading-tight mt-0.5">
-            Calendário Editorial
+            Calendário editorial
           </h1>
           <p className="text-xs text-[#55614A] mt-1">
             Vermelho para <strong className="text-[#8B181D]">@segueadi</strong>, amarelo para{' '}

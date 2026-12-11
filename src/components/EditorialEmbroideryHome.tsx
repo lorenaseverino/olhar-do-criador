@@ -8,9 +8,10 @@ import {
   Pencil,
   X,
 } from 'lucide-react';
-import type { Client, NavSection } from '../types';
+import type { Client, EditorialCalendarPost, NavSection } from '../types';
 import { supabase } from '../lib/supabase';
 import { LaceCard } from './StationeryUI';
+import { EditorialCalendarBoard } from './EditorialCalendarBoard';
 
 interface EditorialLineInfo {
   id: 'linha-1' | 'linha-2' | 'linha-3';
@@ -121,6 +122,8 @@ const THREAD_PATH_3 =
 interface EditorialEmbroideryHomeProps {
   client: Client;
   isAdmin: boolean;
+  calendarPosts: EditorialCalendarPost[];
+  onRefresh: () => void;
   onSelectSection: (section: NavSection) => void;
   onClientUpdated?: (updated: Client) => void;
 }
@@ -128,6 +131,8 @@ interface EditorialEmbroideryHomeProps {
 export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = ({
   client,
   isAdmin,
+  calendarPosts,
+  onRefresh,
   onSelectSection,
   onClientUpdated,
 }) => {
@@ -175,12 +180,20 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
     activeLine === 'all' || activeLine === lineId ? 1 : 0.22;
 
   return (
-    <div className="space-y-6 max-w-[860px] mx-auto">
-      {/* December 80/20 Combinado placed right at the top above the 3 Editorial Lines */}
+    <div className="space-y-6 max-w-[920px] mx-auto">
+      {/* Calendário editorial (Vermelho @segueadi + Amarelo @segueadi.daily) no topo */}
+      <EditorialCalendarBoard
+        client={client}
+        isAdmin={isAdmin}
+        posts={calendarPosts}
+        onRefresh={onRefresh}
+      />
+
+      {/* Combinado de dezembro logo acima das 3 linhas editoriais */}
       <LaceCard compact className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <p className="font-hand text-xl text-[#9E1F24] leading-none">
-            Combinado de Dezembro · Janela de Previsibilidade
+            Combinado de dezembro · Janela de previsibilidade
           </p>
           <p className="text-xs sm:text-sm text-[#2D3826] leading-relaxed">
             <strong>80% dos Reels</strong> focados em <strong>Segredinhos Sujos</strong> (Série de IA em Tela Verde 4 fotos ou Formato Isabela Matte) + <strong>20%</strong> em Lo-Fi e bastidores + <strong>1 formato fixo de Carrossel</strong> e frases estilo Pinterest.
@@ -188,10 +201,10 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
         </div>
       </LaceCard>
 
-      {/* Main Embroidery Hero Card */}
-      <LaceCard accent="wax" className="p-5 sm:p-7 space-y-5">
+      {/* Main Embroidery Card (Linhas editoriais) */}
+      <LaceCard accent="clip" className="p-5 sm:p-7 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DED5C2] pb-2.5 text-[10.5px] font-typewriter text-[#55614A]">
-          <span>QG Editorial · {client.name} ({client.handle})</span>
+          <span>Linhas editoriais · {client.name} ({client.handle})</span>
           <span className="inline-flex items-center gap-1 text-[#4A6D38] font-bold">
             <Cloud className="w-3.5 h-3.5" />
             Sincronizado na nuvem
@@ -203,9 +216,9 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
             <p className="font-hand text-2xl text-[#4A6D38] leading-none">
               O bordado do seu conteúdo
             </p>
-            <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[#1E2817] leading-tight mt-1">
+            <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#1E2817] leading-tight mt-1">
               As 3 linhas editoriais da Diandra
-            </h1>
+            </h2>
             <p className="text-xs sm:text-sm text-[#4F5B46] mt-1.5 max-w-xl leading-relaxed">
               Cada fio cumpre um papel diferente, mas os três se entrelaçam para formar uma única marca pessoal. Clique em qualquer linha abaixo para ver formatos, exemplos e proporção.
             </p>

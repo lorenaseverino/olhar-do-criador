@@ -311,7 +311,7 @@ export const IdeaBoxSection: React.FC<IdeaBoxSectionProps> = ({
           Despejo criativo sem perder nada no WhatsApp
         </span>
         <h1 className="font-editorial text-3xl text-[#1E2817] leading-tight">
-          Caixa de Ideias
+          Caixa de ideias
         </h1>
         <p className="text-xs sm:text-sm text-[#4F5B46] leading-relaxed">
           Espaço livre para jogar vídeos, links do Instagram/TikTok/Substack, prints, áudios ou pensamentos soltos do dia a dia. Depois a Lorena organiza e transforma em pauta.

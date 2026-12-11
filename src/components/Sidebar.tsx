@@ -1,14 +1,13 @@
 import React from 'react';
 import {
   LayoutDashboard,
+  CalendarDays,
   Bell,
   BarChart3,
   FolderOpen,
   ClipboardList,
   Compass,
   FileText,
-  Layers,
-  Youtube,
   Megaphone,
   MessageSquareHeart,
   Lightbulb,
@@ -80,13 +79,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const isDiandra = selectedClient?.slug === 'diandra-santos';
 
-  const navItems: {
+  const totalRoteirosToApprove =
+    counts.scriptsToApprove + counts.carouselsToApprove + counts.youtubeToApprove;
+
+  const isRoteirosActive =
+    isDiandra &&
+    (activeSection === 'scripts' ||
+      activeSection === 'carousels' ||
+      activeSection === 'youtube' ||
+      activeSection === 'ads');
+
+  type SidebarNavItem = {
     id: NavSection;
     label: string;
     icon: React.ReactNode;
     badge?: string;
     privateOnly?: boolean;
-  }[] = isDiandra
+  };
+
+  const navItems: SidebarNavItem[] = isDiandra
     ? [
         ...(isAdmin
           ? [
@@ -100,25 +111,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
             ]
           : []),
         {
-          id: 'notifications',
-          label: 'Notificações',
-          icon: <Bell className="w-4 h-4" />,
-          badge: counts.unreadNotifications > 0 ? String(counts.unreadNotifications) : undefined,
-        },
-        {
           id: 'project',
-          label: 'Nossos Links',
+          label: 'Nossos links',
           icon: <FolderOpen className="w-4 h-4" />,
         },
         {
           id: 'overview',
-          label: 'Linhas Editoriais',
-          icon: <LayoutDashboard className="w-4 h-4" />,
+          label: 'Calendário editorial',
+          icon: <CalendarDays className="w-4 h-4" />,
         },
         {
-          id: 'metrics',
-          label: 'Métricas & Comercial',
-          icon: <BarChart3 className="w-4 h-4" />,
+          id: 'ideas',
+          label: 'Caixa de ideias',
+          icon: <Lightbulb className="w-4 h-4" />,
+          badge: counts.ideasNew > 0 ? String(counts.ideasNew) : undefined,
+        },
+        {
+          id: 'scripts',
+          label: 'Roteiros',
+          icon: <FileText className="w-4 h-4" />,
+          badge: totalRoteirosToApprove > 0 ? String(totalRoteirosToApprove) : undefined,
         },
         {
           id: 'curations',
@@ -127,43 +139,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           badge: counts.curations > 0 ? String(counts.curations) : undefined,
         },
         {
-          id: 'scripts',
-          label: 'Reels',
-          icon: <FileText className="w-4 h-4" />,
-          badge:
-            counts.scriptsToApprove > 0
-              ? String(counts.scriptsToApprove)
-              : counts.scripts > 0
-                ? String(counts.scripts)
-                : undefined,
-        },
-        {
-          id: 'carousels',
-          label: 'Carrosséis',
-          icon: <Layers className="w-4 h-4" />,
-          badge:
-            counts.carouselsToApprove > 0
-              ? String(counts.carouselsToApprove)
-              : counts.carousels > 0
-                ? String(counts.carousels)
-                : undefined,
-        },
-        {
-          id: 'youtube',
-          label: 'YouTube',
-          icon: <Youtube className="w-4 h-4" />,
-          badge:
-            counts.youtubeToApprove > 0
-              ? String(counts.youtubeToApprove)
-              : counts.youtube > 0
-                ? String(counts.youtube)
-                : undefined,
-        },
-        {
-          id: 'ads',
-          label: 'Anúncios',
-          icon: <Megaphone className="w-4 h-4" />,
-          badge: counts.ads > 0 ? String(counts.ads) : undefined,
+          id: 'metrics',
+          label: 'Métricas e comercial',
+          icon: <BarChart3 className="w-4 h-4" />,
         },
         ...(!isCollaborator
           ? [
@@ -175,32 +153,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               },
             ]
           : []),
-        {
-          id: 'ideas',
-          label: 'Caixa de Ideias',
-          icon: <Lightbulb className="w-4 h-4" />,
-          badge: counts.ideasNew > 0 ? String(counts.ideasNew) : undefined,
-        },
-        {
-          id: 'references',
-          label: 'Referências',
-          icon: <Bookmark className="w-4 h-4" />,
-          badge: counts.references > 0 ? String(counts.references) : undefined,
-        },
-        ...(!isCollaborator
-          ? [
-              {
-                id: 'kickoff' as NavSection,
-                label: 'Kickoff',
-                icon: <ClipboardList className="w-4 h-4" />,
-              },
-            ]
-          : []),
       ]
     : [
         {
           id: 'overview',
-          label: 'Visão Geral',
+          label: 'Visão geral',
           icon: <LayoutDashboard className="w-4 h-4" />,
         },
         {
@@ -213,7 +170,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ? [
               {
                 id: 'checklist' as NavSection,
-                label: 'Checklist & Semana',
+                label: 'Checklist e semana',
                 icon: <CheckSquare className="w-4 h-4" />,
                 badge: String(counts.checklistOpen),
               },
@@ -277,6 +234,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
           badge: counts.references > 0 ? String(counts.references) : undefined,
         },
       ];
+
+  const archiveItems: SidebarNavItem[] = isDiandra
+    ? [
+        {
+          id: 'references',
+          label: 'Referências',
+          icon: <Bookmark className="w-4 h-4" />,
+          badge: counts.references > 0 ? String(counts.references) : undefined,
+        },
+        ...(!isCollaborator
+          ? [
+              {
+                id: 'kickoff' as NavSection,
+                label: 'Kickoff',
+                icon: <ClipboardList className="w-4 h-4" />,
+              },
+            ]
+          : []),
+      ]
+    : [];
 
   const sidebarContent = (
     <aside className="h-full w-64 bg-forest-grid text-[#FAF6EC] flex flex-col border-r border-[#3B572B] shadow-2xl select-none">
@@ -361,7 +338,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Main Left Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
         {navItems.map((item) => {
-          const isActive = activeSection === item.id;
+          const isActive =
+            item.id === 'scripts' && isDiandra ? isRoteirosActive : activeSection === item.id;
           return (
             <button
               key={item.id}
@@ -406,6 +384,50 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           );
         })}
+
+        {archiveItems.length > 0 && (
+          <div className="pt-3 mt-3 border-t border-dashed border-[#A4B05B]/25 space-y-1">
+            <p className="px-3 pb-1 font-typewriter text-[9.5px] uppercase tracking-widest text-[#A4B05B]/80">
+              Arquivo
+            </p>
+            {archiveItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectSection(item.id);
+                    onCloseMobile();
+                  }}
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[13px] font-medium text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5F04A]/70 ${
+                    isActive
+                      ? 'bg-[#C5F04A] text-[#1A2C12] shadow-sm font-semibold'
+                      : 'text-[#CFD8C4] hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0 text-left">
+                    <span className={`shrink-0 ${isActive ? 'text-[#1A2C12]' : 'text-[#A4B05B]'}`}>
+                      {item.icon}
+                    </span>
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {item.badge && (
+                    <span
+                      className={`text-[10.5px] px-2 py-0.5 rounded-full font-poppins ${
+                        isActive
+                          ? 'bg-[#1A2C12]/15 text-[#1A2C12] font-semibold'
+                          : 'bg-white/10 text-[#C9D4BD]'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </nav>
 
       {/* Footer / User controls */}

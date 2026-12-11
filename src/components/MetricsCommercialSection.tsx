@@ -397,10 +397,10 @@ export const MetricsCommercialSection: React.FC<MetricsCommercialSectionProps> =
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span className="font-hand text-xl text-[#9E1F24] leading-none">
-              Cidade Ponteiro · Dados & Geração de Demanda
+              Cidade Ponteiro · Dados e geração de demanda
             </span>
             <h1 className="font-editorial text-3xl text-[#1E2817] leading-tight mt-0.5">
-              Métricas & Comercial
+              Métricas e comercial
             </h1>
             <p className="text-xs sm:text-sm text-[#4F5B46] mt-1 max-w-2xl leading-relaxed">
               Painel central de KPIs, metas comerciais e desempenho dos conteúdos publicados, conectando o que vai ao ar com o posicionamento da Casa Vorus e a escada de ofertas da VIDI.

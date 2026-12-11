@@ -7,19 +7,16 @@ import {
 } from 'lucide-react';
 import type {
   Client,
-  EditorialCalendarPost,
   NotificationItem,
   NotificationSource,
 } from '../types';
 import { supabase } from '../lib/supabase';
 import { LaceCard } from './StationeryUI';
-import { EditorialCalendarBoard } from './EditorialCalendarBoard';
 
 interface NotificationsSectionProps {
   client: Client;
   isAdmin: boolean;
   notifications: NotificationItem[];
-  calendarPosts?: EditorialCalendarPost[];
   onRefresh: () => void;
   onClientUpdated?: (updated: Client) => void;
   onOpenScript?: (scriptId: number | null) => void;
@@ -63,14 +60,10 @@ function formatDatePt(iso: string): string {
 
 export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
   client,
-  isAdmin,
   notifications,
-  calendarPosts = [],
   onRefresh,
   onOpenScript,
 }) => {
-  const isDiandra = client.slug === 'diandra-santos';
-
   const [filter, setFilter] = useState<'unread' | 'all' | 'google_docs' | 'olhar_do_criador'>('all');
   const [busyId, setBusyId] = useState<number | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
@@ -112,24 +105,14 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
   };
 
   return (
-    <div className="space-y-5 max-w-[920px] mx-auto">
-      {/* Calendário Editorial Colorido para Diandra (@segueadi Vermelho + @segueadi.daily Amarelo) */}
-      {isDiandra && (
-        <EditorialCalendarBoard
-          client={client}
-          isAdmin={isAdmin}
-          posts={calendarPosts}
-          onRefresh={onRefresh}
-        />
-      )}
-
+    <div className="space-y-5 max-w-[840px] mx-auto">
       {/* Minimalist Notifications Feed */}
       <LaceCard compact className="px-5 py-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-editorial text-2xl text-[#1E2817] leading-tight">
+            <h1 className="font-editorial text-2xl sm:text-3xl text-[#1E2817] leading-tight">
               Notificações
-            </h2>
+            </h1>
             <p className="text-xs text-[#55614A] mt-0.5">
               Apenas atualizações e comentários deste espaço privado, sincronizados com o Docs.
             </p>

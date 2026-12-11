@@ -1,6 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { Menu, Loader2, Sparkles, KeyRound, RefreshCw, Bell } from 'lucide-react';
+import {
+  Menu,
+  Loader2,
+  Sparkles,
+  KeyRound,
+  RefreshCw,
+  Bell,
+  FileText,
+  Layers,
+  Youtube,
+  Megaphone,
+} from 'lucide-react';
 import { supabase } from './lib/supabase';
 import type {
   ChecklistItem,
@@ -122,7 +133,7 @@ export const App: React.FC = () => {
       return preferredClient;
     });
     if (preferredClient?.slug === 'diandra-santos') {
-      setActiveSection(adminFlag ? 'checklist' : 'notifications');
+      setActiveSection(adminFlag ? 'checklist' : 'overview');
     }
     setLoadingWorkspace(false);
   }, []);
@@ -153,9 +164,9 @@ export const App: React.FC = () => {
         activeSection === 'feedbacks' ||
         activeSection === 'checklist')
     ) {
-      setActiveSection(selectedClient?.slug === 'diandra-santos' ? 'notifications' : 'overview');
+      setActiveSection('overview');
     } else if (selectedClient?.slug === 'diandra-santos' && activeSection === 'checklist' && !isAdmin) {
-      setActiveSection('notifications');
+      setActiveSection('overview');
     }
   }, [isCollaborator, isAdmin, activeSection, selectedClient?.slug]);
 
@@ -530,7 +541,7 @@ export const App: React.FC = () => {
           setFocusScriptId(null);
           setScriptsInitialTab(undefined);
           setActiveSection(
-            c.slug === 'diandra-santos' ? (isAdmin ? 'checklist' : 'notifications') : 'overview'
+            c.slug === 'diandra-santos' ? (isAdmin ? 'checklist' : 'overview') : 'overview'
           );
         }}
         onOpenNewClientModal={() => setShowNewClientModal(true)}
@@ -579,6 +590,117 @@ export const App: React.FC = () => {
         </header>
 
         <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-7 py-6 sm:py-9">
+          {/* Desktop top-right Notification Bell for Diandra (removed from sidebar list) */}
+          {selectedClient && isDiandraClient && (
+            <div className="hidden lg:flex items-center justify-end mb-4">
+              <button
+                type="button"
+                onClick={() => setActiveSection('notifications')}
+                className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
+                  activeSection === 'notifications'
+                    ? 'bg-[#263D1A] text-[#FAF6EC] border-[#263D1A]'
+                    : 'bg-[#FAF6EC]/95 hover:bg-white text-[#263D1A] border-[#D8CEB9]'
+                }`}
+                aria-label="Abrir notificações"
+              >
+                <Bell
+                  className={`w-4 h-4 ${
+                    activeSection === 'notifications' ? 'text-[#C5F04A]' : 'text-[#4A6D38]'
+                  }`}
+                />
+                <span>Notificações</span>
+                {counts.unreadNotifications > 0 && (
+                  <span className="min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#C82829] text-white text-[10px] font-bold inline-flex items-center justify-center">
+                    {counts.unreadNotifications > 99 ? '99+' : counts.unreadNotifications}
+                  </span>
+                )}
+              </button>
+            </div>
+          )}
+
+          {/* Unified Roteiros 4-format horizontal tabs for Diandra */}
+          {selectedClient &&
+            isDiandraClient &&
+            (activeSection === 'scripts' ||
+              activeSection === 'carousels' ||
+              activeSection === 'youtube' ||
+              activeSection === 'ads') && (
+              <div className="max-w-[840px] mx-auto mb-5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-[#FAF6EC]/95 border border-[#D8CEB9] shadow-2xs">
+                  {(
+                    [
+                      {
+                        id: 'scripts' as NavSection,
+                        label: 'Reels',
+                        icon: <FileText className="w-3.5 h-3.5" />,
+                        pending: counts.scriptsToApprove,
+                        total: counts.scripts,
+                      },
+                      {
+                        id: 'carousels' as NavSection,
+                        label: 'Carrosséis',
+                        icon: <Layers className="w-3.5 h-3.5" />,
+                        pending: counts.carouselsToApprove,
+                        total: counts.carousels,
+                      },
+                      {
+                        id: 'youtube' as NavSection,
+                        label: 'YouTube',
+                        icon: <Youtube className="w-3.5 h-3.5" />,
+                        pending: counts.youtubeToApprove,
+                        total: counts.youtube,
+                      },
+                      {
+                        id: 'ads' as NavSection,
+                        label: 'Anúncios',
+                        icon: <Megaphone className="w-3.5 h-3.5" />,
+                        pending: 0,
+                        total: counts.ads,
+                      },
+                    ] as const
+                  ).map((tab) => {
+                    const active = activeSection === tab.id;
+                    const badgeNum = tab.pending > 0 ? tab.pending : tab.total;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          setFocusScriptId(null);
+                          setScriptsInitialTab(undefined);
+                          setActiveSection(tab.id);
+                        }}
+                        className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
+                            : 'text-[#3D4B33] hover:bg-[#EFEAD9]'
+                        }`}
+                      >
+                        <span className={active ? 'text-[#C5F04A]' : 'text-[#4A6D38]'}>
+                          {tab.icon}
+                        </span>
+                        <span>{tab.label}</span>
+                        {badgeNum > 0 && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none ${
+                              tab.pending > 0
+                                ? active
+                                  ? 'bg-[#C5F04A] text-[#1A2C12]'
+                                  : 'bg-[#F3E298] text-[#4A3B00]'
+                                : active
+                                  ? 'bg-white/15 text-[#FAF6EC]'
+                                  : 'bg-[#E6EAD2] text-[#3C4A32]'
+                            }`}
+                          >
+                            {badgeNum}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           {loadingWorkspace || loadingClientData ? (
             <div className="py-24 flex flex-col items-center gap-3 text-[#4A6D38]">
               <Loader2 className="w-7 h-7 animate-spin" />
@@ -656,6 +778,15 @@ export const App: React.FC = () => {
                     key={selectedClient.id}
                     client={selectedClient}
                     isAdmin={isAdmin}
+                    calendarPosts={safeCalendarPosts}
+                    onRefresh={() =>
+                      void loadClientData(
+                        selectedClient.id,
+                        isCollaborator,
+                        false,
+                        skipChecklistForClient
+                      )
+                    }
                     onSelectSection={(sec) => {
                       setFocusScriptId(null);
                       setScriptsInitialTab(undefined);
@@ -690,7 +821,6 @@ export const App: React.FC = () => {
                   client={selectedClient}
                   isAdmin={isAdmin}
                   notifications={safeNotifications}
-                  calendarPosts={safeCalendarPosts}
                   onRefresh={() =>
                     void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }

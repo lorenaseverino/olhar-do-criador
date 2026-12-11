@@ -117,7 +117,7 @@ export const ProjectDocsSection: React.FC<ProjectDocsSectionProps> = ({
             {isDiandra ? 'Docs, pastas & acessos rápidos' : 'Documentos & acordos'}
           </span>
           <h1 className="font-editorial text-3xl text-[#1E2817] leading-tight">
-            {isDiandra ? 'Nossos Links' : 'Projeto'}
+            {isDiandra ? 'Nossos links' : 'Projeto'}
           </h1>
           <p className="text-xs text-[#55614A] mt-0.5">
             {isDiandra
