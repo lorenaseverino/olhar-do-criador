@@ -11,14 +11,15 @@ import {
   MessageSquare,
   LayoutGrid,
   Calendar,
-  Newspaper,
-  Instagram,
+  BookOpen,
+  Star,
 } from 'lucide-react';
 import type { Client, CurationItem, CurationStatus } from '../types';
 import { supabase } from '../lib/supabase';
 import { LaceCard } from './StationeryUI';
 import { TinderMonsteraBadge } from './BrandMarks';
 import { AudioNoteRecorder } from './AudioNoteRecorder';
+import { RadarMatrixBlock } from './RadarMatrixBlock';
 import {
   parseReactionWithAudio,
   serializeReactionWithAudio,
@@ -60,7 +61,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
   const isDiandra = client.slug === 'diandra-santos';
   const isNatalia = client.slug === 'natalia-palmero';
 
-  const [activeLane, setActiveLane] = useState<RadarLane>('midia');
+  const [activeLane, setActiveLane] = useState<RadarLane>('all');
   const [viewMode, setViewMode] = useState<'tinder' | 'list'>(
     isDiandra ? 'tinder' : 'list'
   );
@@ -70,10 +71,11 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
   const [saving, setSaving] = useState(false);
   const [reactionDrafts, setReactionDrafts] = useState<Record<number, string>>({});
   const [reactionSaved, setReactionSaved] = useState<Record<number, boolean>>({});
+  const [reactionErrors, setReactionErrors] = useState<Record<number, string>>({});
 
   useEffect(() => {
     setViewMode(isDiandra ? 'tinder' : 'list');
-    setActiveLane('midia');
+    setActiveLane('all');
     setFilterTag('all');
   }, [client.id, isDiandra]);
 
@@ -86,38 +88,45 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
     [curations]
   );
 
-  const mediaEntries = useMemo(
-    () => enrichedCurations.filter((e) => e.meta.lane === 'midia'),
+  const diandraEntries = useMemo(
+    () => enrichedCurations.filter((e) => e.meta.originGroup === 'diandra'),
     [enrichedCurations]
   );
-  const instagramEntries = useMemo(
-    () => enrichedCurations.filter((e) => e.meta.lane === 'instagram'),
+  const curadoriaEntries = useMemo(
+    () => enrichedCurations.filter((e) => e.meta.originGroup === 'curadoria'),
     [enrichedCurations]
   );
 
   const laneEntries = useMemo(() => {
-    if (!isDiandra) return enrichedCurations;
-    return activeLane === 'instagram' ? instagramEntries : mediaEntries;
-  }, [isDiandra, activeLane, enrichedCurations, instagramEntries, mediaEntries]);
+    if (!isDiandra || activeLane === 'all') return enrichedCurations;
+    if (activeLane === 'diandra') return diandraEntries;
+    return curadoriaEntries;
+  }, [isDiandra, activeLane, enrichedCurations, diandraEntries, curadoriaEntries]);
 
   const pendingProposals = useMemo(
     () => laneEntries.filter((e) => e.item.status === 'proposta'),
     [laneEntries]
   );
 
-  const mediaPendingCount = useMemo(
-    () => mediaEntries.filter((e) => e.item.status === 'proposta').length,
-    [mediaEntries]
+  const allPendingCount = useMemo(
+    () => enrichedCurations.filter((e) => e.item.status === 'proposta').length,
+    [enrichedCurations]
   );
-  const instagramPendingCount = useMemo(
-    () => instagramEntries.filter((e) => e.item.status === 'proposta').length,
-    [instagramEntries]
+  const diandraPendingCount = useMemo(
+    () => diandraEntries.filter((e) => e.item.status === 'proposta').length,
+    [diandraEntries]
+  );
+  const curadoriaPendingCount = useMemo(
+    () => curadoriaEntries.filter((e) => e.item.status === 'proposta').length,
+    [curadoriaEntries]
   );
 
   const [form, setForm] = useState({
     title: '',
-    tag: isDiandra ? 'Linha 2: Decifra' : '',
-    lane: 'midia' as RadarLane,
+    tag: isDiandra ? 'Substack no Escritório' : '',
+    lane: 'curadoria' as RadarLane,
+    profileLabel: '@segueadi.daily',
+    cityLabel: 'Intenção',
     peakDate: '',
     sourceName: '',
     summary: '',
@@ -128,12 +137,19 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
 
   const openNew = () => {
     setEditingId(null);
+    const defaultLane: RadarLane = activeLane === 'diandra' ? 'diandra' : 'curadoria';
     setForm({
       title: '',
-      tag: isDiandra ? 'Linha 2: Decifra' : '',
-      lane: isDiandra ? activeLane : 'midia',
+      tag: isDiandra
+        ? defaultLane === 'diandra'
+          ? 'Diva na Cadeira · Nada é Óbvio'
+          : 'Substack no Escritório'
+        : '',
+      lane: isDiandra ? defaultLane : 'curadoria',
+      profileLabel: defaultLane === 'diandra' ? '@segueadi' : '@segueadi.daily',
+      cityLabel: 'Intenção',
       peakDate: '',
-      sourceName: isDiandra && activeLane === 'instagram' ? '@' : '',
+      sourceName: '',
       summary: '',
       thesis: '',
       source_url: '',
@@ -147,8 +163,10 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
     setEditingId(item.id);
     setForm({
       title: item.title,
-      tag: isDiandra ? meta.lineLabel : item.tag,
-      lane: meta.lane,
+      tag: isDiandra ? meta.formatLabel : item.tag,
+      lane: meta.originGroup,
+      profileLabel: meta.profileLabel || (meta.originGroup === 'diandra' ? '@segueadi' : '@segueadi.daily'),
+      cityLabel: meta.cityLabel || 'Intenção',
       peakDate: meta.peakDate || '',
       sourceName: meta.sourceName || '',
       summary: item.summary,
@@ -168,6 +186,8 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
       ? buildStructuredCurationTag({
           lane: form.lane,
           lineLabel: form.tag,
+          profileLabel: form.profileLabel,
+          cityLabel: form.cityLabel,
           peakDate: form.peakDate,
           sourceName: form.sourceName,
         })
@@ -211,25 +231,41 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
   };
 
   const handleSaveReaction = async (item: CurationItem) => {
-    const val = reactionDrafts[item.id] ?? item.client_reaction;
+    const val = reactionDrafts[item.id] ?? item.client_reaction ?? '';
+    setReactionErrors((p) => ({ ...p, [item.id]: '' }));
     const { error } = await supabase
       .from('curations')
       .update({ client_reaction: val })
       .eq('id', item.id);
-    if (!error) {
-      setReactionSaved((p) => ({ ...p, [item.id]: true }));
-      setTimeout(() => setReactionSaved((p) => ({ ...p, [item.id]: false })), 2500);
-      onRefresh();
+    if (error) {
+      setReactionErrors((p) => ({
+        ...p,
+        [item.id]: 'Não foi possível salvar agora. Tente clicar em Salvar novamente.',
+      }));
+      return false;
     }
+    setReactionSaved((p) => ({ ...p, [item.id]: true }));
+    setTimeout(() => setReactionSaved((p) => ({ ...p, [item.id]: false })), 2500);
+    onRefresh();
+    return true;
   };
 
   const handleSaveReactionDirect = async (id: number, note: string): Promise<boolean> => {
+    setReactionErrors((p) => ({ ...p, [id]: '' }));
     const { error } = await supabase
       .from('curations')
       .update({ client_reaction: note })
       .eq('id', id);
-    if (error) return false;
+    if (error) {
+      setReactionErrors((p) => ({
+        ...p,
+        [id]: 'Não foi possível salvar na nuvem. Tente novamente.',
+      }));
+      return false;
+    }
     setReactionDrafts((p) => ({ ...p, [id]: note }));
+    setReactionSaved((p) => ({ ...p, [id]: true }));
+    setTimeout(() => setReactionSaved((p) => ({ ...p, [id]: false })), 2500);
     onRefresh();
     return true;
   };
@@ -241,11 +277,20 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
   ): Promise<boolean> => {
     const nextStatus: CurationStatus = decision === 'approve' ? 'aprovada' : 'arquivada';
     const payload: Partial<CurationItem> = { status: nextStatus };
-    if (note !== undefined && note.trim().length > 0) {
-      payload.client_reaction = note.trim();
+    const fallbackDraft = reactionDrafts[id];
+    const resolvedNote = note !== undefined ? note : fallbackDraft;
+    if (resolvedNote !== undefined) {
+      payload.client_reaction = resolvedNote.trim();
     }
+    setReactionErrors((p) => ({ ...p, [id]: '' }));
     const { error } = await supabase.from('curations').update(payload).eq('id', id);
-    if (error) return false;
+    if (error) {
+      setReactionErrors((p) => ({
+        ...p,
+        [id]: 'Não foi possível registrar sua decisão agora. Tente novamente.',
+      }));
+      return false;
+    }
     onRefresh();
     return true;
   };
@@ -265,22 +310,28 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
       pendingProposals.map(({ item, meta }) => ({
         id: item.id,
         title: item.title,
-        badge: meta.lineLabel || 'Marca pessoal',
+        badge: isDiandra
+          ? meta.originGroup === 'diandra'
+            ? `Sua ideia · ${meta.formatLabel}`
+            : meta.formatLabel
+          : meta.lineLabel || 'Marca pessoal',
         subBadge: CURATION_STATUS[item.status]?.label,
-        dateBadge: meta.peakDate ? `Pico: ${meta.peakDate}` : undefined,
-        originBadge:
-          meta.lane === 'instagram'
-            ? meta.sourceName
-              ? `Só no Instagram · ${meta.sourceName}`
-              : 'Só no Instagram · Garimpo autoral'
-            : meta.sourceName || undefined,
-        originTone: meta.lane === 'instagram' ? 'instagram' : 'media',
+        dateBadge: meta.cityLabel
+          ? `Cidade: ${meta.cityLabel}`
+          : meta.peakDate
+            ? `Pico: ${meta.peakDate}`
+            : undefined,
+        originBadge: meta.profileLabel || meta.sourceName || undefined,
+        originTone:
+          meta.originGroup === 'diandra' || meta.profileLabel === '@segueadi'
+            ? 'instagram'
+            : 'media',
         body: item.summary,
-        extraLabel: isDiandra ? 'Lente Casa Vorus · Marca Pessoal' : 'Ângulo & tese',
+        extraLabel: isDiandra ? 'Filtros editoriais' : 'Ângulo & tese',
         extraText: item.thesis,
-        externalUrl: item.source_url,
-        externalLabel:
-          meta.lane === 'instagram' ? 'Abrir post no Instagram' : 'Abrir matéria',
+        extraAccent: meta.originGroup === 'diandra' ? 'red' : 'amber',
+        externalUrl: item.source_url || undefined,
+        externalLabel: 'Link de apoio: aqui!',
         existingNote: item.client_reaction,
         currentStatus: item.status,
       })),
@@ -292,7 +343,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
       Array.from(
         new Set(
           laneEntries
-            .map((e) => (isDiandra ? e.meta.lineLabel : e.item.tag))
+            .map((e) => (isDiandra ? e.meta.cityLabel || e.meta.formatLabel : e.item.tag))
             .filter(Boolean)
         )
       ),
@@ -301,7 +352,9 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
 
   const filteredEntries = laneEntries.filter((e) => {
     if (filterTag === 'all') return true;
-    return isDiandra ? e.meta.lineLabel === filterTag : e.item.tag === filterTag;
+    return isDiandra
+      ? (e.meta.cityLabel || e.meta.formatLabel) === filterTag
+      : e.item.tag === filterTag;
   });
 
   return (
@@ -310,7 +363,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
         <div>
           <span className="font-hand text-xl text-[#4A6D38] leading-none">
             {isDiandra
-              ? 'Só desta semana e da semana passada · Negócios, Consumo e Marcas'
+              ? 'Novo posicionamento · 5 Filtros Editoriais e 5 Cidades'
               : isNatalia
                 ? 'Antropologia da beleza & cultura'
                 : 'Garimpo histórico & cultural'}
@@ -320,7 +373,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
           </h1>
           <p className="text-xs text-[#55614A] mt-0.5">
             {isDiandra
-              ? 'Pautas frescas do Brasil e de fora separadas em duas frentes: portais quentes (como Mundo do Marketing e Meio & Mensagem) e garimpo autoral só do Instagram.'
+              ? 'Suas ideias de marca aparecem primeiro (Diva na Cadeira), seguidas da curadoria de Substack no Escritório e Mapa Mental. Você pode gravar áudio ou escrever sua opinião em cada pauta.'
               : `Histórias e teses garimpadas para ${client.project_name}.`}
           </p>
         </div>
@@ -379,90 +432,132 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
         </div>
       </LaceCard>
 
-      {/* Diandra's Two Dedicated Lanes: Media vs Exclusive Instagram-Only Garimpo */}
+      {/* Diandra's Clean Radar VIDI Filters: All (default, Diandra first) | Diandra's Ideas | Lorena's Curation */}
       {isDiandra && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <button
             type="button"
             onClick={() => {
-              setActiveLane('midia');
+              setActiveLane('all');
               setFilterTag('all');
             }}
-            className={`text-left rounded-2xl p-4 border-2 transition-all cursor-pointer ${
-              activeLane === 'midia'
+            className={`text-left rounded-2xl p-3.5 border-2 transition-all cursor-pointer ${
+              activeLane === 'all'
                 ? 'bg-[#263D1A] border-[#C5F04A] text-[#FAF6EC] shadow-md'
                 : 'bg-[#FAF6EC]/95 border-[#D5CBB5] text-[#1E2817] hover:border-[#799349]'
             }`}
           >
             <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="inline-flex items-center gap-2 text-sm font-bold">
-                <Newspaper
+              <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold">
+                <Sparkles
                   className={`w-4 h-4 ${
-                    activeLane === 'midia' ? 'text-[#C5F04A]' : 'text-[#4A6D38]'
+                    activeLane === 'all' ? 'text-[#C5F04A]' : 'text-[#4A6D38]'
                   }`}
                 />
-                Na Mídia · Semana e Mês
+                Todas as pautas
               </span>
               <span
                 className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                  activeLane === 'midia'
+                  activeLane === 'all'
                     ? 'bg-[#C5F04A] text-[#1D3014]'
                     : 'bg-[#E6EAD2] text-[#263D1A]'
                 }`}
               >
-                {mediaPendingCount > 0
-                  ? `${mediaPendingCount} novas`
-                  : `${mediaEntries.length} pautas`}
+                {allPendingCount > 0
+                  ? `${allPendingCount} novas`
+                  : `${enrichedCurations.length}`}
               </span>
             </div>
             <p
-              className={`text-xs leading-relaxed ${
-                activeLane === 'midia' ? 'text-[#D6E0C5]' : 'text-[#55614A]'
+              className={`text-[11.5px] leading-relaxed ${
+                activeLane === 'all' ? 'text-[#D6E0C5]' : 'text-[#55614A]'
               }`}
             >
-              Casos quentes do Brasil e de fora no Mundo do Marketing, Meio & Mensagem e portais de negócios, com data exata do pico.
+              Fila completa começando pelas suas 5 ideias e seguindo para o Daily.
             </p>
           </button>
 
           <button
             type="button"
             onClick={() => {
-              setActiveLane('instagram');
+              setActiveLane('diandra');
               setFilterTag('all');
             }}
-            className={`text-left rounded-2xl p-4 border-2 transition-all cursor-pointer ${
-              activeLane === 'instagram'
+            className={`text-left rounded-2xl p-3.5 border-2 transition-all cursor-pointer ${
+              activeLane === 'diandra'
                 ? 'bg-[#9E1F24] border-[#F8D08B] text-[#FAF6EC] shadow-md'
                 : 'bg-[#FAF6EC]/95 border-[#D5CBB5] text-[#1E2817] hover:border-[#9E1F24]/60'
             }`}
           >
             <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="inline-flex items-center gap-2 text-sm font-bold">
-                <Instagram
+              <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold">
+                <Star
                   className={`w-4 h-4 ${
-                    activeLane === 'instagram' ? 'text-[#F8D08B]' : 'text-[#9E1F24]'
+                    activeLane === 'diandra' ? 'text-[#F8D08B]' : 'text-[#9E1F24]'
                   }`}
                 />
-                Só no Instagram · Garimpo Autoral
+                Suas ideias · Diva na Cadeira
               </span>
               <span
                 className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                  activeLane === 'instagram'
+                  activeLane === 'diandra'
                     ? 'bg-[#F8D08B] text-[#4E1114]'
                     : 'bg-[#F9E3E4] text-[#8B181D]'
                 }`}
               >
-                {instagramPendingCount > 0
-                  ? `${instagramPendingCount} novas`
-                  : `${instagramEntries.length} pautas`}
+                {diandraPendingCount > 0
+                  ? `${diandraPendingCount} novas`
+                  : `${diandraEntries.length}`}
               </span>
             </div>
             <p
-              className={`text-xs leading-relaxed ${
-                activeLane === 'instagram' ? 'text-[#F6DCDB]' : 'text-[#55614A]'
+              className={`text-[11.5px] leading-relaxed ${
+                activeLane === 'diandra' ? 'text-[#F6DCDB]' : 'text-[#55614A]'
               }`}
             >
-              Assuntos que nasceram organicamente no Instagram e não saíram em nenhum portal de notícias, para você sair na frente.
+              Histórias de marca do seu banco para o @segueadi (Vermelho).
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveLane('curadoria');
+              setFilterTag('all');
+            }}
+            className={`text-left rounded-2xl p-3.5 border-2 transition-all cursor-pointer ${
+              activeLane === 'curadoria'
+                ? 'bg-[#7A4B11] border-[#F6D58E] text-[#FAF6EC] shadow-md'
+                : 'bg-[#FAF6EC]/95 border-[#D5CBB5] text-[#1E2817] hover:border-[#C2922B]/60'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold">
+                <BookOpen
+                  className={`w-4 h-4 ${
+                    activeLane === 'curadoria' ? 'text-[#F6D58E]' : 'text-[#9A6316]'
+                  }`}
+                />
+                Substack & Mapa Mental
+              </span>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                  activeLane === 'curadoria'
+                    ? 'bg-[#F6D58E] text-[#452804]'
+                    : 'bg-[#FBF1D6] text-[#7A4B11]'
+                }`}
+              >
+                {curadoriaPendingCount > 0
+                  ? `${curadoriaPendingCount} novas`
+                  : `${curadoriaEntries.length}`}
+              </span>
+            </div>
+            <p
+              className={`text-[11.5px] leading-relaxed ${
+                activeLane === 'curadoria' ? 'text-[#F6E8CA]' : 'text-[#55614A]'
+              }`}
+            >
+              Pautas de Substack no Escritório e Mapa Mental para o @segueadi.daily.
             </p>
           </button>
         </div>
@@ -492,56 +587,68 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#55614A] mb-1">
-                    Frente do Radar
+                    Origem da pauta
                   </label>
                   <select
                     value={form.lane}
-                    onChange={(e) =>
-                      setForm({ ...form, lane: e.target.value as RadarLane })
-                    }
+                    onChange={(e) => {
+                      const nextLane = e.target.value as RadarLane;
+                      setForm({
+                        ...form,
+                        lane: nextLane,
+                        profileLabel: nextLane === 'diandra' ? '@segueadi' : '@segueadi.daily',
+                        tag:
+                          nextLane === 'diandra'
+                            ? 'Diva na Cadeira · Nada é Óbvio'
+                            : 'Substack no Escritório',
+                      });
+                    }}
                     className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-sm"
                   >
-                    <option value="midia">Na Mídia · Semana e Mês</option>
-                    <option value="instagram">Só no Instagram · Garimpo Autoral</option>
+                    <option value="diandra">Sugestão da Diandra (entra primeiro)</option>
+                    <option value="curadoria">Curadoria Lorena (@segueadi.daily)</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#55614A] mb-1">
-                    Linha editorial
+                    Formato
                   </label>
-                  <select
+                  <input
+                    type="text"
                     value={form.tag}
                     onChange={(e) => setForm({ ...form, tag: e.target.value })}
+                    placeholder="Ex: Diva na Cadeira · Nada é Óbvio"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#55614A] mb-1">
+                    Perfil
+                  </label>
+                  <select
+                    value={form.profileLabel}
+                    onChange={(e) => setForm({ ...form, profileLabel: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-sm"
                   >
-                    <option value="Linha 1: Demanda">Linha 1: Demanda</option>
-                    <option value="Linha 2: Decifra">Linha 2: Decifra</option>
-                    <option value="Linha 3: Decide">Linha 3: Decide</option>
+                    <option value="@segueadi">@segueadi (Vermelho)</option>
+                    <option value="@segueadi.daily">@segueadi.daily (Amarelo)</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#55614A] mb-1">
-                    Data de pico (quando mais falaram)
+                    Cidade
                   </label>
-                  <input
-                    type="text"
-                    value={form.peakDate}
-                    onChange={(e) => setForm({ ...form, peakDate: e.target.value })}
-                    placeholder="Ex: 02/12/2026"
+                  <select
+                    value={form.cityLabel}
+                    onChange={(e) => setForm({ ...form, cityLabel: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#55614A] mb-1">
-                    Fonte ou perfil
-                  </label>
-                  <input
-                    type="text"
-                    value={form.sourceName}
-                    onChange={(e) => setForm({ ...form, sourceName: e.target.value })}
-                    placeholder="Ex: Mundo do Marketing ou @perfil"
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-sm"
-                  />
+                  >
+                    <option value="Intenção">Intenção</option>
+                    <option value="Ponteiro">Ponteiro</option>
+                    <option value="Constância">Constância</option>
+                    <option value="Repertório">Repertório</option>
+                    <option value="Liberdade">Liberdade</option>
+                  </select>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#55614A] mb-1">
@@ -563,7 +670,7 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#55614A] mb-1">
-                    Link da matéria ou post
+                    Link de apoio (opcional, deixe vazio para Diva na Cadeira)
                   </label>
                   <input
                     type="url"
@@ -685,16 +792,21 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
           items={tinderCards}
           clientId={client.id}
           emptyTitle={
-            activeLane === 'instagram'
-              ? 'Garimpo do Instagram revisado'
-              : 'Radar da Mídia revisado'
+            activeLane === 'diandra'
+              ? 'Suas ideias revisadas'
+              : activeLane === 'curadoria'
+                ? 'Curadoria do Daily revisada'
+                : 'Radar VIDI revisado'
           }
-          emptySubtitle="Você já avaliou todas as pautas novas desta frente. As aprovadas ficam separadas para virar roteiro."
+          emptySubtitle="Você já avaliou todas as pautas novas desta fila. Tudo o que você aprovou, escreveu ou gravou em áudio já foi salvo na nuvem para a Lorena."
           approveLabel="Quero falar"
           rejectLabel="Descartar"
           showAdjustButton={false}
-          enableLineComments
+          enableLineComments={false}
           enableAudioNote={isDiandra && !isCollaborator}
+          enableQuickTextNote={isDiandra && !isCollaborator}
+          quickTextPlaceholder="Escreva aqui sua opinião, um caso da VIDI ou o ajuste que você quer fazer nesse tema..."
+          extraAfterBody={isDiandra}
           onDecide={(card, decision, note) => handleDecideCuration(card.id, decision, note)}
           onSaveNote={(card, note) => handleSaveReactionDirect(card.id, note)}
           onUndo={handleUndoCuration}
@@ -801,28 +913,31 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        {meta.lineLabel && (
+                        {isDiandra && meta.originGroup === 'diandra' && (
+                          <span className="px-2 py-0.5 rounded-full bg-[#9E1F24] text-[#FAF6EC] text-[10.5px] font-bold">
+                            Sua ideia
+                          </span>
+                        )}
+                        {meta.formatLabel && (
                           <span className="px-2 py-0.5 rounded bg-[#E6EAD2] text-[#263D1A] font-typewriter text-[10.5px] font-bold">
-                            {meta.lineLabel}
+                            {meta.formatLabel}
+                          </span>
+                        )}
+                        {meta.profileLabel && (
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${
+                              meta.profileLabel === '@segueadi'
+                                ? 'bg-[#F9E3E4] text-[#8B181D]'
+                                : 'bg-[#FBF1D6] text-[#7A4B11]'
+                            }`}
+                          >
+                            {meta.profileLabel}
                           </span>
                         )}
                         {meta.peakDate && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF2D6] border border-[#E4C97A] text-[#5C4600] text-[10.5px] font-semibold">
                             <Calendar className="w-3 h-3" />
                             Pico: {meta.peakDate}
-                          </span>
-                        )}
-                        {meta.sourceName && (
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${
-                              meta.lane === 'instagram'
-                                ? 'bg-[#F9E3E4] text-[#8B181D]'
-                                : 'bg-[#F2EFE4] text-[#3F4A36]'
-                            }`}
-                          >
-                            {meta.lane === 'instagram'
-                              ? `Só no IG · ${meta.sourceName}`
-                              : meta.sourceName}
                           </span>
                         )}
                         <span
@@ -833,21 +948,6 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
-                        {item.source_url && (
-                          <a
-                            href={item.source_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="p-1.5 rounded-lg text-[#4A6D38] hover:bg-[#ECE5D4]"
-                            title={
-                              meta.lane === 'instagram'
-                                ? 'Abrir post no Instagram'
-                                : 'Abrir fonte'
-                            }
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        )}
                         {isAdmin && (
                           <>
                             <button
@@ -873,35 +973,43 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                       {item.title}
                     </h3>
 
+                    {item.source_url && (
+                      <div>
+                        <a
+                          href={item.source_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#ECEFD9] hover:bg-[#DFE6C3] text-[#263D1A] text-xs font-semibold transition-colors"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          Link de apoio: aqui!
+                        </a>
+                      </div>
+                    )}
+
                     <p className="text-[13px] text-[#35402E] leading-relaxed whitespace-pre-wrap">
                       {item.summary}
                     </p>
 
                     {item.thesis && (
-                      <div
-                        className={`p-3.5 rounded-xl text-[#FAF6EC] ${
-                          meta.lane === 'instagram' ? 'bg-[#7A181C]' : 'bg-[#263D1A]'
-                        }`}
-                      >
-                        <p
-                          className={`font-typewriter text-[10px] uppercase tracking-wider mb-1 inline-flex items-center gap-1 ${
-                            meta.lane === 'instagram' ? 'text-[#F8D08B]' : 'text-[#C5F04A]'
-                          }`}
-                        >
-                          <Sparkles className="w-3 h-3" />
-                          {isDiandra ? 'Lente Casa Vorus · Marca Pessoal' : 'Ângulo & tese'}
-                        </p>
-                        <p className="text-xs text-[#F2EFE8] leading-relaxed whitespace-pre-wrap">
-                          {item.thesis}
-                        </p>
-                      </div>
+                      <RadarMatrixBlock
+                        thesis={item.thesis}
+                        accent={meta.originGroup === 'diandra' ? 'red' : 'amber'}
+                        fallbackLabel={isDiandra ? 'Filtros editoriais' : 'Ângulo & tese'}
+                      />
                     )}
 
                     {/* Quick Tinder-style decision buttons right on the card */}
                     <div className="grid grid-cols-2 gap-2 pt-1">
                       <button
                         type="button"
-                        onClick={() => void handleDecideCuration(item.id, 'approve')}
+                        onClick={() =>
+                          void handleDecideCuration(
+                            item.id,
+                            'approve',
+                            reactionDrafts[item.id] ?? item.client_reaction ?? ''
+                          )
+                        }
                         className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${
                           item.status === 'aprovada'
                             ? 'bg-[#263D1A] text-[#C5F04A] border-[#263D1A]'
@@ -913,7 +1021,13 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                       </button>
                       <button
                         type="button"
-                        onClick={() => void handleDecideCuration(item.id, 'reject')}
+                        onClick={() =>
+                          void handleDecideCuration(
+                            item.id,
+                            'reject',
+                            reactionDrafts[item.id] ?? item.client_reaction ?? ''
+                          )
+                        }
                         className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${
                           item.status === 'arquivada'
                             ? 'bg-stone-700 text-white border-stone-700'
@@ -937,31 +1051,36 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                           onAudioPathsChange={async (nextPaths) => {
                             const merged = serializeReactionWithAudio(nextPaths, parsed.textNote);
                             setReactionDrafts((p) => ({ ...p, [item.id]: merged }));
-                            await handleSaveReactionDirect(item.id, merged);
+                            return handleSaveReactionDirect(item.id, merged);
                           }}
                           label="Seu áudio sobre esse tema"
                           compact
                         />
                       );
                     })()}
-                    <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex items-center justify-between mb-1">
                       <label className="text-[11px] font-semibold text-[#55614A] inline-flex items-center gap-1">
                         <MessageSquare className="w-3 h-3 text-[#799349]" />
-                        Opinião de {client.name}
+                        Opinião de {client.name} por escrito
                       </label>
                       {reactionSaved[item.id] && (
-                        <span className="text-[10.5px] text-[#4A6D38] inline-flex items-center gap-1 font-typewriter">
+                        <span className="text-[10.5px] text-[#16A34A] inline-flex items-center gap-1 font-semibold">
                           <Cloud className="w-3 h-3" />
-                          Salvo
+                          Salvo na nuvem
                         </span>
                       )}
                     </div>
+                    {reactionErrors[item.id] && (
+                      <p className="text-[11px] text-[#9E1F24] bg-[#FDECEC] border border-[#F2C3C5] rounded-lg px-2.5 py-1.5">
+                        {reactionErrors[item.id]}
+                      </p>
+                    )}
                     {(() => {
                       const parsed = parseReactionWithAudio(currentReaction);
                       return (
-                        <div className="flex gap-1.5">
-                          <input
-                            type="text"
+                        <div className="space-y-1.5">
+                          <textarea
+                            rows={2}
                             value={parsed.textNote}
                             onChange={(e) => {
                               const merged = serializeReactionWithAudio(
@@ -980,20 +1099,23 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
                             }}
                             placeholder={
                               isDiandra
-                                ? 'O que você achou? Algum exemplo da VIDI?'
+                                ? 'Escreva sua opinião, caso da VIDI ou ajuste que quer nesse tema...'
                                 : isNatalia
                                   ? 'O que você achou? Algum caso ou olhar do consultório?'
                                   : 'O que você achou? Deixe sua nota aqui...'
                             }
-                            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#4A6D38]"
+                            className="w-full px-2.5 py-2 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#4A6D38]"
                           />
-                          <button
-                            type="button"
-                            onClick={() => void handleSaveReaction(item)}
-                            className="px-3 py-1.5 rounded-lg bg-[#E6EAD2] hover:bg-[#D8DFBC] text-[#263D1A] text-xs font-semibold cursor-pointer shrink-0"
-                          >
-                            Salvar
-                          </button>
+                          <div className="flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => void handleSaveReaction(item)}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold cursor-pointer"
+                            >
+                              <Check className="w-3 h-3 text-[#C5F04A]" />
+                              Salvar texto
+                            </button>
+                          </div>
                         </div>
                       );
                     })()}

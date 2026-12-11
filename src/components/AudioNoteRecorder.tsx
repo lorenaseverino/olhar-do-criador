@@ -5,9 +5,21 @@ import { supabase } from '../lib/supabase';
 interface AudioNoteRecorderProps {
   clientId: number;
   audioPaths: string[];
-  onAudioPathsChange: (nextPaths: string[]) => Promise<void> | void;
+  onAudioPathsChange: (nextPaths: string[]) => Promise<boolean | void> | boolean | void;
   label?: string;
   compact?: boolean;
+}
+
+function normalizeAudioMime(ext: string, rawType?: string): string {
+  const cleanExt = ext.toLowerCase();
+  if (cleanExt === 'm4a') return 'audio/mp4';
+  if (cleanExt === 'mp3') return 'audio/mpeg';
+  if (cleanExt === 'ogg') return 'audio/ogg';
+  if (cleanExt === 'wav') return 'audio/wav';
+  if (cleanExt === 'aac') return 'audio/aac';
+  if (cleanExt === 'webm') return 'audio/webm';
+  if (rawType && rawType.startsWith('audio/')) return rawType.split(';')[0];
+  return 'audio/mp4';
 }
 
 export const AudioNoteRecorder: React.FC<AudioNoteRecorderProps> = ({
@@ -20,6 +32,7 @@ export const AudioNoteRecorder: React.FC<AudioNoteRecorderProps> = ({
   const [recording, setRecording] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [uploading, setUploading] = useState(false);
+  const [savedToast, setSavedToast] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
 
@@ -88,7 +101,13 @@ export const AudioNoteRecorder: React.FC<AudioNoteRecorderProps> = ({
         setSignedUrls((prev) => ({ ...prev, [path]: signed.signedUrl }));
       }
 
-      await onAudioPathsChange([...audioPaths, path]);
+      const result = await onAudioPathsChange([...audioPaths, path]);
+      if (result === false) {
+        setErrorMsg('O arquivo subiu, mas não foi possível vincular ao card. Tente novamente.');
+        return;
+      }
+      setSavedToast(true);
+      setTimeout(() => setSavedToast(false), 3000);
     } catch {
       setErrorMsg('Erro ao enviar o áudio. Verifique sua conexão.');
     } finally {
@@ -111,7 +130,12 @@ export const AudioNoteRecorder: React.FC<AudioNoteRecorderProps> = ({
           ? 'audio/mp4'
           : 'audio/webm';
 
-      const recorder = new MediaRecorder(stream, { mimeType: preferredMime });
+      let recorder: MediaRecorder;
+      try {
+        recorder = new MediaRecorder(stream, { mimeType: preferredMime });
+      } catch {
+        recorder = new MediaRecorder(stream);
+      }
       chunksRef.current = [];
 
       recorder.ondataavailable = (ev) => {
@@ -155,14 +179,17 @@ export const AudioNoteRecorder: React.FC<AudioNoteRecorderProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     const ext = file.name.split('.').pop()?.toLowerCase() || 'm4a';
-    const mime = file.type || 'audio/mp4';
+    const mime = normalizeAudioMime(ext, file.type);
     await uploadAudioBlob(file, ext, mime);
     e.target.value = '';
   };
 
   const handleDeleteAudio = async (path: string) => {
     const next = audioPaths.filter((p) => p !== path);
-    await onAudioPathsChange(next);
+    const result = await onAudioPathsChange(next);
+    if (result === false) {
+      setErrorMsg('Não foi possível remover o áudio agora. Tente novamente.');
+    }
   };
 
   const formatTimer = (sec: number) => {
@@ -226,6 +253,12 @@ export const AudioNoteRecorder: React.FC<AudioNoteRecorderProps> = ({
           </button>
         </div>
       </div>
+
+      {savedToast && (
+        <p className="text-[11px] font-semibold text-[#16A34A] bg-[#EEF7E6] border border-[#C6E0B4] rounded-lg px-2.5 py-1.5">
+          Áudio salvo na nuvem com sucesso.
+        </p>
+      )}
 
       {errorMsg && (
         <p className="text-[11px] text-[#9E1F24] bg-[#FDECEC] border border-[#F2C3C5] rounded-lg px-2.5 py-1.5">

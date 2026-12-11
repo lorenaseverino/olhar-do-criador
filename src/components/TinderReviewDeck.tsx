@@ -16,6 +16,7 @@ import {
 import { LaceCard } from './StationeryUI';
 import { FormattedScriptDoc } from './FormattedScriptDoc';
 import { AudioNoteRecorder } from './AudioNoteRecorder';
+import { RadarMatrixBlock } from './RadarMatrixBlock';
 import {
   countLineComments,
   parseClientNotes,
@@ -38,6 +39,7 @@ export interface TinderCardData {
   body: string;
   extraLabel?: string;
   extraText?: string;
+  extraAccent?: 'red' | 'green' | 'amber';
   externalUrl?: string;
   externalLabel?: string;
   secondaryUrl?: string;
@@ -59,6 +61,9 @@ interface TinderReviewDeckProps {
   showAdjustButton?: boolean;
   enableLineComments?: boolean;
   enableAudioNote?: boolean;
+  enableQuickTextNote?: boolean;
+  quickTextPlaceholder?: string;
+  extraAfterBody?: boolean;
   onDecide: (item: TinderCardData, decision: TinderDecision, note: string) => Promise<boolean>;
   onSaveNote?: (item: TinderCardData, note: string) => Promise<boolean>;
   onUndo?: (item: TinderCardData) => Promise<boolean>;
@@ -76,6 +81,9 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
   showAdjustButton = true,
   enableLineComments = true,
   enableAudioNote = false,
+  enableQuickTextNote = false,
+  quickTextPlaceholder = 'Escreva aqui sua opinião, ajuste ou exemplo que veio na cabeça...',
+  extraAfterBody = false,
   onDecide,
   onSaveNote,
   onUndo,
@@ -87,6 +95,9 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
   >([]);
   const [liveNotesMap, setLiveNotesMap] = useState<Record<number, string>>({});
   const [justSavedNote, setJustSavedNote] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [quickTextDraft, setQuickTextDraft] = useState('');
+  const [savingQuickText, setSavingQuickText] = useState(false);
 
   const [generalNoteOpen, setGeneralNoteOpen] = useState(false);
   const [generalNoteDraft, setGeneralNoteDraft] = useState('');
@@ -120,34 +131,63 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
     setGeneralNoteOpen(false);
     setGeneralNoteDraft('');
     setExpanded(false);
+    setSaveError(null);
+    if (current) {
+      const raw = liveNotesMap[current.id] ?? current.existingNote ?? '';
+      const parsed = parseReactionWithAudio(raw);
+      setQuickTextDraft(parsed.textNote);
+    } else {
+      setQuickTextDraft('');
+    }
   }, [current?.id]);
 
-  const handlePersistNotes = async (nextFullNotes: string) => {
-    if (!current) return;
+  const handlePersistNotes = async (nextFullNotes: string): Promise<boolean> => {
+    if (!current) return false;
+    setSaveError(null);
     setLiveNotesMap((prev) => ({ ...prev, [current.id]: nextFullNotes }));
     if (onSaveNote) {
       const ok = await onSaveNote(current, nextFullNotes);
       if (ok) {
         setJustSavedNote(true);
-        setTimeout(() => setJustSavedNote(false), 2000);
+        setTimeout(() => setJustSavedNote(false), 2500);
+        return true;
+      } else {
+        setSaveError('Não foi possível salvar na nuvem agora. Tente clicar em Salvar novamente.');
+        return false;
       }
     }
+    return true;
   };
 
   const handlePersistTextNotes = async (nextTextNotes: string) => {
+    setQuickTextDraft(nextTextNotes);
     const merged = serializeReactionWithAudio(parsedAudio.audioPaths, nextTextNotes);
     await handlePersistNotes(merged);
   };
 
-  const handlePersistAudioPaths = async (nextAudioPaths: string[]) => {
-    const merged = serializeReactionWithAudio(nextAudioPaths, textOnlyNotes);
+  const handlePersistQuickText = async () => {
+    if (!current || savingQuickText) return;
+    setSavingQuickText(true);
+    const merged = serializeReactionWithAudio(parsedAudio.audioPaths, quickTextDraft);
     await handlePersistNotes(merged);
+    setSavingQuickText(false);
+  };
+
+  const handlePersistAudioPaths = async (nextAudioPaths: string[]): Promise<boolean> => {
+    const latestText = enableQuickTextNote ? quickTextDraft : textOnlyNotes;
+    const merged = serializeReactionWithAudio(nextAudioPaths, latestText);
+    return handlePersistNotes(merged);
   };
 
   const triggerDecision = async (decision: TinderDecision, overrideNotes?: string) => {
     if (!current || saving) return;
 
-    const effectiveNotes = overrideNotes !== undefined ? overrideNotes : currentNotes;
+    const effectiveNotes =
+      overrideNotes !== undefined
+        ? overrideNotes
+        : enableQuickTextNote
+          ? serializeReactionWithAudio(parsedAudio.audioPaths, quickTextDraft)
+          : currentNotes;
 
     // If user taps the center "Ajustar" circle with ZERO line comments and no general note yet,
     // guide her to comment on a line or type a quick note instead of sending an empty adjust request!
@@ -158,9 +198,19 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
     }
 
     setSaving(true);
-    setFlyOut(decision === 'approve' ? 'right' : 'left');
+    setSaveError(null);
+    setLiveNotesMap((prev) => ({ ...prev, [current.id]: effectiveNotes }));
 
     const ok = await onDecide(current, decision, effectiveNotes);
+
+    if (!ok) {
+      setSaving(false);
+      setDragX(0);
+      setSaveError('Não foi possível salvar sua resposta na nuvem. Verifique a conexão e tente de novo.');
+      return;
+    }
+
+    setFlyOut(decision === 'approve' ? 'right' : 'left');
 
     setTimeout(() => {
       setFlyOut(null);
@@ -169,12 +219,10 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
       setGeneralNoteDraft('');
       setExpanded(false);
       setSaving(false);
-      if (ok) {
-        setHistory((prev) => [
-          { item: current, decision, note: effectiveNotes },
-          ...prev.slice(0, 19),
-        ]);
-      }
+      setHistory((prev) => [
+        { item: current, decision, note: effectiveNotes },
+        ...prev.slice(0, 19),
+      ]);
     }, 220);
   };
 
@@ -444,18 +492,13 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
               </h2>
             </div>
 
-            {/* Extra box (e.g., Thesis / Connection to Personal Brand for Radar items) */}
-            {current.extraText && (
-              <div className="rounded-xl bg-[#EEF3DF] border border-[#C7D4A6] px-4 py-3 space-y-1">
-                {current.extraLabel && (
-                  <p className="font-typewriter text-[10px] uppercase tracking-wider font-bold text-[#3D5B2B]">
-                    {current.extraLabel}
-                  </p>
-                )}
-                <p className="text-xs sm:text-sm text-[#1E2817] leading-relaxed whitespace-pre-line">
-                  {current.extraText}
-                </p>
-              </div>
+            {/* Extra box before body (default for non-Radar cards) */}
+            {!extraAfterBody && current.extraText && (
+              <RadarMatrixBlock
+                thesis={current.extraText}
+                accent={current.extraAccent || 'green'}
+                fallbackLabel={current.extraLabel}
+              />
             )}
 
             {/* Clean Doc-Style Readable Body with Per-Line Comments */}
@@ -498,31 +541,110 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
                     bodyText={current.body}
                     clientNotes={textOnlyNotes}
                     enableLineComments={enableLineComments}
-                    onNotesChange={(nextText) =>
+                    onNotesChange={(nextText) => {
+                      setQuickTextDraft(nextText);
                       setLiveNotesMap((prev) => ({
                         ...prev,
                         [current.id]: serializeReactionWithAudio(parsedAudio.audioPaths, nextText),
-                      }))
-                    }
+                      }));
+                    }}
                     onSaveNotes={handlePersistTextNotes}
                   />
                 </div>
               </div>
             )}
 
-            {/* Audio Note Recorder directly on Tinder card (e.g. Radar de Marcas Pessoais) */}
+            {/* Extra box after body (structured Casa Vorus Matrix on Radar VIDI) */}
+            {extraAfterBody && current.extraText && (
+              <RadarMatrixBlock
+                thesis={current.extraText}
+                accent={current.extraAccent || 'green'}
+                fallbackLabel={current.extraLabel}
+              />
+            )}
+
+            {/* Audio Note Recorder directly on Tinder card (e.g. Radar VIDI) */}
             {enableAudioNote && clientId && (
               <AudioNoteRecorder
                 clientId={clientId}
                 audioPaths={parsedAudio.audioPaths}
                 onAudioPathsChange={handlePersistAudioPaths}
-                label="Mande um áudio reagindo a esse caso (ou suba do gravador)"
+                label="Mande um áudio com sua opinião sobre esse tema (ou suba do gravador)"
                 compact
               />
             )}
 
-            {/* Existing general note preview (if any non-line note exists) */}
-            {parsedCurrentNotes.generalNote && !generalNoteOpen && (
+            {/* Direct Written Opinion Box directly on Tinder card (Radar VIDI) */}
+            {enableQuickTextNote && (
+              <div
+                className="rounded-xl bg-[#FAF8F1] border border-[#DED5BF] p-3 space-y-2"
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor={`tinder-quick-note-${current.id}`}
+                    className="text-[11.5px] font-semibold text-[#2E3C23] inline-flex items-center gap-1.5"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5 text-[#4A6D38]" />
+                    Sua opinião por escrito
+                  </label>
+                  <span className="text-[11px] font-semibold text-[#16A34A] inline-flex items-center gap-1">
+                    {justSavedNote ? (
+                      <>
+                        <Cloud className="w-3.5 h-3.5" />
+                        Salvo na nuvem
+                      </>
+                    ) : (
+                      <span className="text-[#6B7664] font-normal">Salva na nuvem ao sair ou clicar em Salvar</span>
+                    )}
+                  </span>
+                </div>
+                <textarea
+                  id={`tinder-quick-note-${current.id}`}
+                  rows={2}
+                  value={quickTextDraft}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setQuickTextDraft(val);
+                    setLiveNotesMap((prev) => ({
+                      ...prev,
+                      [current.id]: serializeReactionWithAudio(parsedAudio.audioPaths, val),
+                    }));
+                  }}
+                  onBlur={() => {
+                    const currentSerialized = serializeReactionWithAudio(
+                      parsedAudio.audioPaths,
+                      quickTextDraft
+                    );
+                    if (currentSerialized !== (current.existingNote ?? '')) {
+                      void handlePersistQuickText();
+                    }
+                  }}
+                  placeholder={quickTextPlaceholder}
+                  className="w-full p-2.5 rounded-xl bg-white border border-[#D4CBB6] text-xs sm:text-sm text-[#1E2817] focus:outline-none focus:border-[#4A6D38]"
+                />
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={savingQuickText}
+                    onClick={() => void handlePersistQuickText()}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#263D1A] hover:bg-[#1D3014] disabled:opacity-50 text-[#FAF6EC] text-xs font-semibold cursor-pointer"
+                  >
+                    <Check className="w-3.5 h-3.5 text-[#C5F04A]" />
+                    {savingQuickText ? 'Salvando...' : 'Salvar texto'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {saveError && (
+              <div className="rounded-xl bg-[#FDECEC] border border-[#E5B8BA] px-3.5 py-2.5 text-xs font-medium text-[#9E1F24]">
+                {saveError}
+              </div>
+            )}
+
+            {/* Existing general note preview (only when quick text box isn't already showing it) */}
+            {!enableQuickTextNote && parsedCurrentNotes.generalNote && !generalNoteOpen && (
               <div className="rounded-xl bg-[#FAF4E1] border border-[#E5D39E] px-3.5 py-2.5 text-xs text-[#4A3B00]">
                 <strong>Observação geral:</strong> {parsedCurrentNotes.generalNote}
               </div>
@@ -541,7 +663,7 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
                       O que você quer ajustar neste roteiro?
                     </label>
                     <p className="text-[11px] text-[#92400E] mt-0.5">
-                      Dica: você também pode clicar em qualquer linha lá em cima para comentar no trecho exato.
+                      Você também pode clicar em qualquer linha lá em cima para comentar no trecho exato.
                     </p>
                   </div>
                   <button
