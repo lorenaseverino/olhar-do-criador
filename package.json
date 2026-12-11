@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy:pages": "rm -rf dist && GITHUB_PAGES=true npm run build && touch dist/.nojekyll && node scripts/verify-dist.mjs && npx --yes gh-pages -d dist --dotfiles"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.49.4",
