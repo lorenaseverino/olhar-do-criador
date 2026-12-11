@@ -619,6 +619,152 @@
       color: #1f3414;
     }
 
+    /* Interactive Hero's Journey Evolution Strip (Aba 1 · Bloco 2) */
+    .journey-box {
+      background: #fbf8f1;
+      border: 1px dashed #c4ceae;
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(30, 40, 23, 0.06);
+    }
+
+    .journey-stage-wrap {
+      position: relative;
+      width: 100%;
+      background: #fbf8f1;
+      border: 1px solid #e1d8c3;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .journey-art {
+      display: block;
+      width: 100%;
+      height: auto;
+      mix-blend-mode: multiply;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .journey-hotspots {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .journey-hotspot {
+      appearance: none;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      transition: background 180ms ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 5px;
+    }
+
+    .journey-hotspot:hover {
+      background: rgba(197, 240, 74, 0.14);
+    }
+
+    .journey-hotspot.active {
+      background: linear-gradient(180deg, rgba(197, 240, 74, 0.12) 0%, rgba(164, 176, 91, 0.24) 100%);
+      box-shadow: inset 0 -3px 0 var(--verde-3);
+    }
+
+    .journey-hotspot-tag {
+      font-family: 'Courier Prime', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: rgba(251, 248, 241, 0.9);
+      color: var(--verde-4);
+      border: 1px solid #cfd8bd;
+      opacity: 0.72;
+      transition: all 160ms ease;
+    }
+
+    .journey-hotspot:hover .journey-hotspot-tag,
+    .journey-hotspot.active .journey-hotspot-tag {
+      opacity: 1;
+      background: var(--verde-4);
+      color: var(--lime);
+      border-color: var(--verde-4);
+    }
+
+    .journey-steps-row {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 5px;
+    }
+
+    .journey-step-pill {
+      appearance: none;
+      border: 1px solid #d5ccb5;
+      background: #ffffff;
+      color: var(--ink-soft);
+      border-radius: 8px;
+      padding: 6px 2px;
+      font-family: 'Courier Prime', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 160ms ease;
+      text-align: center;
+    }
+
+    .journey-step-pill:hover {
+      border-color: var(--verde-3);
+      background: #eef4e2;
+    }
+
+    .journey-step-pill.passed {
+      background: #eaf2de;
+      border-color: #b7cb9c;
+      color: var(--verde-4);
+    }
+
+    .journey-step-pill.active {
+      background: var(--verde-4);
+      color: var(--lime);
+      border-color: var(--verde-4);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(38, 61, 26, 0.22);
+    }
+
+    .journey-detail-panel {
+      background: #ffffff;
+      border: 1px solid #dcd2bc;
+      border-left: 4px solid var(--verde-3);
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .journey-detail-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .journey-detail-sentence {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
     /* Mission toggle button */
     .mission-btn {
       display: inline-flex;
@@ -1352,6 +1498,7 @@
       .stories-studio { grid-template-columns: minmax(0, 1fr); }
       .phone-column { position: static; }
       .two-paths, .books-grid { grid-template-columns: 1fr; }
+      .journey-steps-row { grid-template-columns: repeat(6, 1fr); }
     }
 
     @media (max-width: 520px) {
@@ -1361,6 +1508,8 @@
         border-image-width: 24px 22px 24px 22px;
       }
       .sec-pad { padding: 14px 10px; }
+      .journey-box { padding: 12px; }
+      .journey-hotspot-tag { font-size: 8px; padding: 1px 4px; }
       .iphone-bezel {
         max-width: 294px;
         height: 572px;
@@ -1412,7 +1561,7 @@
               Descomplicando com <span style="white-space:nowrap;">Post&#8209;its</span>
             </h1>
             <p class="hero-sub">
-              Organizei tudo o que construímos para você vender o seu curso no orgânico sem complicação: a estrutura de 5 passos para aulas, o roteiro pronto do pronunciamento no Reels, as falas-coringa e um estúdio de <strong>Stories no celular</strong> para testar cada tela antes de gravar.
+              Organizei tudo o que construímos para você dirigir o carro do orgânico sozinha no estacionamento sem complicações: afinal, como pensar e vender o curso?
             </p>
           </div>
 
@@ -1456,7 +1605,7 @@
       </button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="coringas">
         <span class="tab-kicker"><span>Aba 04</span><span id="count-coringas">0/3</span></span>
-        <span class="tab-label">Falas-coringa &amp; Estante</span>
+        <span class="tab-label">Falas coringa &amp; estante</span>
       </button>
     </nav>
 
@@ -1469,7 +1618,7 @@
           <div class="sec-head">
             <div>
               <p class="font-hand" style="font-size:22px;color:var(--verde-3);line-height:1;">
-                Estrutura em 5 movimentos · para aulas, lives e Riverside
+                Estrutura em 5 tempos · para aulas e lives
               </p>
               <h2 class="font-editorial sec-title">Como vender nas aulas?</h2>
               <p class="sec-desc">
@@ -1692,7 +1841,7 @@
               <p class="font-hand" style="font-size:22px;color:var(--verde-3);line-height:1;">
                 Pontes naturais de 20 segundos · Papo de Quinta e Reels
               </p>
-              <h2 class="font-editorial sec-title">Falas-coringa até março</h2>
+              <h2 class="font-editorial sec-title">Falas coringa até março</h2>
               <p class="sec-desc">
                 No <em>Papo de Quinta</em> no YouTube ou nos Reels, não precisa fazer um vídeo inteiro de venda toda semana: funciona muito melhor encaixar uma ponte natural de 20 segundos quando o tema puxar uma destas situações.
               </p>
@@ -1829,7 +1978,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'andreine_kit_organico_v1';
+      const STORAGE_KEY = 'andreine_kit_organico_v2';
 
       const defaultState = {
         price: 'R$ 49,90',
@@ -1838,6 +1987,7 @@
         unlockedBadges: {},
         activeTab: 'aulas',
         activeAulaStep: 0,
+        activeJourneyStep: 0,
         activePairId: 'anuncio',
         activeSlideIdx: 0,
         seq3Scenario: 0,
@@ -1922,6 +2072,21 @@
         }
       }
 
+      const HERO_JOURNEY = [
+        { num: '01', act: 'Ato I · Partida', fig: 0, title: 'Mundo Comum', text: 'Veio da publicidade, da gestão e dos livros, observando de perto como pessoas capazes viviam exaustas dentro de rotinas apertadas.' },
+        { num: '02', act: 'Ato I · Partida', fig: 0, title: 'Chamado à Aventura', text: 'Nos primeiros atendimentos individuais, notou que quase ninguém empacava por falta de estudo, mas por excesso de caos na cabeça.' },
+        { num: '03', act: 'Ato I · Partida', fig: 1, title: 'Recusa do Chamado', text: 'No início, ainda parecia que bastava ajustar mais uma planilha, testar outro aplicativo ou entregar um roteiro de prateleira.' },
+        { num: '04', act: 'Ato I · Partida', fig: 1, title: 'Encontro com o Mentor', text: 'A estante com mais de 500 livros de ciência cognitiva, comportamento e aprendizagem abriu o olhar para o jeito como o cérebro opera.' },
+        { num: '05', act: 'Ato II · Iniciação', fig: 2, title: 'Travessia do Primeiro Limiar', text: 'Decidiu romper com o "fordismo" das fórmulas prontas e assumir a inteligência artesanal: cada cabeça pede uma rota sob medida.' },
+        { num: '06', act: 'Ato II · Iniciação', fig: 2, title: 'Provas, Aliados e Inimigos', text: 'Gravava as próprias sessões para ouvir depois e testar o que funcionava contra o perfeccionismo, o sabotador e as rotinas de isopor.' },
+        { num: '07', act: 'Ato II · Iniciação', fig: 3, title: 'Aproximação da Caverna', text: 'Enxergou o nó central nos clientes de mente acelerada e TDAH: tentar decidir e planejar tudo dentro do crânio congestiona a ação.' },
+        { num: '08', act: 'Ato II · Iniciação', fig: 3, title: 'Provação Suprema', text: 'Precisou encontrar um caminho simples, sem atrito e longe de telas complexas para qualquer pessoa conseguir aplicar numa terça comum.' },
+        { num: '09', act: 'Ato II · Iniciação', fig: 4, title: 'Recompensa (a Descoberta)', text: 'Descobriu no bloquinho de post-its uma extensão física do cérebro: cabe pouco texto, tira o peso do erro e coloca o plano na mesa.' },
+        { num: '10', act: 'Ato III · Retorno', fig: 4, title: 'Caminho de Volta', text: 'Transformou essas descobertas em ferramentas autorais (como o Gancho, o Sim e Não e o 7º chapéu) testadas semana a semana com clientes.' },
+        { num: '11', act: 'Ato III · Retorno', fig: 5, title: 'Ressurreição', text: 'Provou nos atendimentos que o simples com base científica vence qualquer sistema complexo e faz ideias antigas saírem da gaveta.' },
+        { num: '12', act: 'Ato III · Retorno', fig: 5, title: 'Retorno com o Elixir', text: 'Reuniu mais de 20 ferramentas práticas no Descomplicando com Post-its para entregar esse mapa pronto em aulas curtas e acessíveis.' }
+      ];
+
       /* ---------------- ABA 1 DATA: 5 BLOCOS DE AULA ---------------- */
       const AULA_STEPS = [
         {
@@ -1935,9 +2100,9 @@
               <p>Henry Cowen, um dos grandes nomes da editora Boardroom, usava um recurso simples que combinava demais com o jeito Andreine: começava reconhecendo de cara a pressa e o ceticismo da plateia. Logo na entrada, vale fazer aquele alinhamento honesto de que você não é psicóloga nem fada madrinha com fórmula mágica...</p>
               <p><strong>Por isso, escolha a lead conforme quem estiver presente:</strong></p>
               <ul class="bullet-list">
-                <li><strong>Exemplo prático (público empacado em decisões):</strong> pergunte quem ali está há dias rodando em círculo na própria cabeça sem conseguir bater o martelo. Emende explicando que quase nunca falta informação, o cérebro só está tentando resolver dentro do crânio algo que precisa ser visto fora dele, ou puxando a analogia do estacionamento.</li>
-                <li><strong>Público de mente acelerada / sobrecarga / TDAH:</strong> abra com a cena de deitar a cabeça no travesseiro exausta enquanto o cérebro abre 20 abas ao mesmo tempo.</li>
-                <li><strong>Público corporativo:</strong> vá na contramão das palestras de rotina perfeita e diga que vai mostrar na tela o que um bloquinho de papel de R$ 5 faz melhor do que muito aplicativo caro de planejamento.</li>
+                <li><strong>Exemplo para público empacado mais soft:</strong> pergunte quem ali está preso nesse ciclo sem conseguir bater o martelo. Emende explicando que quase nunca falta informação, o cérebro só está tentando resolver dentro do crânio algo que precisa ser visto fora dele, ou puxando a analogia do estacionamento.</li>
+                <li><strong>Público de mente acelerada / sobrecarga / TDAH:</strong> abra com a cena de deitar a cabeça no travesseiro exausta enquanto o cérebro abre 20 abas ao mesmo tempo!!</li>
+                <li><strong>Público corporativo:</strong> vá na contramão das palestras de coaches perfeitões e diga que vai mostrar o que um bloquinho de papel de R$ 5 faz melhor do que muitas soluções caras hehehe</li>
               </ul>
             `;
           }
@@ -1949,13 +2114,64 @@
           title: '2. História / fundo, emocional e descoberta',
           summary: 'É o momento de falar bastante mesmo, trazendo imagens mentais construídas e dizendo o que pode ser óbvio para você, mas com certeza absoluta não é óbvio para eles. Dá para olhar os 12 passos da jornada do herói tradicional, reduzir e medir o tempo conforme o que você tiver na hora.',
           renderBody: function () {
+            const jIdx = Math.max(0, Math.min(HERO_JOURNEY.length - 1, state.activeJourneyStep || 0));
+            const curJ = HERO_JOURNEY[jIdx];
+            const hotspotRanges = ['01·02', '03·04', '05·06', '07·08', '09·10', '11·12'];
             return `
               <p>Antes de entrar na ciência de fato ou abrir os materiais, especialmente quando você fala para a audiência de um parceiro que ainda não te conhece, esses 3 movimentos de história vão ajudar a ganhar tempo de tela e a confiança do cérebro da audiência:</p>
               <ul class="bullet-list">
-                <li><strong>História de fundo (credibilidade):</strong> conte quem você é, fale sobre a estante atrás e o porquê de a IA não substituir isso, ciência cognitiva e gestão, e o trabalho diário em atendimentos individuais...</li>
-                <li><strong>História emocional (aborde a frustração mais para o racional):</strong> fale do incômodo que você via toda semana nas sessões: gente muito boa chegando exausta, convencida de que o defeito estava nela porque já tinha tentado x, y e z.</li>
-                <li><strong>História de descoberta (a nossa ponte para o mecanismo):</strong> o que virou a chave nos seus atendimentos? Como você descobriu os post-its?</li>
+                <li><strong>História de fundo:</strong> gere credibilidade nessa parte da conversa. Conte quem você é, fale sobre a estante atrás e o porquê de a IA não substituir isso, ciência cognitiva e gestão, e o trabalho diário em atendimentos individuais...</li>
+                <li><strong>História emocional:</strong> aborde a frustração mais para o racional... Fale do incômodo que você via toda semana nas sessões: gente muito boa chegando exausta, convencida de que o defeito estava nela porque já tinha tentado x, y e z.</li>
+                <li><strong>História de descoberta:</strong> é a nossa ponte para o mecanismo, o que virou a chave nos seus atendimentos? Como você descobriu os post-its?</li>
               </ul>
+
+              <div class="journey-box">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px;">
+                  <div>
+                    <p class="font-hand" style="font-size:21px;color:var(--verde-3);line-height:1;">
+                      Jornada do Herói da Andreine · clique na evolução ou nas fases
+                    </p>
+                    <h4 class="font-editorial" style="font-size:21px;color:var(--ink);line-height:1.2;margin-top:2px;">
+                      Da sobrecarga ao bloquinho: os 12 passos da sua história
+                    </h4>
+                  </div>
+                  <span class="label-tape">12 fases em 1 frase</span>
+                </div>
+
+                <div class="journey-stage-wrap">
+                  <img class="journey-art" src="./textures/andreine-jornada-evolucao.jpg" alt="Evolução da Jornada do Herói da Andreine da sobrecarga até a clareza com post-its" />
+                  <div class="journey-hotspots" aria-label="Fases da evolução">
+                    ${hotspotRanges.map((rng, fi) => `
+                      <button type="button" class="journey-hotspot ${curJ.fig === fi ? 'active' : ''}" data-jfig="${fi}" title="Ver fases ${rng}">
+                        <span class="journey-hotspot-tag">${rng}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="journey-steps-row" role="tablist" aria-label="12 etapas da Jornada do Herói">
+                  ${HERO_JOURNEY.map((st, idx) => `
+                    <button type="button" class="journey-step-pill ${idx === jIdx ? 'active' : idx < jIdx ? 'passed' : ''}" data-jstep="${idx}" title="${st.num} · ${st.title}">
+                      ${st.num}
+                    </button>
+                  `).join('')}
+                </div>
+
+                <div class="journey-detail-panel">
+                  <div class="journey-detail-top">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <span class="label-tape" style="background:var(--verde-3);">Etapa ${curJ.num} de 12</span>
+                      <span style="font-family:'Courier Prime',monospace;font-size:11px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;">${curJ.act}</span>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" class="action-btn" id="prevJourneyBtn" style="padding:5px 9px;font-size:11.5px;">◀ Anterior</button>
+                      <button type="button" class="action-btn primary" id="nextJourneyBtn" style="padding:5px 9px;font-size:11.5px;">Próxima ▶</button>
+                    </div>
+                  </div>
+                  <h5 class="font-editorial" style="font-size:19px;color:var(--ink);line-height:1.2;">${curJ.num} · ${curJ.title}</h5>
+                  <p class="journey-detail-sentence">${curJ.text}</p>
+                </div>
+              </div>
             `;
           }
         },
@@ -2110,6 +2326,38 @@
               btn.classList.add('open');
             }
           });
+        });
+
+        card.querySelectorAll('.journey-step-pill[data-jstep]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeJourneyStep = Number(btn.dataset.jstep);
+            saveState();
+            renderAulaSection();
+          });
+        });
+
+        card.querySelectorAll('.journey-hotspot[data-jfig]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const fig = Number(btn.dataset.jfig);
+            const firstIdx = fig * 2;
+            const secondIdx = fig * 2 + 1;
+            state.activeJourneyStep = state.activeJourneyStep === firstIdx ? secondIdx : firstIdx;
+            saveState();
+            renderAulaSection();
+          });
+        });
+
+        const prevJ = document.getElementById('prevJourneyBtn');
+        const nextJ = document.getElementById('nextJourneyBtn');
+        if (prevJ) prevJ.addEventListener('click', () => {
+          state.activeJourneyStep = ((state.activeJourneyStep || 0) - 1 + HERO_JOURNEY.length) % HERO_JOURNEY.length;
+          saveState();
+          renderAulaSection();
+        });
+        if (nextJ) nextJ.addEventListener('click', () => {
+          state.activeJourneyStep = ((state.activeJourneyStep || 0) + 1) % HERO_JOURNEY.length;
+          saveState();
+          renderAulaSection();
         });
 
         const prevBtn = document.getElementById('prevAulaStep');
@@ -2737,7 +2985,7 @@
       document.querySelectorAll('.copy-coringa-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const txt = document.getElementById(btn.dataset.target).innerText.trim();
-          copyText(txt, 'Fala-coringa copiada!');
+          copyText(txt, 'Fala coringa copiada!');
         });
       });
 
