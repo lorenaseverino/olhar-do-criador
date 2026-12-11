@@ -634,6 +634,11 @@ create policy "client_uploads_select"
         where c.user_id = (select auth.uid())
           and (storage.foldername(storage.objects.name))[1] = c.id::text
       )
+      or exists (
+        select 1 from public.client_collaborators cc
+        where cc.user_id = (select auth.uid())
+          and (storage.foldername(storage.objects.name))[1] = cc.client_id::text
+      )
     )
   );
 
@@ -653,6 +658,11 @@ create policy "client_uploads_insert"
         select 1 from public.clients c
         where c.user_id = (select auth.uid())
           and (storage.foldername(storage.objects.name))[1] = c.id::text
+      )
+      or exists (
+        select 1 from public.client_collaborators cc
+        where cc.user_id = (select auth.uid())
+          and (storage.foldername(storage.objects.name))[1] = cc.client_id::text
       )
     )
   );
@@ -674,6 +684,11 @@ create policy "client_uploads_update"
         where c.user_id = (select auth.uid())
           and (storage.foldername(storage.objects.name))[1] = c.id::text
       )
+      or exists (
+        select 1 from public.client_collaborators cc
+        where cc.user_id = (select auth.uid())
+          and (storage.foldername(storage.objects.name))[1] = cc.client_id::text
+      )
     )
   )
   with check (
@@ -687,6 +702,11 @@ create policy "client_uploads_update"
         select 1 from public.clients c
         where c.user_id = (select auth.uid())
           and (storage.foldername(storage.objects.name))[1] = c.id::text
+      )
+      or exists (
+        select 1 from public.client_collaborators cc
+        where cc.user_id = (select auth.uid())
+          and (storage.foldername(storage.objects.name))[1] = cc.client_id::text
       )
     )
   );
@@ -739,6 +759,8 @@ create trigger trg_checklist_items_updated_at
   for each row execute function public.set_updated_at();
 
 alter table public.checklist_items enable row level security;
+revoke all on public.checklist_items from anon;
+grant select, insert, update, delete on public.checklist_items to authenticated;
 
 drop policy if exists "checklist_items_select" on public.checklist_items;
 create policy "checklist_items_select"
