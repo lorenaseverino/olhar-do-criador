@@ -35,28 +35,37 @@ export const AudioNoteRecorder: React.FC<AudioNoteRecorderProps> = ({
   const [savedToast, setSavedToast] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+  const signedUrlsRef = useRef<Record<string, string>>({});
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const audioPathsKey = audioPaths.join('|');
+
   useEffect(() => {
     let active = true;
+    const paths = audioPathsKey ? audioPathsKey.split('|').filter(Boolean) : [];
     const resolveUrls = async () => {
-      const missing = audioPaths.filter((p) => p && !signedUrls[p]);
+      const missing = paths.filter((p) => p && !signedUrlsRef.current[p]);
       if (missing.length === 0) return;
 
       const entries: [string, string][] = [];
       for (const path of missing) {
-        const { data } = await supabase.storage
+        const { data, error } = await supabase.storage
           .from('client-uploads')
           .createSignedUrl(path, 3600);
-        if (data?.signedUrl) {
+        if (error) {
+          console.error('Signed URL error:', error);
+        } else if (data?.signedUrl) {
           entries.push([path, data.signedUrl]);
         }
       }
       if (active && entries.length > 0) {
+        for (const [k, v] of entries) {
+          signedUrlsRef.current[k] = v;
+        }
         setSignedUrls((prev) => {
           const next = { ...prev };
           for (const [k, v] of entries) next[k] = v;
@@ -68,7 +77,7 @@ export const AudioNoteRecorder: React.FC<AudioNoteRecorderProps> = ({
     return () => {
       active = false;
     };
-  }, [audioPaths, signedUrls]);
+  }, [audioPathsKey]);
 
   useEffect(() => {
     return () => {
@@ -98,6 +107,7 @@ export const AudioNoteRecorder: React.FC<AudioNoteRecorderProps> = ({
         .from('client-uploads')
         .createSignedUrl(path, 3600);
       if (signed?.signedUrl) {
+        signedUrlsRef.current[path] = signed.signedUrl;
         setSignedUrls((prev) => ({ ...prev, [path]: signed.signedUrl }));
       }
 
