@@ -269,6 +269,26 @@ export interface EditorialCalendarPost {
   updated_at: string;
 }
 
+export type IdeaBoxProfile = 'segueadi' | 'daily' | 'collab' | 'youtube' | 'indefinido';
+export type IdeaBoxStatus = 'nova' | 'analisando' | 'virou_pauta' | 'arquivada';
+
+export interface IdeaBoxItem {
+  id: number;
+  client_id: number;
+  author_name: string;
+  target_profile: IdeaBoxProfile;
+  title: string;
+  notes: string;
+  link_url: string;
+  media_path: string;
+  media_mime: string;
+  audio_path: string;
+  status: IdeaBoxStatus;
+  lorena_notes: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export type NavSection =
   | 'overview'
   | 'notifications'
@@ -282,6 +302,7 @@ export type NavSection =
   | 'youtube'
   | 'ads'
   | 'feedbacks'
+  | 'ideas'
   | 'references';
 
 export const PROJECT_DOC_CATEGORIES = ['Apresentação', 'Contrato', 'Documento'] as const;

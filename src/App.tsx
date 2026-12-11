@@ -11,6 +11,7 @@ import type {
   CurationItem,
   EditorialCalendarPost,
   FeedbackItem,
+  IdeaBoxItem,
   KickoffAnswer,
   KickoffQuestion,
   NavSection,
@@ -31,6 +32,7 @@ import { KickoffSection } from './components/KickoffSection';
 import { CurationsSection } from './components/CurationsSection';
 import { ScriptsSection, type ScriptsViewTab } from './components/ScriptsSection';
 import { FeedbacksSection } from './components/FeedbacksSection';
+import { IdeaBoxSection } from './components/IdeaBoxSection';
 import { ReferencesSection } from './components/ReferencesSection';
 import { ChangePasswordModal, NewClientModal } from './components/Modals';
 import { MonsteraPenIcon } from './components/BrandMarks';
@@ -68,6 +70,7 @@ export const App: React.FC = () => {
   const [contentMetrics, setContentMetrics] = useState<ContentMetricItem[]>([]);
   const [commercialGoals, setCommercialGoals] = useState<CommercialGoalItem[]>([]);
   const [calendarPosts, setCalendarPosts] = useState<EditorialCalendarPost[]>([]);
+  const [ideaBoxItems, setIdeaBoxItems] = useState<IdeaBoxItem[]>([]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -177,8 +180,9 @@ export const App: React.FC = () => {
         setContentMetrics([]);
         setCommercialGoals([]);
         setCalendarPosts([]);
+        setIdeaBoxItems([]);
       }
-      const [cRes, sRes, nRes, rRes, qRes, aRes, fRes, chRes, mRes, gRes, calRes] = await Promise.all([
+      const [cRes, sRes, nRes, rRes, qRes, aRes, fRes, chRes, mRes, gRes, calRes, ideaRes] = await Promise.all([
         supabase
           .from('curations')
           .select('*')
@@ -248,6 +252,11 @@ export const App: React.FC = () => {
           .order('post_date', { ascending: true })
           .order('sort_order', { ascending: true })
           .order('id', { ascending: true }),
+        supabase
+          .from('idea_box_items')
+          .select('*')
+          .eq('client_id', clientId)
+          .order('created_at', { ascending: false }),
       ]);
 
       if (seq !== activeLoadSeqRef.current) {
@@ -271,6 +280,7 @@ export const App: React.FC = () => {
       setContentMetrics((mRes.data as ContentMetricItem[] | null) ?? []);
       setCommercialGoals((gRes.data as CommercialGoalItem[] | null) ?? []);
       setCalendarPosts((calRes.data as EditorialCalendarPost[] | null) ?? []);
+      setIdeaBoxItems((ideaRes.data as IdeaBoxItem[] | null) ?? []);
       setLoadingClientData(false);
     },
     []
@@ -328,6 +338,10 @@ export const App: React.FC = () => {
   const safeCalendarPosts = useMemo(
     () => (selectedClientId ? calendarPosts.filter((p) => p.client_id === selectedClientId) : []),
     [calendarPosts, selectedClientId]
+  );
+  const safeIdeaBoxItems = useMemo(
+    () => (selectedClientId ? ideaBoxItems.filter((i) => i.client_id === selectedClientId) : []),
+    [ideaBoxItems, selectedClientId]
   );
 
   const projectDocs = useMemo(
@@ -400,6 +414,7 @@ export const App: React.FC = () => {
       youtubeToApprove,
       ads: adScripts.length,
       feedbacks: safeFeedbacks.length,
+      ideasNew: safeIdeaBoxItems.filter((i) => i.status === 'nova').length,
       checklistOpen: safeChecklistItems.filter((i) => !i.is_done).length,
       references: creativeReferences.length,
     };
@@ -414,6 +429,7 @@ export const App: React.FC = () => {
     youtubeScripts,
     adScripts.length,
     safeFeedbacks.length,
+    safeIdeaBoxItems,
     safeChecklistItems,
     creativeReferences.length,
   ]);
@@ -508,6 +524,7 @@ export const App: React.FC = () => {
             setContentMetrics([]);
             setCommercialGoals([]);
             setCalendarPosts([]);
+            setIdeaBoxItems([]);
           }
           setSelectedClient(c);
           setFocusScriptId(null);
@@ -839,6 +856,19 @@ export const App: React.FC = () => {
                   client={selectedClient}
                   isAdmin={isAdmin}
                   feedbacks={safeFeedbacks}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
+                  }
+                />
+              )}
+
+              {activeSection === 'ideas' && (
+                <IdeaBoxSection
+                  key={selectedClient.id}
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  currentAuthorName={currentAuthorName}
+                  items={safeIdeaBoxItems}
                   onRefresh={() =>
                     void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }

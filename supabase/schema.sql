@@ -1026,3 +1026,125 @@ create policy "editorial_calendar_posts_admin_all"
       where au.user_id = (select auth.uid())
     )
   );
+
+-- =====================================================================
+-- 12. CAIXA DE IDEIAS (Vídeos, links, áudios e notas soltas da cliente)
+-- =====================================================================
+create table if not exists public.idea_box_items (
+  id bigint generated always as identity primary key,
+  client_id bigint not null references public.clients(id) on delete cascade,
+  author_name text not null default '',
+  target_profile text not null default 'indefinido' check (target_profile in ('segueadi', 'daily', 'collab', 'youtube', 'indefinido')),
+  title text not null default '',
+  notes text not null default '',
+  link_url text not null default '',
+  media_path text not null default '',
+  media_mime text not null default '',
+  audio_path text not null default '',
+  status text not null default 'nova' check (status in ('nova', 'analisando', 'virou_pauta', 'arquivada')),
+  lorena_notes text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idea_box_items_client_status_created_idx
+  on public.idea_box_items (client_id, status, created_at desc);
+
+drop trigger if exists trg_idea_box_items_updated_at on public.idea_box_items;
+create trigger trg_idea_box_items_updated_at
+  before update on public.idea_box_items
+  for each row execute function public.set_updated_at();
+
+alter table public.idea_box_items enable row level security;
+revoke all on public.idea_box_items from anon;
+grant select, insert, update, delete on public.idea_box_items to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
+drop policy if exists "idea_box_items_select" on public.idea_box_items;
+create policy "idea_box_items_select"
+  on public.idea_box_items
+  for select
+  to authenticated
+  using (
+    exists (
+      select 1 from public.clients c
+      where c.id = idea_box_items.client_id
+        and c.user_id = (select auth.uid())
+    )
+    or exists (
+      select 1 from public.client_collaborators cc
+      where cc.client_id = idea_box_items.client_id
+        and cc.user_id = (select auth.uid())
+    )
+    or exists (
+      select 1 from public.admin_users au
+      where au.user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "idea_box_items_insert" on public.idea_box_items;
+create policy "idea_box_items_insert"
+  on public.idea_box_items
+  for insert
+  to authenticated
+  with check (
+    exists (
+      select 1 from public.clients c
+      where c.id = idea_box_items.client_id
+        and c.user_id = (select auth.uid())
+    )
+    or exists (
+      select 1 from public.client_collaborators cc
+      where cc.client_id = idea_box_items.client_id
+        and cc.user_id = (select auth.uid())
+    )
+    or exists (
+      select 1 from public.admin_users au
+      where au.user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "idea_box_items_update" on public.idea_box_items;
+create policy "idea_box_items_update"
+  on public.idea_box_items
+  for update
+  to authenticated
+  using (
+    exists (
+      select 1 from public.clients c
+      where c.id = idea_box_items.client_id
+        and c.user_id = (select auth.uid())
+    )
+    or exists (
+      select 1 from public.admin_users au
+      where au.user_id = (select auth.uid())
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.clients c
+      where c.id = idea_box_items.client_id
+        and c.user_id = (select auth.uid())
+    )
+    or exists (
+      select 1 from public.admin_users au
+      where au.user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "idea_box_items_delete" on public.idea_box_items;
+create policy "idea_box_items_delete"
+  on public.idea_box_items
+  for delete
+  to authenticated
+  using (
+    exists (
+      select 1 from public.clients c
+      where c.id = idea_box_items.client_id
+        and c.user_id = (select auth.uid())
+    )
+    or exists (
+      select 1 from public.admin_users au
+      where au.user_id = (select auth.uid())
+    )
+  );

@@ -11,6 +11,7 @@ import {
   Youtube,
   Megaphone,
   MessageSquareHeart,
+  Lightbulb,
   Bookmark,
   CheckSquare,
   Plus,
@@ -50,6 +51,7 @@ interface SidebarProps {
     youtubeToApprove: number;
     ads: number;
     feedbacks: number;
+    ideasNew: number;
     checklistOpen: number;
     references: number;
   };
@@ -173,6 +175,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
               },
             ]
           : []),
+        {
+          id: 'ideas',
+          label: 'Caixa de Ideias',
+          icon: <Lightbulb className="w-4 h-4" />,
+          badge: counts.ideasNew > 0 ? String(counts.ideasNew) : undefined,
+        },
         {
           id: 'references',
           label: 'Referências',
