@@ -9,6 +9,7 @@ import type {
   CommercialGoalItem,
   ContentMetricItem,
   CurationItem,
+  EditorialCalendarPost,
   FeedbackItem,
   KickoffAnswer,
   KickoffQuestion,
@@ -66,6 +67,7 @@ export const App: React.FC = () => {
   const [references, setReferences] = useState<ReferenceItem[]>([]);
   const [contentMetrics, setContentMetrics] = useState<ContentMetricItem[]>([]);
   const [commercialGoals, setCommercialGoals] = useState<CommercialGoalItem[]>([]);
+  const [calendarPosts, setCalendarPosts] = useState<EditorialCalendarPost[]>([]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -174,8 +176,9 @@ export const App: React.FC = () => {
         setChecklistItems([]);
         setContentMetrics([]);
         setCommercialGoals([]);
+        setCalendarPosts([]);
       }
-      const [cRes, sRes, nRes, rRes, qRes, aRes, fRes, chRes, mRes, gRes] = await Promise.all([
+      const [cRes, sRes, nRes, rRes, qRes, aRes, fRes, chRes, mRes, gRes, calRes] = await Promise.all([
         supabase
           .from('curations')
           .select('*')
@@ -238,6 +241,13 @@ export const App: React.FC = () => {
           .eq('client_id', clientId)
           .order('sort_order', { ascending: true })
           .order('id', { ascending: true }),
+        supabase
+          .from('editorial_calendar_posts')
+          .select('*')
+          .eq('client_id', clientId)
+          .order('post_date', { ascending: true })
+          .order('sort_order', { ascending: true })
+          .order('id', { ascending: true }),
       ]);
 
       if (seq !== activeLoadSeqRef.current) {
@@ -260,6 +270,7 @@ export const App: React.FC = () => {
       setChecklistItems((chRes.data as ChecklistItem[] | null) ?? []);
       setContentMetrics((mRes.data as ContentMetricItem[] | null) ?? []);
       setCommercialGoals((gRes.data as CommercialGoalItem[] | null) ?? []);
+      setCalendarPosts((calRes.data as EditorialCalendarPost[] | null) ?? []);
       setLoadingClientData(false);
     },
     []
@@ -313,6 +324,10 @@ export const App: React.FC = () => {
   const safeCommercialGoals = useMemo(
     () => (selectedClientId ? commercialGoals.filter((g) => g.client_id === selectedClientId) : []),
     [commercialGoals, selectedClientId]
+  );
+  const safeCalendarPosts = useMemo(
+    () => (selectedClientId ? calendarPosts.filter((p) => p.client_id === selectedClientId) : []),
+    [calendarPosts, selectedClientId]
   );
 
   const projectDocs = useMemo(
@@ -492,6 +507,7 @@ export const App: React.FC = () => {
             setChecklistItems([]);
             setContentMetrics([]);
             setCommercialGoals([]);
+            setCalendarPosts([]);
           }
           setSelectedClient(c);
           setFocusScriptId(null);
@@ -657,6 +673,7 @@ export const App: React.FC = () => {
                   client={selectedClient}
                   isAdmin={isAdmin}
                   notifications={safeNotifications}
+                  calendarPosts={safeCalendarPosts}
                   onRefresh={() =>
                     void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }

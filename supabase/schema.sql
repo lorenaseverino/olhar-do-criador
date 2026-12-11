@@ -953,3 +953,76 @@ alter table public.commercial_goals enable row level security;
 revoke all on public.commercial_goals from anon;
 grant select, insert, update, delete on public.commercial_goals to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
+
+-- =====================================================================
+-- 11. CALENDÁRIO EDITORIAL (Multi-perfil com cores por canal)
+-- =====================================================================
+create table if not exists public.editorial_calendar_posts (
+  id bigint generated always as identity primary key,
+  client_id bigint not null references public.clients(id) on delete cascade,
+  post_date date not null,
+  profile text not null default 'segueadi' check (profile in ('segueadi', 'daily', 'collab', 'youtube', 'marco')),
+  format_label text not null default '',
+  title text not null,
+  status text not null default 'planejado' check (status in ('planejado', 'escrevendo', 'gravacao', 'edicao', 'revisao', 'pronto', 'publicado')),
+  notes text not null default '',
+  clickup_url text not null default '',
+  asset_url text not null default '',
+  automation_note text not null default '',
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists editorial_calendar_posts_client_date_idx
+  on public.editorial_calendar_posts (client_id, post_date, sort_order, id);
+
+drop trigger if exists trg_editorial_calendar_posts_updated_at on public.editorial_calendar_posts;
+create trigger trg_editorial_calendar_posts_updated_at
+  before update on public.editorial_calendar_posts
+  for each row execute function public.set_updated_at();
+
+alter table public.editorial_calendar_posts enable row level security;
+revoke all on public.editorial_calendar_posts from anon;
+grant select, insert, update, delete on public.editorial_calendar_posts to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
+drop policy if exists "editorial_calendar_posts_select" on public.editorial_calendar_posts;
+create policy "editorial_calendar_posts_select"
+  on public.editorial_calendar_posts
+  for select
+  to authenticated
+  using (
+    exists (
+      select 1 from public.clients c
+      where c.id = editorial_calendar_posts.client_id
+        and c.user_id = (select auth.uid())
+    )
+    or exists (
+      select 1 from public.client_collaborators cc
+      where cc.client_id = editorial_calendar_posts.client_id
+        and cc.user_id = (select auth.uid())
+    )
+    or exists (
+      select 1 from public.admin_users au
+      where au.user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "editorial_calendar_posts_admin_all" on public.editorial_calendar_posts;
+create policy "editorial_calendar_posts_admin_all"
+  on public.editorial_calendar_posts
+  for all
+  to authenticated
+  using (
+    exists (
+      select 1 from public.admin_users au
+      where au.user_id = (select auth.uid())
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.admin_users au
+      where au.user_id = (select auth.uid())
+    )
+  );

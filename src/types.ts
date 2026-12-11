@@ -241,6 +241,34 @@ export interface CommercialGoalItem {
   updated_at: string;
 }
 
+export type CalendarProfile = 'segueadi' | 'daily' | 'collab' | 'youtube' | 'marco';
+
+export type CalendarPostStatus =
+  | 'planejado'
+  | 'escrevendo'
+  | 'gravacao'
+  | 'edicao'
+  | 'revisao'
+  | 'pronto'
+  | 'publicado';
+
+export interface EditorialCalendarPost {
+  id: number;
+  client_id: number;
+  post_date: string; // YYYY-MM-DD
+  profile: CalendarProfile;
+  format_label: string;
+  title: string;
+  status: CalendarPostStatus;
+  notes: string;
+  clickup_url: string;
+  asset_url: string;
+  automation_note: string;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export type NavSection =
   | 'overview'
   | 'notifications'

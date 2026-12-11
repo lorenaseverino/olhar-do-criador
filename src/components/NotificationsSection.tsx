@@ -4,34 +4,26 @@ import {
   CheckCheck,
   ExternalLink,
   FileText,
-  Pencil,
 } from 'lucide-react';
-import type { Client, NotificationItem, NotificationSource } from '../types';
+import type {
+  Client,
+  EditorialCalendarPost,
+  NotificationItem,
+  NotificationSource,
+} from '../types';
 import { supabase } from '../lib/supabase';
-import {
-  LaceCard,
-  BrandCalendar,
-  parseMilestonesFromNote,
-  type MilestoneItem,
-} from './StationeryUI';
+import { LaceCard } from './StationeryUI';
+import { EditorialCalendarBoard } from './EditorialCalendarBoard';
 
 interface NotificationsSectionProps {
   client: Client;
   isAdmin: boolean;
   notifications: NotificationItem[];
+  calendarPosts?: EditorialCalendarPost[];
   onRefresh: () => void;
   onClientUpdated?: (updated: Client) => void;
   onOpenScript?: (scriptId: number | null) => void;
 }
-
-const DIANDRA_FALLBACK_MILESTONES: MilestoneItem[] = [
-  {
-    dateLabel: '10/12 (10h BR)',
-    dayNum: 10,
-    title: 'Reunião Casa Vorus: Novo Posicionamento',
-    symbol: 'costela',
-  },
-];
 
 const SOURCE_META: Record<
   NotificationSource,
@@ -73,8 +65,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
   client,
   isAdmin,
   notifications,
+  calendarPosts = [],
   onRefresh,
-  onClientUpdated,
   onOpenScript,
 }) => {
   const isDiandra = client.slug === 'diandra-santos';
@@ -82,31 +74,6 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
   const [filter, setFilter] = useState<'unread' | 'all' | 'google_docs' | 'olhar_do_criador'>('all');
   const [busyId, setBusyId] = useState<number | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
-
-  const [editingCalendar, setEditingCalendar] = useState(false);
-  const [calendarDraft, setCalendarDraft] = useState(client.welcome_note || '');
-  const [savingCalendar, setSavingCalendar] = useState(false);
-
-  const calendarMilestones = useMemo(() => {
-    const parsed = parseMilestonesFromNote(client.welcome_note || '');
-    if (parsed.milestones.length > 0) return parsed.milestones;
-    return isDiandra ? DIANDRA_FALLBACK_MILESTONES : [];
-  }, [client.welcome_note, isDiandra]);
-
-  const handleSaveCalendar = async () => {
-    setSavingCalendar(true);
-    const { data, error } = await supabase
-      .from('clients')
-      .update({ welcome_note: calendarDraft })
-      .eq('id', client.id)
-      .select('*')
-      .single();
-    setSavingCalendar(false);
-    if (!error && data) {
-      onClientUpdated?.(data as Client);
-      setEditingCalendar(false);
-    }
-  };
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => !n.is_read).length,
@@ -145,77 +112,15 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
   };
 
   return (
-    <div className="space-y-5 max-w-[840px] mx-auto">
-      {/* Calendário (Diandra's general top view with Lorena's brand symbols) */}
+    <div className="space-y-5 max-w-[920px] mx-auto">
+      {/* Calendário Editorial Colorido para Diandra (@segueadi Vermelho + @segueadi.daily Amarelo) */}
       {isDiandra && (
-        <LaceCard accent="wax" className="p-5 sm:p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#D8CEB9] pb-3">
-            <div>
-              <span className="font-hand text-xl text-[#4A6D38] leading-none">
-                Visão geral · {client.name} ({client.handle})
-              </span>
-              <h1 className="font-editorial text-2xl sm:text-3xl text-[#1E2817] leading-tight">
-                Calendário
-              </h1>
-            </div>
-            {isAdmin && !editingCalendar && (
-              <button
-                type="button"
-                onClick={() => {
-                  setCalendarDraft(client.welcome_note || '');
-                  setEditingCalendar(true);
-                }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#ECEFD9] hover:bg-[#DFE6C3] text-[#263D1A] text-xs font-semibold cursor-pointer"
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                Editar datas
-              </button>
-            )}
-          </div>
-
-          {editingCalendar && isAdmin ? (
-            <div className="space-y-3">
-              <p className="text-xs text-[#55614A]">
-                Adicione 1 data por linha no formato{' '}
-                <code className="font-mono bg-[#EFEAD9] px-1.5 py-0.5 rounded">
-                  • 10/12 (10h BR) | Reunião Casa Vorus: Novo Posicionamento
-                </code>
-                . Cada data ganha automaticamente um dos seus símbolos no calendário.
-              </p>
-              <textarea
-                rows={5}
-                value={calendarDraft}
-                onChange={(e) => setCalendarDraft(e.target.value)}
-                className="w-full p-3 rounded-xl bg-white border border-[#D4CBB6] text-xs sm:text-sm font-mono leading-relaxed focus:outline-none focus:border-[#4A6D38]"
-              />
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setEditingCalendar(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-[#55614A] hover:bg-[#ECE5D4] cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="button"
-                  disabled={savingCalendar}
-                  onClick={() => void handleSaveCalendar()}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#263D1A] text-[#FAF6EC] text-xs font-semibold cursor-pointer"
-                >
-                  <Check className="w-3.5 h-3.5 text-[#C5F04A]" />
-                  {savingCalendar ? 'Salvando...' : 'Salvar calendário'}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <BrandCalendar
-              milestones={calendarMilestones}
-              sectionTitle="Datas do mês"
-              legendLabel="Datas no calendário"
-              footerNote="As datas dos posts programados também vão aparecer aqui no calendário assim que o cronograma de publicação for fechado."
-            />
-          )}
-        </LaceCard>
+        <EditorialCalendarBoard
+          client={client}
+          isAdmin={isAdmin}
+          posts={calendarPosts}
+          onRefresh={onRefresh}
+        />
       )}
 
       {/* Minimalist Notifications Feed */}
