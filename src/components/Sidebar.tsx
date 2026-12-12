@@ -83,7 +83,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile,
 }) => {
   const isDiandra = selectedClient?.slug === 'diandra-santos';
-  const isFernandaZampri = selectedClient?.slug === 'fernanda-lima';
+  const isFernandaZampri =
+    selectedClient?.slug === 'fernanda-lima' ||
+    selectedClient?.handle?.toLowerCase().includes('fernandalima') ||
+    selectedClient?.project_name?.toLowerCase().includes('zampri');
 
   const totalRoteirosToApprove =
     counts.scriptsToApprove + counts.carouselsToApprove + counts.youtubeToApprove;

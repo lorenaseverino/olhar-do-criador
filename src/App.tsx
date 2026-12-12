@@ -135,13 +135,28 @@ export const App: React.FC = () => {
     setClients(list);
     const params = new URLSearchParams(window.location.search);
     const urlSlug = params.get('client')?.trim();
+    const urlBrand = params.get('brand')?.trim().toLowerCase();
     const storedSlug = window.localStorage.getItem('olhar_last_client_slug')?.trim();
+    const findZampriClient = () =>
+      list.find(
+        (c) =>
+          c.slug === 'fernanda-lima' ||
+          c.handle?.toLowerCase().includes('fernandalima') ||
+          c.project_name?.toLowerCase().includes('zampri')
+      );
     const preferredClient =
       (urlSlug ? list.find((c) => c.slug === urlSlug) : undefined) ??
+      (urlBrand === 'zampri' || urlSlug === 'fernanda-lima' ? findZampriClient() : undefined) ??
       (storedSlug ? list.find((c) => c.slug === storedSlug) : undefined) ??
       list[0] ??
       null;
+    if (preferredClient && (urlSlug || urlBrand === 'zampri')) {
+      window.localStorage.setItem('olhar_last_client_slug', preferredClient.slug);
+    }
     setSelectedClient((prev) => {
+      if ((urlSlug || urlBrand === 'zampri') && preferredClient) {
+        return preferredClient;
+      }
       if (prev && list.some((c) => c.id === prev.id)) {
         return list.find((c) => c.id === prev.id) ?? preferredClient;
       }
@@ -149,6 +164,11 @@ export const App: React.FC = () => {
     });
     if (preferredClient?.slug === 'diandra-santos') {
       setActiveSection(adminFlag ? 'checklist' : 'overview');
+    } else if (
+      preferredClient?.slug === 'fernanda-lima' ||
+      preferredClient?.project_name?.toLowerCase().includes('zampri')
+    ) {
+      setActiveSection('overview');
     }
     setLoadingWorkspace(false);
   }, []);
@@ -174,6 +194,11 @@ export const App: React.FC = () => {
   const isCollaborator = Boolean(activeCollaborator);
 
   useEffect(() => {
+    const isSelectedZampri =
+      selectedClient?.slug === 'fernanda-lima' ||
+      selectedClient?.handle?.toLowerCase().includes('fernandalima') ||
+      selectedClient?.project_name?.toLowerCase().includes('zampri');
+
     if (
       isCollaborator &&
       (activeSection === 'kickoff' ||
@@ -182,15 +207,22 @@ export const App: React.FC = () => {
     ) {
       setActiveSection('overview');
     } else if (
-      (selectedClient?.slug === 'diandra-santos' || selectedClient?.slug === 'fernanda-lima') &&
+      (selectedClient?.slug === 'diandra-santos' || isSelectedZampri) &&
       activeSection === 'checklist' &&
       !isAdmin
     ) {
       setActiveSection('overview');
-    } else if (selectedClient?.slug !== 'fernanda-lima' && activeSection.startsWith('zampri_')) {
+    } else if (!isSelectedZampri && activeSection.startsWith('zampri_')) {
       setActiveSection('overview');
     }
-  }, [isCollaborator, isAdmin, activeSection, selectedClient?.slug]);
+  }, [
+    isCollaborator,
+    isAdmin,
+    activeSection,
+    selectedClient?.slug,
+    selectedClient?.handle,
+    selectedClient?.project_name,
+  ]);
 
   const loadClientData = useCallback(
     async (
@@ -397,17 +429,28 @@ export const App: React.FC = () => {
   );
 
   const isDiandraClient = selectedClient?.slug === 'diandra-santos';
-  const isFernandaZampri = selectedClient?.slug === 'fernanda-lima';
+  const isFernandaZampri =
+    selectedClient?.slug === 'fernanda-lima' ||
+    selectedClient?.handle?.toLowerCase().includes('fernandalima') ||
+    selectedClient?.project_name?.toLowerCase().includes('zampri');
   const usesFourFormatRoteiros = isDiandraClient || isFernandaZampri;
   const skipChecklistForClient = usesFourFormatRoteiros && !isAdmin;
 
   useEffect(() => {
-    if (isFernandaZampri) {
+    const params = new URLSearchParams(window.location.search);
+    const urlWantsZampri =
+      params.get('brand')?.toLowerCase() === 'zampri' ||
+      params.get('client')?.toLowerCase() === 'fernanda-lima';
+
+    const shouldUseZampri = isFernandaZampri || (!session && urlWantsZampri);
+    if (shouldUseZampri) {
+      document.documentElement.dataset.theme = 'zampri';
       document.title = 'Zampri · Portal Fernanda Lima';
     } else {
+      delete document.documentElement.dataset.theme;
       document.title = 'Olhar do Criador · Por Lorena Severino';
     }
-  }, [isFernandaZampri]);
+  }, [isFernandaZampri, session]);
 
   const adScripts = useMemo(
     () => safeScripts.filter((s) => s.category === 'Anúncio'),

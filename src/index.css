@@ -140,6 +140,19 @@ body {
  * Typography: Inter (technical, crisp, high-contrast performance aesthetic)
  * Scoped strictly to [data-theme="zampri"] so Lorena's clients remain untouched!
  * ============================================================================ */
+html[data-theme='zampri'] body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #18181b;
+  background-color: #f4f4f6;
+  background-image:
+    radial-gradient(circle at 88% 4%, rgba(245, 64, 10, 0.08) 0%, transparent 34%),
+    radial-gradient(circle at 14% 92%, rgba(245, 155, 10, 0.06) 0%, transparent 32%),
+    linear-gradient(to right, rgba(0, 1, 20, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 1, 20, 0.028) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+}
+
 [data-theme='zampri'] {
   --z-controle: #000114;
   --z-foco: #c10801;
@@ -158,6 +171,86 @@ body {
     linear-gradient(to right, rgba(0, 1, 20, 0.028) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(0, 1, 20, 0.028) 1px, transparent 1px);
   background-size: auto, auto, 32px 32px, 32px 32px;
+}
+
+/* Remap shared components' legacy green utility classes inside Zampri workspaces */
+[data-theme='zampri'] .bg-\[\#263D1A\] {
+  background-color: #000114 !important;
+}
+[data-theme='zampri'] .hover\:bg-\[\#1D3014\]:hover,
+[data-theme='zampri'] .bg-\[\#1D3014\] {
+  background-color: #161830 !important;
+}
+[data-theme='zampri'] .bg-\[\#C5F04A\] {
+  background-color: #f5400a !important;
+  color: #ffffff !important;
+}
+[data-theme='zampri'] .bg-\[\#FAF6EC\],
+[data-theme='zampri'] .bg-\[\#FAF6EC\]\/90,
+[data-theme='zampri'] .bg-\[\#FAF6EC\]\/95,
+[data-theme='zampri'] .bg-\[\#FAF6EC\]\/70,
+[data-theme='zampri'] .bg-\[\#FBF8F1\],
+[data-theme='zampri'] .bg-\[\#F8F5EB\] {
+  background-color: #ffffff !important;
+}
+[data-theme='zampri'] .bg-\[\#ECE5D4\],
+[data-theme='zampri'] .bg-\[\#EFEAD9\],
+[data-theme='zampri'] .bg-\[\#EAECE2\],
+[data-theme='zampri'] .bg-\[\#E6EAD2\],
+[data-theme='zampri'] .bg-\[\#EEF4DC\] {
+  background-color: #f4f4f6 !important;
+}
+[data-theme='zampri'] .text-\[\#263D1A\],
+[data-theme='zampri'] .text-\[\#1E2817\],
+[data-theme='zampri'] .text-\[\#1D3014\],
+[data-theme='zampri'] .text-\[\#1A2C12\] {
+  color: #000114 !important;
+}
+[data-theme='zampri'] .text-\[\#4A6D38\],
+[data-theme='zampri'] .text-\[\#799349\],
+[data-theme='zampri'] .text-\[\#A4B05B\] {
+  color: #f5400a !important;
+}
+[data-theme='zampri'] .text-\[\#C5F04A\] {
+  color: #f59b0a !important;
+}
+[data-theme='zampri'] .text-\[\#55614A\],
+[data-theme='zampri'] .text-\[\#4E5A45\],
+[data-theme='zampri'] .text-\[\#6A765F\],
+[data-theme='zampri'] .text-\[\#505B49\],
+[data-theme='zampri'] .text-\[\#6B7664\],
+[data-theme='zampri'] .text-\[\#4F5B46\],
+[data-theme='zampri'] .text-\[\#394531\],
+[data-theme='zampri'] .text-\[\#3F4A36\] {
+  color: #52525b !important;
+}
+[data-theme='zampri'] .border-\[\#D4CBB6\],
+[data-theme='zampri'] .border-\[\#D5CBB5\],
+[data-theme='zampri'] .border-\[\#D8CEB9\],
+[data-theme='zampri'] .border-\[\#E2DAC7\],
+[data-theme='zampri'] .border-\[\#DDD4BE\],
+[data-theme='zampri'] .border-\[\#DDD4BF\],
+[data-theme='zampri'] .border-\[\#D4D9C8\] {
+  border-color: #e4e4e7 !important;
+}
+[data-theme='zampri'] .border-\[\#4A6D38\],
+[data-theme='zampri'] .focus\:border-\[\#4A6D38\]:focus {
+  border-color: #f5400a !important;
+}
+[data-theme='zampri'] .border-\[\#263D1A\] {
+  border-color: #000114 !important;
+}
+[data-theme='zampri'] .stitched-inner {
+  border: 1px solid #e4e4e7;
+  background-color: #f9f9f9;
+}
+[data-theme='zampri']::-webkit-scrollbar-thumb,
+html[data-theme='zampri'] ::-webkit-scrollbar-thumb {
+  background: rgba(245, 64, 10, 0.35);
+}
+[data-theme='zampri']::-webkit-scrollbar-thumb:hover,
+html[data-theme='zampri'] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 64, 10, 0.7);
 }
 
 [data-theme='zampri'] .font-editorial {
