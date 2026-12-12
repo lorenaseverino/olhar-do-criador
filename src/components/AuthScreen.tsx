@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Lock, Mail, KeyRound, ArrowRight, Sparkles, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { MonsteraPenIcon } from './BrandMarks';
+import { MonsteraPenIcon, ZampriMark } from './BrandMarks';
 import { LaceCard } from './StationeryUI';
 import asteriscoSvg from '../assets/brand/asterisco.svg';
 
@@ -10,10 +10,26 @@ interface AuthScreenProps {
 }
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
-  const [mode, setMode] = useState<'login' | 'first-access'>('login');
+  const isZampriBrand = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return (
+      params.get('brand')?.toLowerCase() === 'zampri' ||
+      params.get('client')?.toLowerCase() === 'fernanda-lima'
+    );
+  }, []);
+
+  const initialInvite = useMemo(() => {
+    if (typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('invite')?.trim().toUpperCase() || '';
+  }, []);
+
+  const [mode, setMode] = useState<'login' | 'first-access'>(
+    initialInvite ? 'first-access' : 'login'
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [inviteCode, setInviteCode] = useState('');
+  const [inviteCode, setInviteCode] = useState(initialInvite);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -35,14 +51,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         if (signInError) {
           throw new Error(
             signInError.message.includes('Invalid login credentials')
-              ? 'E-mail ou senha incorretos. Confira os dados enviados pela Lorena.'
+              ? isZampriBrand
+                ? 'E-mail ou senha incorretos. Confira os dados enviados pela equipe Zampri.'
+                : 'E-mail ou senha incorretos. Confira os dados enviados pela Lorena.'
               : signInError.message
           );
         }
         onAuthenticated();
       } else {
         if (!inviteCode.trim()) {
-          throw new Error('Informe o código de convite enviado pela Lorena.');
+          throw new Error(
+            isZampriBrand
+              ? 'Informe o código de convite enviado pela equipe Zampri.'
+              : 'Informe o código de convite enviado pela Lorena.'
+          );
         }
         if (password.length < 6) {
           throw new Error('Escolha uma senha com pelo menos 6 caracteres.');
@@ -99,6 +121,209 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
       setLoading(false);
     }
   };
+
+  if (isZampriBrand) {
+    return (
+      <div
+        data-theme="zampri"
+        className="min-h-screen bg-zampri-auth flex items-center justify-center p-4 sm:p-8"
+      >
+        <div className="w-full max-w-[860px] my-6 rounded-3xl overflow-hidden border border-white/12 shadow-[0_24px_80px_rgba(0,1,20,0.65)] grid md:grid-cols-12">
+          {/* Left Zampri dark brand column */}
+          <div className="md:col-span-6 bg-[#000114]/92 text-white p-7 sm:p-9 flex flex-col justify-between gap-7 border-b md:border-b-0 md:border-r border-white/10">
+            <div className="space-y-5">
+              <div className="flex items-center gap-3.5">
+                <ZampriMark className="w-11 h-11 shrink-0" />
+                <div>
+                  <span className="block text-2xl font-extrabold tracking-tight leading-none text-white">
+                    Zampri
+                  </span>
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#F59B0A] mt-1.5">
+                    Estratégia · Tráfego · Posicionamento
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 pt-1">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/8 border border-white/12 text-[10.5px] font-semibold text-[#F59B0A]">
+                  Olhar do Criador · Edição Zampri
+                </span>
+                <h1 className="text-2xl sm:text-[26px] font-extrabold tracking-tight leading-tight text-white">
+                  Portal estratégico e comercial da operação
+                </h1>
+                <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#D4D4D8]">
+                  Posicionamento 2027, roteiros, sala de guerra de lançamentos, comercial 1:1 no
+                  Direct, espelhamento de anúncios e transparência financeira em um só lugar.
+                </p>
+              </div>
+
+              <div className="space-y-2.5 pt-1">
+                <div className="flex items-center gap-2.5 text-xs text-[#E4E4E7]">
+                  <CheckCircle2 className="w-4 h-4 text-[#F5400A] shrink-0" />
+                  <span>Espaço privado com salvamento automático na nuvem</span>
+                </div>
+                <div className="flex items-center gap-2.5 text-xs text-[#E4E4E7]">
+                  <CheckCircle2 className="w-4 h-4 text-[#F5400A] shrink-0" />
+                  <span>Aprovação de roteiros, fluxos de Direct e stories</span>
+                </div>
+                <div className="flex items-center gap-2.5 text-xs text-[#E4E4E7]">
+                  <CheckCircle2 className="w-4 h-4 text-[#F5400A] shrink-0" />
+                  <span>Painel conjunto entre criadora e sócios Zampri</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-[#A4A4A4]">
+              <span>@fernandalimapediatria</span>
+              <span className="text-[#F59B0A] font-semibold">Ciclo 2026–2027</span>
+            </div>
+          </div>
+
+          {/* Right light high-contrast login column */}
+          <div className="md:col-span-6 bg-[#F9F9F9] p-7 sm:p-9 flex flex-col justify-center">
+            <div className="flex p-1 rounded-xl bg-[#EAEAEF] mb-5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('login');
+                  setError(null);
+                  setInfo(null);
+                }}
+                className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  mode === 'login'
+                    ? 'bg-[#000114] text-white shadow-xs'
+                    : 'text-[#646464] hover:text-[#000114]'
+                }`}
+              >
+                Já tenho acesso
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('first-access');
+                  setError(null);
+                  setInfo(null);
+                }}
+                className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  mode === 'first-access'
+                    ? 'bg-[#000114] text-white shadow-xs'
+                    : 'text-[#646464] hover:text-[#000114]'
+                }`}
+              >
+                Primeiro acesso
+              </button>
+            </div>
+
+            <h2 className="text-xl font-extrabold tracking-tight text-[#000114] mb-4">
+              {mode === 'login' ? 'Entre no portal Zampri' : 'Ative seu código de convite'}
+            </h2>
+
+            <form onSubmit={handleSubmit} className="space-y-3.5">
+              <div>
+                <label
+                  htmlFor="zampri-auth-email"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-[#646464] mb-1"
+                >
+                  E-mail
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-[#F5400A] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    id="zampri-auth-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="voce@email.com"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-[#D4D4D8] text-sm text-[#000114] placeholder:text-[#A4A4A4] focus:outline-none focus:ring-2 focus:ring-[#F5400A]/25 focus:border-[#F5400A]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="zampri-auth-password"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-[#646464] mb-1"
+                >
+                  {mode === 'login' ? 'Senha' : 'Crie sua senha'}
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-[#F5400A] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    id="zampri-auth-password"
+                    name="password"
+                    type="password"
+                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-[#D4D4D8] text-sm text-[#000114] placeholder:text-[#A4A4A4] focus:outline-none focus:ring-2 focus:ring-[#F5400A]/25 focus:border-[#F5400A]"
+                  />
+                </div>
+              </div>
+
+              {mode === 'first-access' && (
+                <div>
+                  <label
+                    htmlFor="zampri-auth-invite"
+                    className="block text-[11px] font-bold uppercase tracking-wider text-[#646464] mb-1"
+                  >
+                    Código de convite
+                  </label>
+                  <div className="relative">
+                    <KeyRound className="w-4 h-4 text-[#F5400A] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      id="zampri-auth-invite"
+                      name="inviteCode"
+                      type="text"
+                      required
+                      value={inviteCode}
+                      onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+                      placeholder="ZAMPRI-FER27"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-[#D4D4D8] text-sm font-mono uppercase text-[#000114] placeholder:text-[#A4A4A4] focus:outline-none focus:ring-2 focus:ring-[#F5400A]/25 focus:border-[#F5400A]"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {error && (
+                <div className="p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B]">
+                  {error}
+                </div>
+              )}
+
+              {info && (
+                <div className="p-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#78350F]">
+                  {info}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full mt-1 py-3 px-4 rounded-xl bg-[#F5400A] hover:bg-[#C10801] disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
+              >
+                {loading ? (
+                  <>
+                    <Sparkles className="w-4 h-4 animate-spin text-[#F59B0A]" />
+                    Conectando...
+                  </>
+                ) : (
+                  <>
+                    {mode === 'login' ? 'Entrar no portal Zampri' : 'Ativar meu acesso'}
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-meadow-canvas flex items-center justify-center p-4 sm:p-8">

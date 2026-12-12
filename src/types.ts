@@ -304,6 +304,12 @@ export type NavSection =
   | 'ads'
   | 'feedbacks'
   | 'ideas'
-  | 'references';
+  | 'references'
+  | 'zampri_positioning'
+  | 'zampri_launch'
+  | 'zampri_sales'
+  | 'zampri_ads'
+  | 'zampri_finance'
+  | 'zampri_improvements';
 
 export const PROJECT_DOC_CATEGORIES = ['Apresentação', 'Contrato', 'Documento'] as const;

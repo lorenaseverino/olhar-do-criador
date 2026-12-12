@@ -46,14 +46,24 @@ import { FeedbacksSection } from './components/FeedbacksSection';
 import { IdeaBoxSection } from './components/IdeaBoxSection';
 import { ReferencesSection } from './components/ReferencesSection';
 import { LorenaBrandHubSection } from './components/LorenaBrandHubSection';
+import { ZampriOverviewSection } from './components/zampri/ZampriOverviewSection';
+import { ZampriPositioningSection } from './components/zampri/ZampriPositioningSection';
+import { ZampriLaunchVslSection } from './components/zampri/ZampriLaunchVslSection';
+import { ZampriSalesDirectSection } from './components/zampri/ZampriSalesDirectSection';
+import {
+  ZampriAdsPatternsSection,
+  ZampriFinanceSection,
+  ZampriImprovementsSection,
+} from './components/zampri/ZampriAdsFinanceSection';
 import { ChangePasswordModal, NewClientModal } from './components/Modals';
-import { MonsteraPenIcon } from './components/BrandMarks';
+import { MonsteraPenIcon, ZampriMark } from './components/BrandMarks';
 
 export const App: React.FC = () => {
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
   const [isAdmin, setIsAdmin] = useState(false);
+  const [adminDisplayName, setAdminDisplayName] = useState<string>('Lorena Severino');
   const [collaborators, setCollaborators] = useState<ClientCollaborator[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
@@ -108,13 +118,17 @@ export const App: React.FC = () => {
     }
 
     const [{ data: adminRow }, { data: clientRows }, { data: collabRows }] = await Promise.all([
-      supabase.from('admin_users').select('user_id').eq('user_id', userId).maybeSingle(),
+      supabase.from('admin_users').select('user_id, display_name').eq('user_id', userId).maybeSingle(),
       supabase.from('clients').select('*').order('created_at', { ascending: true }),
       supabase.from('client_collaborators').select('*').eq('user_id', userId),
     ]);
 
     const adminFlag = Boolean(adminRow);
     setIsAdmin(adminFlag);
+    setAdminDisplayName(
+      (adminRow as { user_id: string; display_name?: string | null } | null)?.display_name?.trim() ||
+        'Lorena Severino'
+    );
     setCollaborators((collabRows as ClientCollaborator[] | null) ?? []);
 
     const list = (clientRows as Client[] | null) ?? [];
@@ -144,6 +158,7 @@ export const App: React.FC = () => {
       void loadClientsAndRole(session.user.id);
     } else {
       setIsAdmin(false);
+      setAdminDisplayName('Lorena Severino');
       setCollaborators([]);
       setClients([]);
       setSelectedClient(null);
@@ -166,7 +181,13 @@ export const App: React.FC = () => {
         activeSection === 'checklist')
     ) {
       setActiveSection('overview');
-    } else if (selectedClient?.slug === 'diandra-santos' && activeSection === 'checklist' && !isAdmin) {
+    } else if (
+      (selectedClient?.slug === 'diandra-santos' || selectedClient?.slug === 'fernanda-lima') &&
+      activeSection === 'checklist' &&
+      !isAdmin
+    ) {
+      setActiveSection('overview');
+    } else if (selectedClient?.slug !== 'fernanda-lima' && activeSection.startsWith('zampri_')) {
       setActiveSection('overview');
     }
   }, [isCollaborator, isAdmin, activeSection, selectedClient?.slug]);
@@ -304,7 +325,8 @@ export const App: React.FC = () => {
         selectedClient.id,
         isCollaborator,
         true,
-        selectedClient.slug === 'diandra-santos' && !isAdmin
+        (selectedClient.slug === 'diandra-santos' || selectedClient.slug === 'fernanda-lima') &&
+          !isAdmin
       );
     }
   }, [selectedClient?.id, selectedClient?.slug, isCollaborator, isAdmin, loadClientData]);
@@ -375,7 +397,17 @@ export const App: React.FC = () => {
   );
 
   const isDiandraClient = selectedClient?.slug === 'diandra-santos';
-  const skipChecklistForClient = isDiandraClient && !isAdmin;
+  const isFernandaZampri = selectedClient?.slug === 'fernanda-lima';
+  const usesFourFormatRoteiros = isDiandraClient || isFernandaZampri;
+  const skipChecklistForClient = usesFourFormatRoteiros && !isAdmin;
+
+  useEffect(() => {
+    if (isFernandaZampri) {
+      document.title = 'Zampri · Portal Fernanda Lima';
+    } else {
+      document.title = 'Olhar do Criador · Por Lorena Severino';
+    }
+  }, [isFernandaZampri]);
 
   const adScripts = useMemo(
     () => safeScripts.filter((s) => s.category === 'Anúncio'),
@@ -395,11 +427,11 @@ export const App: React.FC = () => {
   const organicScripts = useMemo(
     () =>
       safeScripts.filter((s) =>
-        isDiandraClient
+        usesFourFormatRoteiros
           ? s.category !== 'Anúncio' && s.category !== 'Carrossel' && s.category !== 'YouTube'
           : s.category !== 'Anúncio'
       ),
-    [safeScripts, isDiandraClient]
+    [safeScripts, usesFourFormatRoteiros]
   );
 
   const counts = useMemo(() => {
@@ -447,11 +479,11 @@ export const App: React.FC = () => {
   ]);
 
   const currentAuthorName = useMemo(() => {
-    if (isAdmin) return 'Lorena Severino';
+    if (isAdmin) return adminDisplayName;
     if (activeCollaborator?.display_name) return activeCollaborator.display_name;
     if (selectedClient?.name) return selectedClient.name;
     return session?.user?.email || 'Equipe';
-  }, [isAdmin, activeCollaborator, selectedClient, session?.user?.email]);
+  }, [isAdmin, adminDisplayName, activeCollaborator, selectedClient, session?.user?.email]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -509,7 +541,10 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen w-full flex">
+    <div
+      className="min-h-screen w-full flex"
+      data-theme={isFernandaZampri ? 'zampri' : undefined}
+    >
       <Sidebar
         isAdmin={isAdmin}
         isCollaborator={isCollaborator}
@@ -521,6 +556,11 @@ export const App: React.FC = () => {
           window.localStorage.setItem('olhar_last_client_slug', c.slug);
           const nextUrl = new URL(window.location.href);
           nextUrl.searchParams.set('client', c.slug);
+          if (c.slug === 'fernanda-lima') {
+            nextUrl.searchParams.set('brand', 'zampri');
+          } else {
+            nextUrl.searchParams.delete('brand');
+          }
           window.history.replaceState({}, '', nextUrl.toString());
           if (c.id !== selectedClient?.id) {
             activeLoadSeqRef.current += 1;
@@ -562,18 +602,37 @@ export const App: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 min-w-0 w-full flex flex-col">
         {/* Mobile top bar */}
-        <header className="lg:hidden sticky top-0 z-30 bg-[#293E1D] text-[#FAF6EC] px-4 py-3 flex items-center justify-between shadow-sm">
+        <header
+          className={`lg:hidden sticky top-0 z-30 px-4 py-3 flex items-center justify-between shadow-sm ${
+            isFernandaZampri
+              ? 'bg-[#000114] text-white border-b border-white/10'
+              : 'bg-[#293E1D] text-[#FAF6EC]'
+          }`}
+        >
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             className="p-2 rounded-xl hover:bg-white/10 cursor-pointer"
             aria-label="Abrir menu"
           >
-            <Menu className="w-5 h-5 text-[#D2DF98]" />
+            <Menu
+              className={`w-5 h-5 ${isFernandaZampri ? 'text-[#F59B0A]' : 'text-[#D2DF98]'}`}
+            />
           </button>
           <div className="flex items-center gap-2">
-            <MonsteraPenIcon className="w-5 h-6 text-[#BCC97D]" />
-            <span className="font-editorial text-lg">Olhar do Criador</span>
+            {isFernandaZampri ? (
+              <>
+                <ZampriMark className="w-5 h-5" />
+                <span className="font-bold tracking-tight text-base text-white">
+                  Zampri · Fernanda
+                </span>
+              </>
+            ) : (
+              <>
+                <MonsteraPenIcon className="w-5 h-6 text-[#BCC97D]" />
+                <span className="font-editorial text-lg">Olhar do Criador</span>
+              </>
+            )}
           </div>
           <button
             type="button"
@@ -581,37 +640,61 @@ export const App: React.FC = () => {
             className="relative p-2 rounded-xl hover:bg-white/10 cursor-pointer"
             aria-label="Abrir notificações"
           >
-            <Bell className="w-5 h-5 text-[#D2DF98]" />
+            <Bell
+              className={`w-5 h-5 ${isFernandaZampri ? 'text-[#F59B0A]' : 'text-[#D2DF98]'}`}
+            />
             {counts.unreadNotifications > 0 && (
-              <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#E53935] text-white text-[9.5px] font-bold flex items-center justify-center">
+              <span
+                className={`absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full text-white text-[9.5px] font-bold flex items-center justify-center ${
+                  isFernandaZampri ? 'bg-[#F5400A]' : 'bg-[#E53935]'
+                }`}
+              >
                 {counts.unreadNotifications > 99 ? '99+' : counts.unreadNotifications}
               </span>
             )}
           </button>
         </header>
 
-        <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-7 py-6 sm:py-9">
-          {/* Desktop top-right Notification Bell for Diandra (removed from sidebar list) */}
-          {selectedClient && isDiandraClient && activeSection !== 'lorena_hq' && (
+        <main
+          className={`flex-1 w-full mx-auto px-4 sm:px-7 py-6 sm:py-9 ${
+            isFernandaZampri ? 'max-w-5xl' : 'max-w-4xl'
+          }`}
+        >
+          {/* Desktop top-right Notification Bell */}
+          {selectedClient && usesFourFormatRoteiros && activeSection !== 'lorena_hq' && (
             <div className="hidden lg:flex items-center justify-end mb-4">
               <button
                 type="button"
                 onClick={() => setActiveSection('notifications')}
                 className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
-                  activeSection === 'notifications'
-                    ? 'bg-[#263D1A] text-[#FAF6EC] border-[#263D1A]'
-                    : 'bg-[#FAF6EC]/95 hover:bg-white text-[#263D1A] border-[#D8CEB9]'
+                  isFernandaZampri
+                    ? activeSection === 'notifications'
+                      ? 'bg-[#000114] text-white border-[#000114]'
+                      : 'bg-white hover:bg-[#F9F9F9] text-[#000114] border-[#E4E4E7]'
+                    : activeSection === 'notifications'
+                      ? 'bg-[#263D1A] text-[#FAF6EC] border-[#263D1A]'
+                      : 'bg-[#FAF6EC]/95 hover:bg-white text-[#263D1A] border-[#D8CEB9]'
                 }`}
                 aria-label="Abrir notificações"
               >
                 <Bell
                   className={`w-4 h-4 ${
-                    activeSection === 'notifications' ? 'text-[#C5F04A]' : 'text-[#4A6D38]'
+                    isFernandaZampri
+                      ? activeSection === 'notifications'
+                        ? 'text-[#F59B0A]'
+                        : 'text-[#F5400A]'
+                      : activeSection === 'notifications'
+                        ? 'text-[#C5F04A]'
+                        : 'text-[#4A6D38]'
                   }`}
                 />
                 <span>Notificações</span>
                 {counts.unreadNotifications > 0 && (
-                  <span className="min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#C82829] text-white text-[10px] font-bold inline-flex items-center justify-center">
+                  <span
+                    className={`min-w-[18px] h-[18px] px-1.5 rounded-full text-white text-[10px] font-bold inline-flex items-center justify-center ${
+                      isFernandaZampri ? 'bg-[#F5400A]' : 'bg-[#C82829]'
+                    }`}
+                  >
                     {counts.unreadNotifications > 99 ? '99+' : counts.unreadNotifications}
                   </span>
                 )}
@@ -619,15 +702,21 @@ export const App: React.FC = () => {
             </div>
           )}
 
-          {/* Unified Roteiros 4-format horizontal tabs for Diandra */}
+          {/* Unified Roteiros 4-format horizontal tabs */}
           {selectedClient &&
-            isDiandraClient &&
+            usesFourFormatRoteiros &&
             (activeSection === 'scripts' ||
               activeSection === 'carousels' ||
               activeSection === 'youtube' ||
               activeSection === 'ads') && (
               <div className="max-w-[840px] mx-auto mb-5">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-[#FAF6EC]/95 border border-[#D8CEB9] shadow-2xs">
+                <div
+                  className={`grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl border shadow-2xs ${
+                    isFernandaZampri
+                      ? 'bg-white border-[#E4E4E7]'
+                      : 'bg-[#FAF6EC]/95 border-[#D8CEB9]'
+                  }`}
+                >
                   {(
                     [
                       {
@@ -672,25 +761,45 @@ export const App: React.FC = () => {
                           setActiveSection(tab.id);
                         }}
                         className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                          active
-                            ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
-                            : 'text-[#3D4B33] hover:bg-[#EFEAD9]'
+                          isFernandaZampri
+                            ? active
+                              ? 'bg-[#000114] text-white shadow-xs'
+                              : 'text-[#323232] hover:bg-[#F4F4F6]'
+                            : active
+                              ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
+                              : 'text-[#3D4B33] hover:bg-[#EFEAD9]'
                         }`}
                       >
-                        <span className={active ? 'text-[#C5F04A]' : 'text-[#4A6D38]'}>
+                        <span
+                          className={
+                            isFernandaZampri
+                              ? active
+                                ? 'text-[#F59B0A]'
+                                : 'text-[#F5400A]'
+                              : active
+                                ? 'text-[#C5F04A]'
+                                : 'text-[#4A6D38]'
+                          }
+                        >
                           {tab.icon}
                         </span>
                         <span>{tab.label}</span>
                         {badgeNum > 0 && (
                           <span
                             className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none ${
-                              tab.pending > 0
-                                ? active
-                                  ? 'bg-[#C5F04A] text-[#1A2C12]'
-                                  : 'bg-[#F3E298] text-[#4A3B00]'
-                                : active
-                                  ? 'bg-white/15 text-[#FAF6EC]'
-                                  : 'bg-[#E6EAD2] text-[#3C4A32]'
+                              isFernandaZampri
+                                ? tab.pending > 0
+                                  ? 'bg-[#F5400A] text-white'
+                                  : active
+                                    ? 'bg-white/15 text-white'
+                                    : 'bg-[#F4F4F6] text-[#323232]'
+                                : tab.pending > 0
+                                  ? active
+                                    ? 'bg-[#C5F04A] text-[#1A2C12]'
+                                    : 'bg-[#F3E298] text-[#4A3B00]'
+                                  : active
+                                    ? 'bg-white/15 text-[#FAF6EC]'
+                                    : 'bg-[#E6EAD2] text-[#3C4A32]'
                             }`}
                           >
                             {badgeNum}
@@ -705,9 +814,17 @@ export const App: React.FC = () => {
           {activeSection === 'lorena_hq' && isAdmin ? (
             <LorenaBrandHubSection />
           ) : loadingWorkspace || loadingClientData ? (
-            <div className="py-24 flex flex-col items-center gap-3 text-[#4A6D38]">
+            <div
+              className={`py-24 flex flex-col items-center gap-3 ${
+                isFernandaZampri ? 'text-[#F5400A]' : 'text-[#4A6D38]'
+              }`}
+            >
               <Loader2 className="w-7 h-7 animate-spin" />
-              <span className="text-sm">Carregando seu espaço criativo...</span>
+              <span className="text-sm">
+                {isFernandaZampri
+                  ? 'Carregando portal Zampri...'
+                  : 'Carregando seu espaço criativo...'}
+              </span>
             </div>
           ) : !selectedClient ? (
             <div className="rounded-3xl bg-white border border-[#D4D9C8] p-8 sm:p-10 text-center space-y-5 max-w-xl mx-auto">
@@ -802,6 +919,17 @@ export const App: React.FC = () => {
                       );
                     }}
                   />
+                ) : isFernandaZampri ? (
+                  <ZampriOverviewSection
+                    key={selectedClient.id}
+                    client={selectedClient}
+                    isAdmin={isAdmin}
+                    onSelectSection={(sec) => {
+                      setFocusScriptId(null);
+                      setScriptsInitialTab(undefined);
+                      setActiveSection(sec);
+                    }}
+                  />
                 ) : (
                   <OverviewSection
                     key={selectedClient.id}
@@ -817,6 +945,54 @@ export const App: React.FC = () => {
                     }}
                   />
                 ))}
+
+              {activeSection === 'zampri_positioning' && isFernandaZampri && (
+                <ZampriPositioningSection
+                  key={selectedClient.id}
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                />
+              )}
+
+              {activeSection === 'zampri_launch' && isFernandaZampri && (
+                <ZampriLaunchVslSection
+                  key={selectedClient.id}
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                />
+              )}
+
+              {activeSection === 'zampri_sales' && isFernandaZampri && (
+                <ZampriSalesDirectSection
+                  key={selectedClient.id}
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                />
+              )}
+
+              {activeSection === 'zampri_ads' && isFernandaZampri && (
+                <ZampriAdsPatternsSection
+                  key={selectedClient.id}
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                />
+              )}
+
+              {activeSection === 'zampri_finance' && isFernandaZampri && (
+                <ZampriFinanceSection
+                  key={selectedClient.id}
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                />
+              )}
+
+              {activeSection === 'zampri_improvements' && isFernandaZampri && (
+                <ZampriImprovementsSection
+                  key={selectedClient.id}
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                />
+              )}
 
               {activeSection === 'notifications' && (
                 <NotificationsSection
@@ -840,9 +1016,9 @@ export const App: React.FC = () => {
                     setScriptsInitialTab(target?.status === 'aprovado' ? 'record' : 'list');
                     if (target?.category === 'Anúncio') {
                       setActiveSection('ads');
-                    } else if (isDiandraClient && target?.category === 'Carrossel') {
+                    } else if (usesFourFormatRoteiros && target?.category === 'Carrossel') {
                       setActiveSection('carousels');
-                    } else if (isDiandraClient && target?.category === 'YouTube') {
+                    } else if (usesFourFormatRoteiros && target?.category === 'YouTube') {
                       setActiveSection('youtube');
                     } else {
                       setActiveSection('scripts');
@@ -864,7 +1040,7 @@ export const App: React.FC = () => {
                 />
               )}
 
-              {activeSection === 'checklist' && !isCollaborator && (!isDiandraClient || isAdmin) && (
+              {activeSection === 'checklist' && !isCollaborator && (!usesFourFormatRoteiros || isAdmin) && (
                 <ChecklistSection
                   key={selectedClient.id}
                   client={selectedClient}

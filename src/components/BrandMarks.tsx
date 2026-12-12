@@ -54,3 +54,49 @@ export const TinderMonsteraBadge: React.FC<IconProps> = ({ className = 'w-11 h-1
     <MonsteraPenIcon className="w-[46%] h-[52%] text-[#FAF6EC] absolute translate-y-[9%] drop-shadow-[0_1px_1px_rgba(80,10,14,0.45)]" />
   </div>
 );
+
+/** Official Zampri Brand Identity emblem (Proposta de Identidade Visual v2 — interlocking hexagonal Z links) */
+export const ZampriMark: React.FC<IconProps & { gradient?: boolean }> = ({
+  className = 'w-9 h-9',
+  gradient = true,
+}) => (
+  <svg
+    viewBox="0 0 64 64"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="zampriFlame" x1="8%" y1="88%" x2="92%" y2="10%">
+        <stop offset="0%" stopColor="#C10801" />
+        <stop offset="52%" stopColor="#F5400A" />
+        <stop offset="100%" stopColor="#F59B0A" />
+      </linearGradient>
+    </defs>
+    {/* Upper interlocking chevron link */}
+    <path
+      d="M14 27L24 12H45L32 32"
+      stroke={gradient ? 'url(#zampriFlame)' : 'currentColor'}
+      strokeWidth="6.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    {/* Lower interlocking chevron link */}
+    <path
+      d="M50 37L40 52H19L32 32"
+      stroke={gradient ? 'url(#zampriFlame)' : 'currentColor'}
+      strokeWidth="6.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    {/* Subtle kinetic diagonal bridge */}
+    <path
+      d="M24 38L40 26"
+      stroke={gradient ? 'url(#zampriFlame)' : 'currentColor'}
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      opacity="0.45"
+    />
+  </svg>
+);

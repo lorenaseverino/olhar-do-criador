@@ -132,3 +132,98 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(197, 240, 74, 0.65);
 }
+
+/* ============================================================================
+ * ZAMPRI BRAND IDENTITY THEME (Proposta de Identidade Visual v2)
+ * Primary: Controle #000114 · Foco #C10801 · Impulso #F5400A · Atenção #F59B0A
+ * Neutral: Clareza #F9F9F9 · Neutro #A4A4A4 · Estrutura #646464 · Impacto #323232
+ * Typography: Inter (technical, crisp, high-contrast performance aesthetic)
+ * Scoped strictly to [data-theme="zampri"] so Lorena's clients remain untouched!
+ * ============================================================================ */
+[data-theme='zampri'] {
+  --z-controle: #000114;
+  --z-foco: #c10801;
+  --z-impulso: #f5400a;
+  --z-atencao: #f59b0a;
+  --z-clareza: #f9f9f9;
+  --z-neutro: #a4a4a4;
+  --z-estrutura: #646464;
+  --z-impacto: #323232;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #18181b;
+  background-color: #f4f4f6;
+  background-image:
+    radial-gradient(circle at 88% 4%, rgba(245, 64, 10, 0.08) 0%, transparent 34%),
+    radial-gradient(circle at 14% 92%, rgba(245, 155, 10, 0.06) 0%, transparent 32%),
+    linear-gradient(to right, rgba(0, 1, 20, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 1, 20, 0.028) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
+}
+
+[data-theme='zampri'] .font-editorial {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+[data-theme='zampri'] .font-hand {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f5400a;
+}
+
+[data-theme='zampri'] .font-typewriter {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+/* Override vintage doily / stitched cards into crisp modern Zampri cards */
+[data-theme='zampri'] .lace-card,
+[data-theme='zampri'] .lace-card-sm,
+[data-theme='zampri'] .stitched-patch-card {
+  border: 1px solid #e4e4e7;
+  border-image: none;
+  background: #ffffff;
+  border-radius: 1.25rem;
+  filter: none;
+  box-shadow: 0 4px 20px rgba(0, 1, 20, 0.05);
+}
+
+[data-theme='zampri'] .stitched-patch-card > div {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Hide botanical wax seal in Zampri workspaces */
+[data-theme='zampri'] .lace-card > .absolute.-top-9,
+[data-theme='zampri'] .lace-card-sm > .absolute.-top-9 {
+  display: none;
+}
+
+/* Zampri dark midnight sidebar with fiery kinetic accent */
+.bg-zampri-sidebar {
+  background-color: #000114;
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(245, 64, 10, 0.24) 0%, transparent 45%),
+    radial-gradient(circle at 100% 100%, rgba(193, 8, 1, 0.22) 0%, transparent 48%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 28px 28px, 28px 28px;
+}
+
+/* Zampri luminous auth backdrop */
+.bg-zampri-auth {
+  background-color: #000114;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(245, 64, 10, 0.32) 0%, transparent 42%),
+    radial-gradient(circle at 86% 82%, rgba(245, 155, 10, 0.24) 0%, transparent 44%),
+    radial-gradient(circle at 75% 18%, rgba(193, 8, 1, 0.26) 0%, transparent 38%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: auto, auto, auto, 36px 36px, 36px 36px;
+}
