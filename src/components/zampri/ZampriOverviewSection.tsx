@@ -5,17 +5,13 @@ import {
   Lock,
   Plus,
   ShieldAlert,
+  Sparkles,
   Target,
   TrendingUp,
-  ArrowRight,
-  Calendar,
-  Sparkles,
-  Wallet,
-  Compass,
-  MessageSquare,
 } from 'lucide-react';
 import type { Client, NavSection } from '../../types';
 import { ZampriMark } from '../BrandMarks';
+import zampriCyborgHead from '../../assets/zampri/zampri-cyborg-profile.jpg';
 import {
   INITIAL_ACTION_STEPS,
   INITIAL_BLINDSPOTS,
@@ -37,12 +33,12 @@ export const ZampriOverviewSection: React.FC<ZampriOverviewSectionProps> = ({
 }) => {
   const [steps, setSteps, { syncedCloud }] = useZampriStore<ActionStepItem[]>(
     client.id,
-    'action_steps_v1',
+    'action_steps_v2',
     INITIAL_ACTION_STEPS
   );
   const [blindspots, setBlindspots] = useZampriStore<BlindspotItem[]>(
     client.id,
-    'blindspots_v1',
+    'blindspots_v2',
     INITIAL_BLINDSPOTS
   );
 
@@ -99,37 +95,48 @@ export const ZampriOverviewSection: React.FC<ZampriOverviewSectionProps> = ({
 
   return (
     <div className="space-y-6 max-w-[760px] mx-auto pb-12">
-      {/* Zampri Executive Hero with official dark wave texture */}
+      {/* Zampri Evolution Hero featuring the Cyborg Head */}
       <div className="rounded-2xl zampri-hero-banner text-[#F9F9F9] p-6 sm:p-7 relative overflow-hidden border border-white/15 shadow-[0_18px_42px_rgba(0,1,20,0.34)]">
+        <img
+          src={zampriCyborgHead}
+          alt=""
+          aria-hidden="true"
+          className="hidden sm:block pointer-events-none select-none absolute right-0 top-0 h-full w-[240px] object-cover object-left opacity-60 mix-blend-lighten"
+          style={{
+            maskImage: 'linear-gradient(to left, rgba(0,0,0,0.95) 45%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,0.95) 45%, transparent 100%)',
+          }}
+        />
+
         <div className="relative z-10 flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2 max-w-lg">
+          <div className="space-y-2 max-w-md">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold tracking-wide text-[#F59B0A]">
               <ZampriMark className="w-4 h-4" />
               <span className="lowercase font-bold text-white">zampri</span>
-              <span>· Operação 2027</span>
+              <span>· {client.name}</span>
               {syncedCloud && (
                 <span className="ml-1 px-1.5 py-0.5 rounded bg-[#F59B0A]/20 text-[#F59B0A] text-[10px]">
-                  Salvo na nuvem
+                  Nuvem ativa
                 </span>
               )}
             </div>
             <h1 className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-white leading-tight">
-              Planejamento e metas: {client.name}
+              Evolução e próximos passos
             </h1>
             <p className="text-xs sm:text-sm text-[#E4E4E7] leading-relaxed">
-              Central da operação de posicionamento, Workshop 16/01/2027, comercial no Direct,
-              anúncios, VSL e financeiro.
+              Área única com a evolução da operação e o que cada pessoa precisa fazer agora,
+              sincronizada com as reuniões (segunda 09h e sábado 08h BRT) e com o grupo Funil.
             </p>
           </div>
 
-          <div className="rounded-xl bg-black/35 border border-white/15 px-4 py-3 min-w-[175px]">
+          <div className="rounded-xl bg-black/55 backdrop-blur-xs border border-white/20 px-4 py-3 min-w-[168px]">
             <p className="text-[10px] uppercase tracking-wider text-[#D4D4D8] font-semibold">
-              Progresso do plano
+              Evolução atual
             </p>
             <div className="flex items-baseline gap-2 mt-1">
               <span className="text-3xl font-extrabold text-white">{pctDone}%</span>
               <span className="text-xs text-[#F59B0A] font-semibold">
-                {doneCount}/{steps.length} passos
+                {doneCount}/{steps.length} feitas
               </span>
             </div>
             <div className="mt-2 h-1.5 rounded-full bg-white/15 overflow-hidden">
@@ -144,102 +151,46 @@ export const ZampriOverviewSection: React.FC<ZampriOverviewSectionProps> = ({
           </div>
         </div>
 
-        {/* Clean 2x3 KPI Grid (breathable, zero cramped AI strip) */}
-        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5 pt-5 border-t border-white/12">
-          <div className="rounded-xl bg-black/30 border border-white/12 p-3">
+        {/* Clean 2x2 Operational Snapshot */}
+        <div className="relative z-10 grid grid-cols-2 gap-3 mt-5 pt-5 border-t border-white/15">
+          <div className="rounded-xl bg-black/45 border border-white/12 p-3">
             <p className="text-[10px] uppercase tracking-wider text-[#D4D4D8] font-semibold">
-              Marco contrato
+              Vendas e contrato
             </p>
-            <p className="text-base font-extrabold text-white mt-0.5">4 / 10 vendas</p>
-            <p className="text-[11px] text-[#F59B0A]">Faltam 6 p/ sociedade</p>
+            <p className="text-base font-extrabold text-white mt-0.5">4 / 10 vendas Hubla</p>
+            <p className="text-[11px] text-[#F59B0A]">4 repasses pendentes · faltam 6</p>
           </div>
-          <div className="rounded-xl bg-black/30 border border-white/12 p-3">
+          <div className="rounded-xl bg-black/45 border border-white/12 p-3">
             <p className="text-[10px] uppercase tracking-wider text-[#D4D4D8] font-semibold">
-              Workshop pago
+              Tráfego e VTurb
             </p>
-            <p className="text-base font-extrabold text-white mt-0.5">16/01/2027</p>
-            <p className="text-[11px] text-[#E4E4E7]">Meta: 160+ gestantes</p>
+            <p className="text-base font-extrabold text-white mt-0.5">3 de 11 anúncios venderam</p>
+            <p className="text-[11px] text-[#E4E4E7]">245 plays · CPM médio R$ 43,22</p>
           </div>
-          <div className="rounded-xl bg-black/30 border border-white/12 p-3">
+          <div className="rounded-xl bg-black/45 border border-white/12 p-3">
             <p className="text-[10px] uppercase tracking-wider text-[#D4D4D8] font-semibold">
-              Comercial
+              Próximo lançamento
             </p>
-            <p className="text-base font-extrabold text-white mt-0.5">20 DMs / dia</p>
-            <p className="text-[11px] text-[#E4E4E7]">Curso · Consulta · Grupo</p>
+            <p className="text-base font-extrabold text-white mt-0.5">Workshop 16/01/2027</p>
+            <p className="text-[11px] text-[#E4E4E7]">Gestantes → Mentoria 0 a 3 anos</p>
           </div>
-          <div className="rounded-xl bg-black/30 border border-white/12 p-3">
-            <p className="text-[10px] uppercase tracking-wider text-[#D4D4D8] font-semibold">
-              Meta VSL VTurb
-            </p>
-            <p className="text-base font-extrabold text-white mt-0.5">&gt;70% no 1º min</p>
-            <p className="text-[11px] text-[#F59B0A]">Cortar queda do min 18</p>
-          </div>
-          <div className="col-span-2 rounded-xl bg-black/30 border border-[#F59B0A]/35 p-3 flex items-center justify-between gap-2">
+          <div className="rounded-xl bg-black/45 border border-[#F59B0A]/40 p-3 flex items-center justify-between gap-2">
             <div>
               <p className="text-[10px] uppercase tracking-wider text-[#D4D4D8] font-semibold">
-                Repasses Hubla
+                Agenda fixa (BRT)
               </p>
-              <p className="text-base font-extrabold text-[#F59B0A] mt-0.5">
-                4 vendas pendentes de envio
-              </p>
+              <p className="text-sm font-extrabold text-[#F59B0A] mt-0.5">Seg 09h · Sáb 08h</p>
+              <p className="text-[11px] text-[#E4E4E7]">Grupo Funil sincronizado</p>
             </div>
             <button
               type="button"
               onClick={() => onSelectSection('zampri_finance')}
-              className="px-3 py-1.5 rounded-lg bg-[#F5400A] hover:bg-[#F59B0A] hover:text-[#000114] text-white text-xs font-bold cursor-pointer transition-colors"
+              className="px-2.5 py-1.5 rounded-lg bg-[#F5400A] hover:bg-[#F59B0A] hover:text-[#000114] text-white text-[11px] font-bold cursor-pointer transition-colors shrink-0"
             >
-              Ver financeiro
+              Repasses
             </button>
           </div>
         </div>
-      </div>
-
-      {/* Quick Action Cards (clean 2x2 editorial grid) */}
-      <div className="grid sm:grid-cols-2 gap-3.5">
-        {[
-          {
-            sec: 'zampri_positioning' as NavSection,
-            icon: <Compass className="w-4 h-4 text-[#F5400A]" />,
-            title: 'Posicionamento 2027',
-            desc: 'Mapa de 4 quadrantes com 15 perfis, votação de nomes e manifesto.',
-          },
-          {
-            sec: 'zampri_launch' as NavSection,
-            icon: <Calendar className="w-4 h-4 text-[#F5400A]" />,
-            title: 'Workshop 16/01/2027',
-            desc: 'Cronograma de 4 semanas, orçamento, VSL e sequência de 12 stories.',
-          },
-          {
-            sec: 'zampri_sales' as NavSection,
-            icon: <MessageSquare className="w-4 h-4 text-[#F5400A]" />,
-            title: 'Comercial',
-            desc: 'Atendimento no Direct, planilha CRM, conversão e matrícula.',
-          },
-          {
-            sec: 'zampri_finance' as NavSection,
-            icon: <Wallet className="w-4 h-4 text-[#F5400A]" />,
-            title: 'Financeiro',
-            desc: '4 vendas Hubla pendentes, divisão de lucros e comprovantes.',
-          },
-        ].map((card) => (
-          <button
-            key={card.sec}
-            type="button"
-            onClick={() => onSelectSection(card.sec)}
-            className="text-left rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] hover:border-[#F5400A] p-4 shadow-xs transition-all group cursor-pointer flex flex-col justify-between gap-2.5"
-          >
-            <div className="flex items-center justify-between">
-              <div className="w-8 h-8 rounded-xl bg-[#FFF3EE] flex items-center justify-center">
-                {card.icon}
-              </div>
-              <ArrowRight className="w-4 h-4 text-[#A4A4A4] group-hover:text-[#F5400A] group-hover:translate-x-0.5 transition-all" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-[#000114]">{card.title}</h3>
-              <p className="text-xs text-[#646464] mt-1 leading-relaxed">{card.desc}</p>
-            </div>
-          </button>
-        ))}
       </div>
 
       {/* Actionable Plan & KPIs */}
@@ -254,7 +205,7 @@ export const ZampriOverviewSection: React.FC<ZampriOverviewSectionProps> = ({
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {['Todos', 'Lorena', 'Matheus', 'Fernanda', 'Comercial'].map((owner) => (
+            {['Todos', 'Matheus', 'Lorena', 'Fernanda', 'Editores', 'Comercial'].map((owner) => (
               <button
                 key={owner}
                 type="button"
@@ -304,6 +255,7 @@ export const ZampriOverviewSection: React.FC<ZampriOverviewSectionProps> = ({
               <option value="Lorena">Lorena</option>
               <option value="Matheus">Matheus</option>
               <option value="Fernanda">Fernanda</option>
+              <option value="Editores">Editores</option>
               <option value="Comercial">Comercial</option>
               <option value="Lorena + Matheus">Lorena + Matheus</option>
             </select>

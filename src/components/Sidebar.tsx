@@ -110,7 +110,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     ? [
         {
           id: 'overview',
-          label: 'Planejamento e metas',
+          label: 'Evolução e passos',
           icon: <Target className="w-4 h-4" />,
         },
         {
@@ -130,7 +130,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
         {
           id: 'zampri_ads',
-          label: 'Anúncios',
+          label: 'Anúncios e métricas',
           icon: <BarChart3 className="w-4 h-4" />,
         },
         {
@@ -138,11 +138,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           label: 'Financeiro',
           icon: <Wallet className="w-4 h-4" />,
           badge: '4',
-        },
-        {
-          id: 'zampri_improvements',
-          label: 'Melhorias',
-          icon: <Sparkles className="w-4 h-4" />,
         },
       ]
     : isDiandra
@@ -285,17 +280,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const archiveItems: SidebarNavItem[] = isFernandaZampri
     ? [
-        ...(isAdmin
-          ? [
-              {
-                id: 'checklist' as NavSection,
-                label: 'Entregas da semana',
-                icon: <CheckSquare className="w-4 h-4" />,
-                badge: counts.checklistOpen > 0 ? String(counts.checklistOpen) : undefined,
-                privateOnly: true,
-              },
-            ]
-          : []),
         {
           id: 'scripts',
           label: 'Roteiros',
@@ -303,37 +287,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
           badge: totalRoteirosToApprove > 0 ? String(totalRoteirosToApprove) : undefined,
         },
         {
-          id: 'curations',
-          label: 'Radar editorial',
-          icon: <Compass className="w-4 h-4" />,
-          badge: counts.curations > 0 ? String(counts.curations) : undefined,
-        },
-        {
-          id: 'ideas',
-          label: 'Caixa de ideias',
-          icon: <Lightbulb className="w-4 h-4" />,
-          badge: counts.ideasNew > 0 ? String(counts.ideasNew) : undefined,
-        },
-        {
           id: 'project',
           label: 'Nossos links',
           icon: <FolderOpen className="w-4 h-4" />,
         },
         {
-          id: 'metrics',
-          label: 'Métricas',
-          icon: <BarChart3 className="w-4 h-4" />,
+          id: 'zampri_improvements',
+          label: 'Melhorias',
+          icon: <Sparkles className="w-4 h-4" />,
         },
-        ...(!isCollaborator
-          ? [
-              {
-                id: 'feedbacks' as NavSection,
-                label: 'Feedbacks',
-                icon: <MessageSquareHeart className="w-4 h-4" />,
-                badge: counts.feedbacks > 0 ? String(counts.feedbacks) : undefined,
-              },
-            ]
-          : []),
       ]
     : isDiandra
     ? [
@@ -630,7 +592,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'font-typewriter text-[#A4B05B]/80'
               }`}
             >
-              {isFernandaZampri ? 'Conteúdo e entregas' : 'Arquivo'}
+              {isFernandaZampri ? 'Apoio' : 'Arquivo'}
             </p>
             {archiveItems.map((item) => {
               const isActive =

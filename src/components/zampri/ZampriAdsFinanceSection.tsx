@@ -17,15 +17,19 @@ import {
 } from 'lucide-react';
 import type { Client } from '../../types';
 import {
+  FERNANDA_AD_LINKS,
+  FERNANDA_CP02_SUMMARY,
   INITIAL_ADS_MIRROR,
   INITIAL_FINANCE_ENTRIES,
   INITIAL_IMPROVEMENTS,
   INITIAL_PURCHASE_PATTERNS,
+  INITIAL_VALIDATED_VIDEOS,
   WELCOME_DM_TEMPLATES,
   type AdMirrorRow,
   type FinanceEntry,
   type ImprovementItem,
   type PurchasePatternRow,
+  type ValidatedVideoItem,
 } from './fernandaData';
 import { useZampriStore } from './useZampriStore';
 
@@ -36,12 +40,27 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
   client,
   isAdmin,
 }) => {
-  const [subTab, setSubTab] = useState<'mirror' | 'patterns'>('mirror');
+  const [subTab, setSubTab] = useState<'mirror' | 'validated' | 'patterns'>('mirror');
   const [ads, setAds] = useZampriStore<AdMirrorRow[]>(
     client.id,
     'ads_mirror_rows_v1',
     INITIAL_ADS_MIRROR
   );
+  const [validatedVideos, setValidatedVideos] = useZampriStore<ValidatedVideoItem[]>(
+    client.id,
+    'validated_videos_v1',
+    INITIAL_VALIDATED_VIDEOS
+  );
+  const [showAddValidated, setShowAddValidated] = useState(false);
+  const [newVideo, setNewVideo] = useState({
+    title: '',
+    format: 'Reel' as ValidatedVideoItem['format'],
+    pillar: 'Autópsias da indústria',
+    hook: '',
+    performance: '',
+    whyItWorked: '',
+    sourceDoc: 'Instagram @fernandalimapediatria',
+  });
   const [metaConfig, setMetaConfig] = useZampriStore(client.id, 'meta_api_config_v1', {
     adAccountId: 'act_PENDENTE_MATHEUS',
     utmPattern:
@@ -104,30 +123,40 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
     setShowAddPattern(false);
   };
 
+  const handleAddValidated = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newVideo.title.trim()) return;
+    setValidatedVideos((prev) => [{ id: `val-${Date.now()}`, ...newVideo }, ...prev]);
+    setNewVideo({
+      title: '',
+      format: 'Reel',
+      pillar: 'Autópsias da indústria',
+      hook: '',
+      performance: '',
+      whyItWorked: '',
+      sourceDoc: 'Instagram @fernandalimapediatria',
+    });
+    setShowAddValidated(false);
+  };
+
   return (
     <div className="space-y-6 max-w-[760px] mx-auto pb-12">
       <div className="rounded-2xl zampri-hero-banner text-white p-6 border border-white/15 shadow-[0_16px_38px_rgba(0,1,20,0.3)] space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#F59B0A]">
-              Tráfego pago transparente · Padrão de comportamento
+              Anúncios · Links oficiais · Vídeos validados
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
-              Espelhamento de anúncios e padrão de compras
+              Anúncios e métricas
             </h1>
             <p className="text-xs sm:text-sm text-[#D4D4D8] mt-1">
-              Painel automático para a Fernanda acompanhar os anúncios e resultados sem relatório
-              manual semanal + mapa de dias e horários das compradoras.
+              Links diretos dos criativos, desempenho de campanhas, vídeos orgânicos mais validados
+              e mapa de horários das compradoras em um só lugar.
             </p>
           </div>
-          <span
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${
-              metaConfig.connected
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                : 'bg-[#F59B0A]/20 text-[#F59B0A] border-[#F59B0A]/40'
-            }`}
-          >
-            {metaConfig.connected ? 'Meta API conectada' : 'Espaço pronto p/ Matheus conectar'}
+          <span className="px-3 py-1.5 rounded-xl text-xs font-bold border bg-[#F59B0A]/20 text-[#F59B0A] border-[#F59B0A]/40">
+            {metaConfig.connected ? 'Meta API conectada' : 'Pronto p/ Matheus conectar'}
           </span>
         </div>
 
@@ -138,11 +167,23 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
               subTab === 'mirror'
                 ? 'bg-[#F5400A] text-white'
-                : 'bg-white/8 text-[#D4D4D8] hover:bg-white/15'
+                : 'bg-white/10 text-[#D4D4D8] hover:bg-white/15'
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
-            Espelhamento de anúncios (estilo UTMify)
+            Anúncios e links
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('validated')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              subTab === 'validated'
+                ? 'bg-[#F5400A] text-white'
+                : 'bg-white/10 text-[#D4D4D8] hover:bg-white/15'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            Vídeos mais validados ({validatedVideos.length})
           </button>
           <button
             type="button"
@@ -150,17 +191,95 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
               subTab === 'patterns'
                 ? 'bg-[#F5400A] text-white'
-                : 'bg-white/8 text-[#D4D4D8] hover:bg-white/15'
+                : 'bg-white/10 text-[#D4D4D8] hover:bg-white/15'
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
-            Padrão de compras e horários
+            Padrão de compras
           </button>
         </div>
       </div>
 
       {subTab === 'mirror' && (
         <div className="space-y-5">
+          {/* Official Existing Ad Links (Drive + Docs + ClickUp) */}
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-4">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A]">
+                Acervo ativo · Leva 1 e Leva 2
+              </span>
+              <h2 className="text-base font-extrabold text-[#000114]">
+                Links oficiais dos anúncios já prontos e em gravação
+              </h2>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-2.5">
+              {FERNANDA_AD_LINKS.map((adLk) => (
+                <a
+                  key={adLk.url}
+                  href={adLk.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-xl bg-[#F9F9F9] hover:bg-[#FFF5EB] border border-[#E4E4E7] hover:border-[#F5400A]/50 p-3 flex items-center justify-between gap-2 transition-colors"
+                >
+                  <div>
+                    <p className="text-xs font-extrabold text-[#000114]">{adLk.label}</p>
+                    <p className="text-[11px] text-[#646464]">{adLk.type}</p>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-[#F5400A] shrink-0" />
+                </a>
+              ))}
+            </div>
+
+            {/* Verified CP02 + Leva 1 Data from WhatsApp Funil */}
+            <div className="rounded-xl bg-[#000114] text-white p-4 space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-[#F59B0A]">{FERNANDA_CP02_SUMMARY.period}</span>
+                <span className="text-[11px] text-[#D4D4D8]">
+                  Conta total (25 campanhas): {FERNANDA_CP02_SUMMARY.accountImpressions.toLocaleString('pt-BR')} impr · CPM R$ {FERNANDA_CP02_SUMMARY.accountAvgCpm.toFixed(2)}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-lg bg-white/8 p-2.5">
+                  <p className="text-[10px] text-[#A4A4A4] uppercase">Impressões CP02</p>
+                  <p className="text-base font-extrabold text-white">
+                    {FERNANDA_CP02_SUMMARY.impressions.toLocaleString('pt-BR')}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-white/8 p-2.5">
+                  <p className="text-[10px] text-[#A4A4A4] uppercase">Alcance CP02</p>
+                  <p className="text-base font-extrabold text-white">
+                    {FERNANDA_CP02_SUMMARY.reach.toLocaleString('pt-BR')}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-white/8 p-2.5">
+                  <p className="text-[10px] text-[#A4A4A4] uppercase">CPM médio CP02</p>
+                  <p className="text-base font-extrabold text-[#F59B0A]">
+                    R$ {FERNANDA_CP02_SUMMARY.avgCpm.toFixed(2)}
+                  </p>
+                </div>
+              </div>
+              <p className="text-[#E4E4E7] leading-relaxed">{FERNANDA_CP02_SUMMARY.winnersNote}</p>
+            </div>
+
+            {/* Compliance Alert (Zero Red, pure Zampri warm amber) */}
+            <div className="rounded-xl bg-[#FFF5EB] border border-[#F59B0A]/60 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#7C2D12]">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-[#F5400A] shrink-0 mt-0.5" />
+                <span>{FERNANDA_CP02_SUMMARY.complianceAlertText}</span>
+              </div>
+              <a
+                href={FERNANDA_CP02_SUMMARY.complianceAlertUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#000114] text-[#F59B0A] text-[11px] font-bold shrink-0"
+              >
+                Ver na Biblioteca
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+
           {/* Official Meta API Security Explanation */}
           <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-3">
             <div className="flex items-start gap-3">
@@ -329,6 +448,127 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
                 </tbody>
               </table>
             </div>
+          </div>
+        </div>
+      )}
+
+      {subTab === 'validated' && (
+        <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A]">
+                Acervo validado · @fernandalimapediatria
+              </span>
+              <h2 className="text-base font-extrabold text-[#000114]">
+                Vídeos e carrosséis mais validados (base para novos anúncios e Reels)
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAddValidated((v) => !v)}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#000114] text-white text-xs font-semibold cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5 text-[#F59B0A]" />
+              Adicionar conteúdo
+            </button>
+          </div>
+
+          {showAddValidated && (
+            <form
+              onSubmit={handleAddValidated}
+              className="rounded-xl bg-[#F9F9F9] border border-[#E4E4E7] p-4 grid sm:grid-cols-12 gap-2.5 text-xs"
+            >
+              <input
+                type="text"
+                required
+                placeholder="Título do vídeo ou carrossel"
+                value={newVideo.title}
+                onChange={(e) => setNewVideo({ ...newVideo, title: e.target.value })}
+                className="sm:col-span-6 px-3 py-2 rounded-lg bg-white border border-[#D4D4D8]"
+              />
+              <select
+                value={newVideo.format}
+                onChange={(e) =>
+                  setNewVideo({ ...newVideo, format: e.target.value as ValidatedVideoItem['format'] })
+                }
+                className="sm:col-span-3 px-2.5 py-2 rounded-lg bg-white border border-[#D4D4D8]"
+              >
+                <option value="Reel">Reel</option>
+                <option value="Carrossel">Carrossel</option>
+              </select>
+              <input
+                type="text"
+                placeholder="Pilar editorial"
+                value={newVideo.pillar}
+                onChange={(e) => setNewVideo({ ...newVideo, pillar: e.target.value })}
+                className="sm:col-span-3 px-2.5 py-2 rounded-lg bg-white border border-[#D4D4D8]"
+              />
+              <input
+                type="text"
+                placeholder="Gancho / Hook"
+                value={newVideo.hook}
+                onChange={(e) => setNewVideo({ ...newVideo, hook: e.target.value })}
+                className="sm:col-span-6 px-3 py-2 rounded-lg bg-white border border-[#D4D4D8]"
+              />
+              <input
+                type="text"
+                placeholder="Métrica / resultado (ex: 180k views, 4k salvamentos)"
+                value={newVideo.performance}
+                onChange={(e) => setNewVideo({ ...newVideo, performance: e.target.value })}
+                className="sm:col-span-6 px-3 py-2 rounded-lg bg-white border border-[#D4D4D8]"
+              />
+              <input
+                type="text"
+                placeholder="Por que funcionou?"
+                value={newVideo.whyItWorked}
+                onChange={(e) => setNewVideo({ ...newVideo, whyItWorked: e.target.value })}
+                className="sm:col-span-9 px-3 py-2 rounded-lg bg-white border border-[#D4D4D8]"
+              />
+              <div className="sm:col-span-3 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddValidated(false)}
+                  className="px-3 py-1.5 text-[#646464] cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 rounded-lg bg-[#F5400A] text-white font-semibold cursor-pointer"
+                >
+                  Salvar
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div className="space-y-2.5">
+            {validatedVideos.map((v) => (
+              <div
+                key={v.id}
+                className="rounded-xl bg-[#F9F9F9] border border-[#E4E4E7] p-4 space-y-1.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="px-2 py-0.5 rounded bg-[#000114] text-[#F59B0A] text-[10px] font-bold">
+                      {v.format}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-[#FFF5EB] text-[#D64505] text-[10px] font-bold">
+                      {v.pillar}
+                    </span>
+                    <span className="text-[10.5px] text-[#646464]">{v.sourceDoc}</span>
+                  </div>
+                </div>
+                <p className="text-sm font-extrabold text-[#000114]">{v.title}</p>
+                <p className="text-xs font-semibold text-[#F5400A]">{v.performance}</p>
+                {v.hook && (
+                  <p className="text-xs text-[#323232] italic">Hook: “{v.hook}”</p>
+                )}
+                {v.whyItWorked && (
+                  <p className="text-xs text-[#646464] leading-relaxed">{v.whyItWorked}</p>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       )}

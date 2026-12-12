@@ -43,7 +43,7 @@ create policy "zampri_state_select_owner_or_admin"
   to authenticated
   using (
     (
-      zampri_workspace_state.state_key <> 'blindspots_v1'
+      zampri_workspace_state.state_key not like 'blindspots%'
       and exists (
         select 1 from public.clients c
         where c.id = zampri_workspace_state.client_id
@@ -63,7 +63,7 @@ create policy "zampri_state_insert_owner_or_admin"
   to authenticated
   with check (
     (
-      zampri_workspace_state.state_key <> 'blindspots_v1'
+      zampri_workspace_state.state_key not like 'blindspots%'
       and exists (
         select 1 from public.clients c
         where c.id = zampri_workspace_state.client_id
@@ -83,7 +83,7 @@ create policy "zampri_state_update_owner_or_admin"
   to authenticated
   using (
     (
-      zampri_workspace_state.state_key <> 'blindspots_v1'
+      zampri_workspace_state.state_key not like 'blindspots%'
       and exists (
         select 1 from public.clients c
         where c.id = zampri_workspace_state.client_id
@@ -97,7 +97,7 @@ create policy "zampri_state_update_owner_or_admin"
   )
   with check (
     (
-      zampri_workspace_state.state_key <> 'blindspots_v1'
+      zampri_workspace_state.state_key not like 'blindspots%'
       and exists (
         select 1 from public.clients c
         where c.id = zampri_workspace_state.client_id
@@ -210,6 +210,62 @@ begin
         'https://app.clickup.com/90182538463/docs/2kzmrn6z-5718/2kzmrn6z-478',
         'Guia rápido do significado de cada etapa dentro do ClickUp.',
         5
+      ),
+      (
+        v_fer_id,
+        'Pasta VSL editada (Google Drive)',
+        'Documento',
+        'https://drive.google.com/drive/folders/1QAuoFifL_1ykfYVXbbcMNm_LhjWcbYUm?usp=drive_link',
+        'Pasta oficial da VSL editada fixada no grupo Funil.',
+        6
+      ),
+      (
+        v_fer_id,
+        'Anúncios editados Leva 01 (Google Drive)',
+        'Documento',
+        'https://drive.google.com/drive/folders/1qL_CSWwlvrzM6PgcvIZSoGR7LSPE9gcD?usp=drive_link',
+        'Criativos Ad01 a Ad11 editados e prontos para tráfego.',
+        7
+      ),
+      (
+        v_fer_id,
+        '4 Microleads + Anúncios Leva 02 (Google Drive)',
+        'Documento',
+        'https://drive.google.com/drive/folders/1_n8JKo96Z8hvdbcX8gOl-aTgW7pRtFfs?usp=sharing',
+        'Microleads 1 a 4 e novos anúncios gravados para o relançamento.',
+        8
+      ),
+      (
+        v_fer_id,
+        'Aulas editadas do curso (Google Drive)',
+        'Documento',
+        'https://drive.google.com/drive/folders/1_e-dgLo_yajJ625WhGQor7vc-xJoPrrQ?usp=drive_link',
+        'Aulas editadas prontas para revisão e subida na Hubla.',
+        9
+      ),
+      (
+        v_fer_id,
+        'Plataforma Mamaoca (App)',
+        'Apresentação',
+        'https://mamaoca.lovable.app',
+        'Ferramenta e vitrine do produto Mamaoca.',
+        10
+      ),
+      (
+        v_fer_id,
+        'Sala Google Meet recorrente (Produtos digitais)',
+        'Documento',
+        'https://meet.google.com/xou-odsi-npi',
+        'Sala fixa das reuniões de segunda 09h e sábado 08h (horário de Brasília).',
+        11
+      ),
+      (
+        v_fer_id,
+        'Pasta de depoimentos (Google Drive)',
+        'Documento',
+        'https://drive.google.com/drive/folders/13nYxpBAu1Y5ibx59XaM1bNxJRPUBeG-6?usp=sharing',
+        'Depoimentos de mães e pacientes para provas sociais e anúncios.',
+        12
       );
   end if;
 
@@ -336,14 +392,19 @@ end $do$;
 commit;
 
 -- ============================================================================
--- PASSO PARA TORNAR O MATHEUS ADMIN (rodar depois que ele criar conta no login)
+-- PASSO PARA TORNAR O MATHEUS ADMIN TOTAL DE TODAS AS CLIENTES
 -- ============================================================================
--- 1. Peça para o Matheus criar conta na tela de login com o e-mail dele.
--- 2. Substitua 'EMAIL_DO_MATHEUS@DOMINIO.COM' abaixo e execute no SQL Editor:
+-- 1. No Supabase > Authentication > Users > Add user > Create new user:
+--    cadastre matheus.oliver353@gmail.com (marque Auto Confirm User).
+-- 2. Execute este bloco no SQL Editor (dá acesso Admin total a todas as clientes):
 --
 -- insert into public.admin_users (user_id, email, display_name)
 -- select id, email, 'Matheus'
 -- from auth.users
--- where lower(email) = lower('EMAIL_DO_MATHEUS@DOMINIO.COM')
+-- where lower(email) in (
+--   lower('matheus.oliver353@gmail.com'),
+--   lower('grupozampri@gmail.com'),
+--   lower('gruposzampri@gmail.com')
+-- )
 -- on conflict (user_id) do update set display_name = excluded.display_name;
 -- ============================================================================

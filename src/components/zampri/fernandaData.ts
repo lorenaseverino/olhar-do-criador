@@ -358,10 +358,10 @@ export const INITIAL_BLINDSPOTS: BlindspotItem[] = [
   },
   {
     id: 'bs-2',
-    meetingDate: '14/11/2026',
-    fearTitle: 'Trauma jurídico com imagens (TJSP R$ 5.000) e medo de processos da indústria',
-    evidence: 'Recebeu intimação do TJSP (R$ 5.000) por imagem de menor retirada do Pinterest e citou médico processado em R$ 20.000 por empresa de homeopatia. Ao ativar "Autópsias da indústria", o cuidado jurídico precisa ser impecável.',
-    protectionAction: 'Trava dupla: zero fotos de menores sem licença nos vídeos e carrosséis + nas Autópsias da indústria, ancorar 100% em fatos históricos documentados, estudos publicados e relatórios oficiais (nunca acusação sem prova).',
+    meetingDate: '14/11, 17/11 e 01/12',
+    fearTitle: 'Compliance de imagem: acordo Amanda encerrado, alerta Paula Philipson ativo',
+    evidence: 'O processo judicial da Amanda (@mrs.marraschino) foi encerrado em 01/12 via acordo de R$ 500. Mas em 17/11 a consultora Paula Philipson (@amamentaremdobro) notificou o anúncio id=1837430660845643 pedindo remoção de trecho de vídeo dela. Ela também teme processos maiores da indústria nas Autópsias.',
+    protectionAction: 'Confirmar que o anúncio 1837430660845643 está pausado, proibir clipes de terceiros sem autorização nos anúncios e ancorar as Autópsias da indústria 100% em estudos publicados e documentos históricos.',
     severity: 'critico',
     resolved: false,
   },
@@ -425,7 +425,7 @@ export interface ActionStepItem {
   id: string;
   phase: string;
   title: string;
-  owner: 'Lorena' | 'Matheus' | 'Fernanda' | 'Comercial' | 'Lorena + Matheus';
+  owner: 'Lorena' | 'Matheus' | 'Fernanda' | 'Comercial' | 'Editores' | 'Lorena + Matheus';
   dueDate: string;
   kpi: string;
   done: boolean;
@@ -433,54 +433,81 @@ export interface ActionStepItem {
 
 export const INITIAL_ACTION_STEPS: ActionStepItem[] = [
   {
+    id: 'act-wa-1',
+    phase: 'Urgente (WhatsApp Funil · 12/12)',
+    title: 'Confirmar remoção do anúncio 1837430660845643 (notificação Paula Philipson) e bloquear Reels soltos na Hubla',
+    owner: 'Matheus',
+    dueDate: '13/12/2026',
+    kpi: 'Anúncio pausado + Hubla limpa',
+    done: false,
+  },
+  {
     id: 'act-1',
-    phase: 'Imediato (esta semana)',
-    title: 'Calcular e enviar repasse de comissões das 4 vendas já realizadas + formalizar contrato (meta 10 vendas)',
+    phase: 'Urgente (esta semana)',
+    title: 'Calcular e enviar repasse das 4 vendas Hubla + formalizar contrato (meta 10 vendas para sociedade)',
     owner: 'Lorena + Matheus',
     dueDate: '15/12/2026',
-    kpi: '100% repassado e contrato assinado',
+    kpi: '4 repasses pagos + contrato assinado',
+    done: false,
+  },
+  {
+    id: 'act-wa-2',
+    phase: 'Relançamento Funil (dez/2026)',
+    title: 'Finalizar edição das 4 novas microleads da VSL e restante das aulas do curso (pasta EDITADAS com leve aceleração)',
+    owner: 'Editores',
+    dueDate: '16/12/2026',
+    kpi: '4 microleads + aulas prontas',
+    done: false,
+  },
+  {
+    id: 'act-wa-3',
+    phase: 'Relançamento Funil (dez/2026)',
+    title: 'Subir nova campanha com as 4 microleads + 3 anúncios já gravados usando público mais segmentado',
+    owner: 'Matheus',
+    dueDate: '17/12/2026',
+    kpi: 'Novos dados de play rate no VTurb',
     done: false,
   },
   {
     id: 'act-2',
     phase: 'Imediato (esta semana)',
-    title: 'Escrever carrossel de anúncio baseado nas objeções do orgânico e DMs (redação 100% humana)',
+    title: 'Escrever carrossel de anúncio com objeções do orgânico e DMs (redação 100% humana)',
     owner: 'Lorena',
     dueDate: '17/12/2026',
     kpi: '1 carrossel pronto p/ tráfego pago',
     done: false,
   },
   {
+    id: 'act-wa-4',
+    phase: 'Relançamento Funil (dez/2026)',
+    title: 'Gravar o restante dos anúncios da Leva 2 (já gravou 3 de 12) e aprovar aulas editadas na pasta Drive',
+    owner: 'Fernanda',
+    dueDate: '19/12/2026',
+    kpi: 'Leva 2 gravada + aulas aprovadas',
+    done: false,
+  },
+  {
     id: 'act-3',
     phase: 'Imediato (esta semana)',
-    title: 'Enviar formulário de qualificação de matrícula para as 4 compradoras atuais (Hubla) + travar novo naming',
+    title: 'Enviar formulário de qualificação de matrícula às 4 compradoras da Hubla + escolher novo nome do produto',
     owner: 'Lorena',
     dueDate: '18/12/2026',
-    kpi: '4 respostas VoC coletadas',
+    kpi: '4 respostas coletadas + naming definido',
     done: false,
   },
   {
     id: 'act-4',
-    phase: 'Semana 1 lançamento (14 a 20/12)',
-    title: 'Escrever anúncios do Workshop 16/01, página de ingresso e sequência de stories do grupo de gestantes',
+    phase: 'Workshop 16/01/2027 (Semana 1)',
+    title: 'Escrever anúncios do Workshop 16/01/2027, página de ingresso e alinhar oferta Mentoria PP (12x R$ 250) + Pediatria Pontual (R$ 3.200)',
     owner: 'Lorena',
     dueDate: '20/12/2026',
     kpi: '6 criativos + página + 12 stories',
     done: false,
   },
   {
-    id: 'act-5',
-    phase: 'Semana 2 lançamento (21 a 27/12)',
-    title: 'Gravar anúncios do Workshop 16/01, editar e subir campanhas com UTMs dinâmicas (ad_id)',
-    owner: 'Fernanda',
-    dueDate: '27/12/2026',
-    kpi: 'Campanha aprovada pronta p/ 28/12',
-    done: false,
-  },
-  {
     id: 'act-6',
     phase: 'Captação (28/12 a 15/01)',
-    title: 'Rodar 2 semanas de captação paga + operação comercial 1:1 diária no Direct (meta 20/dia)',
+    title: 'Rodar 2 semanas de captação paga + atendimento diário no Direct (meta 20 conversas por dia)',
     owner: 'Comercial',
     dueDate: '15/01/2027',
     kpi: '150+ gestantes inscritas · 20 DMs/dia',
@@ -489,19 +516,10 @@ export const INITIAL_ACTION_STEPS: ActionStepItem[] = [
   {
     id: 'act-7',
     phase: 'Reescrita VSL (jan/2027)',
-    title: 'Reescrever VSL (Derick Carneiro + 16 palavras) reduzindo para 12 a 16 min e eliminando queda no min 18',
+    title: 'Reescrever VSL (Derick Carneiro + 16 palavras) para 12 a 16 min eliminando queda no min 18',
     owner: 'Lorena',
     dueDate: '12/01/2027',
     kpi: 'Retenção 1º min >70% · pitch min 12',
-    done: false,
-  },
-  {
-    id: 'act-8',
-    phase: 'Dia D (16/01/2027)',
-    title: 'Workshop fechado ao vivo para gestantes (Zoom) + abertura do Grupo longitudinal 0 a 3 anos',
-    owner: 'Fernanda',
-    dueDate: '16/01/2027',
-    kpi: 'Conversão 10 a 15% para o Grupo 0 a 3',
     done: false,
   },
   {
@@ -510,7 +528,16 @@ export const INITIAL_ACTION_STEPS: ActionStepItem[] = [
     title: 'Conectar Meta Marketing API oficial (System User ads_read + Hubla webhook) para espelhamento sem robô',
     owner: 'Matheus',
     dueDate: '05/01/2027',
-    kpi: 'Relatório automático ativo para Fernanda',
+    kpi: 'Espelho de anúncios automático ativo',
+    done: false,
+  },
+  {
+    id: 'act-8',
+    phase: 'Dia D (16/01/2027)',
+    title: 'Workshop fechado ao vivo para gestantes (Zoom) + abertura do Grupo Mentoria 0 a 3 anos',
+    owner: 'Fernanda',
+    dueDate: '16/01/2027',
+    kpi: 'Conversão 10 a 15% para o Grupo 0 a 3',
     done: false,
   },
 ];
@@ -831,6 +858,180 @@ export const MATRICULA_QUESTIONS = [
     block: 'Comportamento de compra',
     question: 'Em qual horário do dia você costuma assistir às aulas ou pesquisar sobre maternidade com mais calma?',
     why: 'Cruza com o painel de Padrão de compras e horários para programar disparos de anúncios e stories.',
+  },
+];
+
+export const FERNANDA_VSL_LINKS = [
+  {
+    label: 'Pasta VSL editada (Drive)',
+    note: 'Link fixado no grupo Funil',
+    url: 'https://drive.google.com/drive/folders/1QAuoFifL_1ykfYVXbbcMNm_LhjWcbYUm?usp=drive_link',
+  },
+  {
+    label: 'Copy da VSL e 4 microleads (Docs)',
+    note: 'Documento VSL Método MAMAR atualizado',
+    url: 'https://docs.google.com/document/d/1UymrB9znAWb9X-hPMip9rzBkEdA48YQzuPvLrbrA2u4/edit?usp=sharing',
+  },
+  {
+    label: 'Pasta 4 microleads e Leva 2 (Drive)',
+    note: 'Microleads 1 a 4 + Bloco final unificado',
+    url: 'https://drive.google.com/drive/folders/1_n8JKo96Z8hvdbcX8gOl-aTgW7pRtFfs?usp=sharing',
+  },
+  {
+    label: 'Plataforma Mamaoca (App)',
+    note: 'Ferramenta e acesso do produto',
+    url: 'https://mamaoca.lovable.app',
+  },
+];
+
+export const FERNANDA_VTURB_SNAPSHOT = {
+  folder: 'VTurb · My Videos > FERNANDA',
+  hublaAccount: 'mamaocaprodutosdigitais@gmail.com',
+  playsVideoOct21: 245,
+  playsVideoOct17: 23,
+  ticketTests: ['12x R$ 19,45 (faixa R$ 188)', '12x R$ 28,76 (faixa R$ 288)', '12x R$ 38,06 (faixa R$ 388)'],
+  diagnosis:
+    'Lead antiga com play rate e retenção baixos no começo e queda forte perto do min 18. Estratégia aprovada no grupo Funil: testar 4 novas microleads com público segmentado e reescrever a VSL para 12 a 16 min.',
+};
+
+export const FERNANDA_AD_LINKS = [
+  {
+    label: 'Anúncios editados Leva 1 (Ad01 a Ad11)',
+    type: 'Google Drive',
+    url: 'https://drive.google.com/drive/folders/1qL_CSWwlvrzM6PgcvIZSoGR7LSPE9gcD?usp=drive_link',
+  },
+  {
+    label: 'Copy dos 23 anúncios (Blocos A, B e C)',
+    type: 'Google Docs',
+    url: 'https://docs.google.com/document/d/1nP9ehdMuV6zf0GSTEwwIlwHTlm3n_Gzx1789Yvn-IC0/edit?usp=sharing',
+  },
+  {
+    label: 'Microleads + anúncios Leva 2 (gravados)',
+    type: 'Google Drive',
+    url: 'https://drive.google.com/drive/folders/1_n8JKo96Z8hvdbcX8gOl-aTgW7pRtFfs?usp=sharing',
+  },
+  {
+    label: 'Anúncios brutos Leva 1 (Ad01 a Ad11)',
+    type: 'Google Drive',
+    url: 'https://drive.google.com/drive/folders/1XH7YKK4zBpKOu7Br9nZqc8MERYzr8Uv2?usp=drive_link',
+  },
+  {
+    label: 'ClickUp · Leva 01 (Ad01 a Ad11)',
+    type: 'ClickUp',
+    url: 'https://app.clickup.com/t/z93epaapc1',
+  },
+  {
+    label: 'ClickUp · Leva 02 (Ad12 a Ad23)',
+    type: 'ClickUp',
+    url: 'https://app.clickup.com/t/z93epadjyv',
+  },
+];
+
+export const FERNANDA_CP02_SUMMARY = {
+  period: 'Campanha CP02 (21/10 a 29/10) + testes Leva 1',
+  impressions: 11299,
+  reach: 6449,
+  avgCpm: 43.22,
+  cpmRange: 'Subiu de R$ 30,31 para R$ 57,77',
+  accountImpressions: 23087,
+  accountReach: 12230,
+  accountAvgCpm: 38.78,
+  winnersNote: '3 de 11 anúncios da Leva 1 geraram vendas (destaques: Ad04, Ad07 e Ad08, que em 16/11 trouxeram +1 venda e 3 leads no Direct).',
+  complianceAlertUrl: 'https://www.facebook.com/ads/library/?id=1837430660845643',
+  complianceAlertText: 'Alerta aberto desde 17/11: Paula Philipson (@amamentaremdobro) pediu remoção de trecho de vídeo dela no anúncio 1837430660845643.',
+};
+
+export interface ValidatedVideoItem {
+  id: string;
+  title: string;
+  format: 'Reel' | 'Carrossel';
+  pillar: string;
+  hook: string;
+  performance: string;
+  whyItWorked: string;
+  sourceDoc: string;
+}
+
+export const INITIAL_VALIDATED_VIDEOS: ValidatedVideoItem[] = [
+  {
+    id: 'val-1',
+    title: 'Essa mão não deveria estar ali (Breast crawl e hora de ouro)',
+    format: 'Reel',
+    pillar: 'Biologia mamífera',
+    hook: 'Esse tipo de intervenção humana acaba com o contato mãe e filho!',
+    performance: 'Base validada da VSL e anúncios · comentários "gabaritei" e pedidos de consulta',
+    whyItWorked: 'Cena visual forte de intervenção na sala de parto + contraste com o instinto do recém-nascido (Uppsala e Cochrane).',
+    sourceDoc: 'Conteúdos Validados Fernanda',
+  },
+  {
+    id: 'val-2',
+    title: 'Maria Montessori se revira no túmulo',
+    format: 'Reel',
+    pillar: 'Autópsias da indústria',
+    hook: 'Maria Montessori se revira no túmulo toda vez que uma arquiteta faz um quarto montessoriano desse jeito.',
+    performance: 'Alto compartilhamento e salvamento · marco de autoridade antissistema',
+    whyItWorked: 'Ataca o quarto "instagramável" do Pinterest e devolve os 4 princípios originais (simplicidade, ordem, previsibilidade e função).',
+    sourceDoc: 'Conteúdos Validados Fernanda',
+  },
+  {
+    id: 'val-3',
+    title: 'Primeiro vídeo do laboratório (marco de 100 mil views)',
+    format: 'Reel',
+    pillar: 'Biologia e desenvolvimento',
+    hook: 'Abertura direta de quebra de padrão validada em laboratório',
+    performance: '100.000+ visualizações (primeiro marco de escala citado em 13/11)',
+    whyItWorked: 'Validou o formato de tela dividida com ritmo dinâmico, tese única e zero cara de aula engessada.',
+    sourceDoc: 'Reunião 13/11/2026',
+  },
+  {
+    id: 'val-4',
+    title: 'A embalagem da fórmula e o boicote de 1974 (Nestlé)',
+    format: 'Reel',
+    pillar: 'Autópsias da indústria',
+    hook: 'A verdade é que a embalagem que você vê hoje é o resultado da morte de milhares de crianças.',
+    performance: 'Campeão de engajamento e raiva inteligente · modelo de toda a linha Autópsias',
+    whyItWorked: 'Mistério no supermercado (nenhuma lata tem foto de bebê) + prova histórica documentada sem atacar a mãe que usa fórmula.',
+    sourceDoc: 'Conteúdos Validados Fernanda',
+  },
+  {
+    id: 'val-5',
+    title: 'Toda mãe deveria fazer homeschooling com o seu filho',
+    format: 'Reel',
+    pillar: 'Cultura e desenvolvimento',
+    hook: 'Toda mãe deveria fazer homeschooling com o seu filho.',
+    performance: 'Altíssimo volume de comentários e debates orgânicos',
+    whyItWorked: 'Hook polêmico em 2 momentos: prende pela provocação e vira mostrando que vida prática em casa prepara o cérebro para a escola.',
+    sourceDoc: 'Conteúdos Validados Fernanda',
+  },
+  {
+    id: 'val-6',
+    title: 'Baby Box da Finlândia (caixa de papelão)',
+    format: 'Reel',
+    pillar: 'Lado B do berço',
+    hook: 'Por que bebês na Finlândia dormem dentro de uma caixa de papelão enviada pelo governo?',
+    performance: 'Alto alcance fora da bolha · validou a série Lado B do berço',
+    whyItWorked: 'Curiosidade cultural imediata que desmonta o consumo excessivo de enxoval sem dar palestrinha.',
+    sourceDoc: 'Conteúdos Validados Fernanda',
+  },
+  {
+    id: 'val-7',
+    title: 'Parem de torturar bebês com Tummy Time',
+    format: 'Carrossel',
+    pillar: 'Autópsias da indústria',
+    hook: 'Parem de torturar o seu bebê com Tummy Time.',
+    performance: 'Carrossel campeão de salvamentos e envios entre mães',
+    whyItWorked: 'Alivia a culpa materna explicando a história pós anos 90 (Back to Sleep + bebê-conforto) e Emmi Pikler.',
+    sourceDoc: 'Carrossel validado (Feed)',
+  },
+  {
+    id: 'val-8',
+    title: 'Sono do bebê? Esteja preparada (Holt 1894 e Vale do Silício)',
+    format: 'Carrossel',
+    pillar: 'Autópsias da indústria',
+    hook: 'Mães exaustas não dão prazer (Holt, 1894): a origem militar do treinamento de sono.',
+    performance: 'Altíssimo compartilhamento entre mães pressionadas a treinar o sono',
+    whyItWorked: 'Expõe a raiz industrial de 1894 e desmonta promessas milagrosas com firmeza e acolhimento.',
+    sourceDoc: 'Conteúdos Validados Fernanda',
   },
 ];
 
