@@ -145,7 +145,7 @@ begin
     'Zampri · Operação 2027',
     'Posicionamento 2027, Workshop 16/01, comercial 1:1, tráfego e Mamaoca',
     'fernandalimapediatra@gmail.com',
-    'ZAMPRI-FER27',
+    'FERPROSPERA27',
     'Bem-vinda ao portal Zampri da operação Fernanda Lima 2027. Aqui concentramos o mapa de 4 quadrantes, naming, Workshop de 16/01, comercial 1:1, espelhamento de anúncios e financeiro.',
     'ativo'
   )
@@ -154,6 +154,10 @@ begin
     handle = excluded.handle,
     project_name = excluded.project_name,
     subtitle = excluded.subtitle,
+    invite_code = case
+      when public.clients.user_id is null then excluded.invite_code
+      else public.clients.invite_code
+    end,
     welcome_note = excluded.welcome_note,
     updated_at = now()
   returning id into v_fer_id;
