@@ -290,6 +290,7 @@ export interface IdeaBoxItem {
 }
 
 export type NavSection =
+  | 'lorena_hq'
   | 'overview'
   | 'notifications'
   | 'metrics'

@@ -45,6 +45,7 @@ import { ScriptsSection, type ScriptsViewTab } from './components/ScriptsSection
 import { FeedbacksSection } from './components/FeedbacksSection';
 import { IdeaBoxSection } from './components/IdeaBoxSection';
 import { ReferencesSection } from './components/ReferencesSection';
+import { LorenaBrandHubSection } from './components/LorenaBrandHubSection';
 import { ChangePasswordModal, NewClientModal } from './components/Modals';
 import { MonsteraPenIcon } from './components/BrandMarks';
 
@@ -591,7 +592,7 @@ export const App: React.FC = () => {
 
         <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-7 py-6 sm:py-9">
           {/* Desktop top-right Notification Bell for Diandra (removed from sidebar list) */}
-          {selectedClient && isDiandraClient && (
+          {selectedClient && isDiandraClient && activeSection !== 'lorena_hq' && (
             <div className="hidden lg:flex items-center justify-end mb-4">
               <button
                 type="button"
@@ -701,7 +702,9 @@ export const App: React.FC = () => {
                 </div>
               </div>
             )}
-          {loadingWorkspace || loadingClientData ? (
+          {activeSection === 'lorena_hq' && isAdmin ? (
+            <LorenaBrandHubSection />
+          ) : loadingWorkspace || loadingClientData ? (
             <div className="py-24 flex flex-col items-center gap-3 text-[#4A6D38]">
               <Loader2 className="w-7 h-7 animate-spin" />
               <span className="text-sm">Carregando seu espaço criativo...</span>
