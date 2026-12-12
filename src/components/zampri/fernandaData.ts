@@ -26,7 +26,7 @@ export const QUADRANT_PLAYERS: QuadrantPlayer[] = [
     y: 88,
     category: 'target',
     quadrant: 'Q1',
-    note: 'Clínica pediátrica 0–3 anos + biologia evolutiva + autópsias ácidas da indústria + série Lado B do berço + esteira na Mamaoca.',
+    note: 'Clínica pediátrica 0 a 3 anos + biologia evolutiva + autópsias ácidas da indústria + série Lado B do berço + esteira na Mamaoca.',
   },
   {
     id: 'fernanda-2026',
@@ -48,7 +48,7 @@ export const QUADRANT_PLAYERS: QuadrantPlayer[] = [
     y: 72,
     category: 'pediatra',
     quadrant: 'Q1',
-    note: 'Pediatria integral e ativismo cultural amplo em formato lo-fi. Não opera autópsias comerciais nem esteira prática 0–3 anos.',
+    note: 'Pediatria integral e ativismo cultural amplo em formato lo-fi. Não opera autópsias comerciais nem esteira prática 0 a 3 anos.',
   },
   {
     id: 'kelly-oliveira',
@@ -59,7 +59,7 @@ export const QUADRANT_PLAYERS: QuadrantPlayer[] = [
     y: 67,
     category: 'pediatra',
     quadrant: 'Q1',
-    note: 'Tela dividida em pautas quentes e catálogo amplo de cursos 0–6 anos. Mais próxima da cartilha institucional de mídia.',
+    note: 'Tela dividida em pautas quentes e catálogo amplo de cursos 0 a 6 anos. Mais próxima da cartilha institucional de mídia.',
   },
   {
     id: 'ana-escobar',
@@ -120,7 +120,7 @@ export const QUADRANT_PLAYERS: QuadrantPlayer[] = [
     id: 'eliana-dias',
     name: 'Eliana Dias',
     handle: '@elianadiassonoinfantil',
-    followers: 'Sono 0–36m · app',
+    followers: 'Sono 0 a 36m · app',
     x: 12,
     y: 39,
     category: 'sono',
@@ -169,7 +169,7 @@ export const QUADRANT_PLAYERS: QuadrantPlayer[] = [
     y: 45,
     category: 'amamentacao',
     quadrant: 'Q4',
-    note: 'Forte em fisiologia da amamentação e desmame gentil, sem atuação clínica pediátrica 0–3 anos.',
+    note: 'Forte em fisiologia da amamentação e desmame gentil, sem atuação clínica pediátrica 0 a 3 anos.',
   },
   {
     id: 'maya-eigenmann',
@@ -293,7 +293,7 @@ export const NAMING_LAB = {
     {
       id: 'be-1',
       name: 'Programa especialista no seu filho (0 a 3 anos)',
-      timeframe: 'Ciclos trimestrais · 0–3 anos',
+      timeframe: 'Ciclos trimestrais · 0 a 3 anos',
       subtitle: 'Acompanhamento pediátrico longitudinal com Hot Seat quinzenal na submarca Mamaoca',
       recommended: true,
     },
@@ -379,7 +379,7 @@ export const INITIAL_BLINDSPOTS: BlindspotItem[] = [
     meetingDate: '07/11 e 07/12',
     fearTitle: 'Desconforto ético com VSL longa e promessas exageradas',
     evidence: 'Vetou chamar vídeo de 30 min de "apresentação de 3 minutos" e insistiu em 07/12 que mães com privação de sono abandonam no minuto 18.',
-    protectionAction: 'Reescrever VSL curta (12–16 min, pitch aos 10–12 min, Derick Carneiro + 16 palavras) E rodar teste A/B paralelo com página escrita direta, respeitando 100% a ética clínica dela.',
+    protectionAction: 'Reescrever VSL curta (12 a 16 min, pitch aos 10 a 12 min, Derick Carneiro + 16 palavras) E rodar teste A/B paralelo com página escrita direta, respeitando 100% a ética clínica dela.',
     severity: 'alto',
     resolved: false,
   },
@@ -461,7 +461,7 @@ export const INITIAL_ACTION_STEPS: ActionStepItem[] = [
   },
   {
     id: 'act-4',
-    phase: 'Semana 1 lançamento (14–20/12)',
+    phase: 'Semana 1 lançamento (14 a 20/12)',
     title: 'Escrever anúncios do Workshop 16/01, página de ingresso e sequência de stories do grupo de gestantes',
     owner: 'Lorena',
     dueDate: '20/12/2026',
@@ -470,7 +470,7 @@ export const INITIAL_ACTION_STEPS: ActionStepItem[] = [
   },
   {
     id: 'act-5',
-    phase: 'Semana 2 lançamento (21–27/12)',
+    phase: 'Semana 2 lançamento (21 a 27/12)',
     title: 'Gravar anúncios do Workshop 16/01, editar e subir campanhas com UTMs dinâmicas (ad_id)',
     owner: 'Fernanda',
     dueDate: '27/12/2026',
@@ -479,7 +479,7 @@ export const INITIAL_ACTION_STEPS: ActionStepItem[] = [
   },
   {
     id: 'act-6',
-    phase: 'Captação (28/12–15/01)',
+    phase: 'Captação (28/12 a 15/01)',
     title: 'Rodar 2 semanas de captação paga + operação comercial 1:1 diária no Direct (meta 20/dia)',
     owner: 'Comercial',
     dueDate: '15/01/2027',
@@ -489,7 +489,7 @@ export const INITIAL_ACTION_STEPS: ActionStepItem[] = [
   {
     id: 'act-7',
     phase: 'Reescrita VSL (jan/2027)',
-    title: 'Reescrever VSL (Derick Carneiro + 16 palavras) reduzindo para 12–16 min e eliminando queda no min 18',
+    title: 'Reescrever VSL (Derick Carneiro + 16 palavras) reduzindo para 12 a 16 min e eliminando queda no min 18',
     owner: 'Lorena',
     dueDate: '12/01/2027',
     kpi: 'Retenção 1º min >70% · pitch min 12',
@@ -501,7 +501,7 @@ export const INITIAL_ACTION_STEPS: ActionStepItem[] = [
     title: 'Workshop fechado ao vivo para gestantes (Zoom) + abertura do Grupo longitudinal 0 a 3 anos',
     owner: 'Fernanda',
     dueDate: '16/01/2027',
-    kpi: 'Conversão 10–15% para o Grupo 0–3',
+    kpi: 'Conversão 10 a 15% para o Grupo 0 a 3',
     done: false,
   },
   {
@@ -541,7 +541,7 @@ export const STORIES_GESTANTES_SEQUENCE: StoryFrame[] = [
   {
     frame: 3,
     stage: 'Conflito cotidiano (dor latente)',
-    format: 'Vídeo curto falando (15–20s, tom de conversa)',
+    format: 'Vídeo curto falando (15 a 20s, tom de conversa)',
     visualNote: 'Fernanda olhando para a câmera em tom de conversa de bastidor, sem parecer roteiro decorado.',
     copy: 'Essa gestante já comprou dois cursos de pré-natal, contratou consultora, seguiu vinte perfis no Instagram... e chegou no oitavo mês com mais medo do que quando descobriu a gravidez.',
   },
@@ -571,11 +571,11 @@ export const STORIES_GESTANTES_SEQUENCE: StoryFrame[] = [
     stage: 'Bastidor da virada (por que o grupo nasceu)',
     format: 'Vídeo falando (20s)',
     visualNote: 'Tom honesto: explicando o limite físico da agenda individual e a ideia de acompanhar gestantes juntas.',
-    copy: 'Minha agenda individual em Florianópolis bateu no teto. E eu percebi que, quando acompanho gestantes desde a barriga e vou subindo junto com elas trimestre por trimestre — gestação, recém-nascido, introdução alimentar, um ano — os bebês quase não chegam em crise.',
+    copy: 'Minha agenda individual em Florianópolis bateu no teto. E eu percebi que, quando acompanho gestantes desde a barriga e vou subindo junto com elas trimestre por trimestre: gestação, recém-nascido, introdução alimentar, um ano: os bebês quase não chegam em crise.',
   },
   {
     frame: 8,
-    stage: 'Revelação da solução (Grupo longitudinal 0–3)',
+    stage: 'Revelação da solução (Grupo longitudinal 0 a 3)',
     format: 'Card visual limpo + áudio ou texto em tópicos curtos',
     visualNote: 'Listar apenas 3 pilares claros sem cara de panfleto.',
     copy: 'Por isso, em janeiro vamos abrir a primeira turma piloto do nosso acompanhamento longitudinal em grupo para gestantes (da barriga aos primeiros anos), com encontros ao vivo quinzenais em formato de Hot Seat materno comigo.',
@@ -598,8 +598,8 @@ export const STORIES_GESTANTES_SEQUENCE: StoryFrame[] = [
     frame: 11,
     stage: 'Qualificação (para quem é e para quem não é)',
     format: 'Texto limpo sobre foto de bastidor',
-    visualNote: 'Deixar claro o critério sem elitismo — atraindo quem quer critério científico.',
-    copy: 'Essa turma e essa aula são para gestantes (1ª ou 2ª viagem) que querem ciência sem patrocínio da indústria e autonomia para se defender na maternidade — não para quem busca fórmula mágica ou treino de sono.',
+    visualNote: 'Deixar claro o critério sem elitismo: atraindo quem quer critério científico.',
+    copy: 'Essa turma e essa aula são para gestantes (1ª ou 2ª viagem) que querem ciência sem patrocínio da indústria e autonomia para se defender na maternidade: não para quem busca fórmula mágica ou treino de sono.',
   },
   {
     frame: 12,
@@ -616,7 +616,7 @@ export interface DirectLead {
   name: string;
   handle: string;
   origin: 'Novo seguidor' | 'Comentário orgânico' | 'Respondeu story' | 'Compradora curso' | 'Lead Workshop';
-  targetProduct: 'Curso amamentação (R$ 188)' | 'Consulta online / Express (R$ 800)' | 'Grupo de gestantes (0–3 anos)' | 'Workshop 16/01';
+  targetProduct: 'Curso amamentação (R$ 188)' | 'Consulta online / Express (R$ 800)' | 'Grupo de gestantes (0 a 3 anos)' | 'Workshop 16/01';
   contacted: boolean;
   replied: boolean;
   converted: boolean;
@@ -657,7 +657,7 @@ export const INITIAL_DIRECT_LEADS: DirectLead[] = [
     name: 'Camila R.',
     handle: '@camilarocha',
     origin: 'Respondeu story',
-    targetProduct: 'Grupo de gestantes (0–3 anos)',
+    targetProduct: 'Grupo de gestantes (0 a 3 anos)',
     contacted: true,
     replied: true,
     converted: false,
@@ -683,7 +683,7 @@ export const INITIAL_DIRECT_LEADS: DirectLead[] = [
     name: 'Elisa Tomasi',
     handle: '@elisatomasi',
     origin: 'Compradora curso',
-    targetProduct: 'Grupo de gestantes (0–3 anos)',
+    targetProduct: 'Grupo de gestantes (0 a 3 anos)',
     contacted: true,
     replied: true,
     converted: false,
@@ -704,7 +704,7 @@ export interface DirectFlowTemplate {
 export const INITIAL_DIRECT_FLOWS: DirectFlowTemplate[] = [
   {
     id: 'flow-mamar',
-    productLabel: 'Venda 1:1 — Curso de amamentação (ex-MAMAR · R$ 188)',
+    productLabel: 'Venda 1:1: Curso de amamentação (ex-MAMAR · R$ 188)',
     trigger: 'Comentou em Reel de amamentação, respondeu enquete ou seguiu estando grávida',
     approvalStatus: 'pendente',
     fernandaNote: '',
@@ -719,7 +719,7 @@ export const INITIAL_DIRECT_FLOWS: DirectFlowTemplate[] = [
       },
       {
         stepName: '3. Ponte + oferta leve',
-        message: 'Faz todo sentido sentir isso — quase toda mãe chega na maternidade cheia de técnica de boneco e na hora H ninguém ensina a ler o bebê vivo. A Fernanda montou um preparo enxuto focado exatamente nos primeiros minutos, horas e dias (com a plataforma Mamaoca e o Botão vermelho da primeira semana para emergências de madrugada) por R$ 188. Quer que eu te mande o link para dar uma olhada sem compromisso?',
+        message: 'Faz todo sentido sentir isso: quase toda mãe chega na maternidade cheia de técnica de boneco e na hora H ninguém ensina a ler o bebê vivo. A Fernanda montou um preparo enxuto focado exatamente nos primeiros minutos, horas e dias (com a plataforma Mamaoca e o Botão vermelho da primeira semana para emergências de madrugada) por R$ 188. Quer que eu te mande o link para dar uma olhada sem compromisso?',
       },
       {
         stepName: '4. Follow-up ético (48h depois)',
@@ -729,7 +729,7 @@ export const INITIAL_DIRECT_FLOWS: DirectFlowTemplate[] = [
   },
   {
     id: 'flow-consulta',
-    productLabel: 'Venda 1:1 — Consulta online / Express (R$ 800)',
+    productLabel: 'Venda 1:1: Consulta online / Express (R$ 800)',
     trigger: 'Perguntou sobre atendimento, mora fora de Floripa ou tem dor clínica imediata',
     approvalStatus: 'pendente',
     fernandaNote: '',
@@ -750,18 +750,18 @@ export const INITIAL_DIRECT_FLOWS: DirectFlowTemplate[] = [
   },
   {
     id: 'flow-grupo',
-    productLabel: 'Venda 1:1 — Workshop 16/01 e Grupo de gestantes (0 a 3 anos)',
+    productLabel: 'Venda 1:1: Workshop 16/01 e Grupo de gestantes (0 a 3 anos)',
     trigger: 'Respondeu "GESTANTE" no story ou já comprou o curso de amamentação na Hubla',
     approvalStatus: 'pendente',
     fernandaNote: '',
     steps: [
       {
         stepName: '1. Acolhimento + qualificação de semanas',
-        message: 'Oi, [Nome]! Que alegria receber tua mensagem! Você está de quantas semanas agora — é primeira ou segunda viagem?',
+        message: 'Oi, [Nome]! Que alegria receber tua mensagem! Você está de quantas semanas agora: é primeira ou segunda viagem?',
       },
       {
         stepName: '2. Convite para a aula fechada 16/01',
-        message: 'Que momento perfeito! No sábado dia 16 de janeiro, a Fernanda vai dar uma aula fechada ao vivo no Zoom só para gestantes sobre "As primeiras 48 horas que definem a amamentação" — e lá dentro vai abrir as primeiras vagas da turma piloto do Grupo de acompanhamento longitudinal (da gestação aos primeiros anos, com Hot Seat quinzenal ao vivo com ela).',
+        message: 'Que momento perfeito! No sábado dia 16 de janeiro, a Fernanda vai dar uma aula fechada ao vivo no Zoom só para gestantes sobre "As primeiras 48 horas que definem a amamentação", e lá dentro vai abrir as primeiras vagas da turma piloto do Grupo de acompanhamento longitudinal (da gestação aos primeiros anos, com Hot Seat quinzenal ao vivo com ela).',
       },
       {
         stepName: '3. Envio de inscrição + lista prioritária',
@@ -822,9 +822,9 @@ export const MATRICULA_QUESTIONS = [
   },
   {
     order: 9,
-    block: 'Qualificação de back-end (Grupo 0–3)',
+    block: 'Qualificação de back-end (Grupo 0 a 3)',
     question: 'Se a Fernanda abrisse um grupo fechado de acompanhamento da gestação até os primeiros anos (com encontros quinzenais ao vivo para tirar dúvidas de amamentação, sono, alimentação e febre), você teria interesse em saber antes?',
-    why: 'Levanta a mão para o Grupo longitudinal 0–3 anos direto no onboarding!',
+    why: 'Levanta a mão para o Grupo longitudinal 0 a 3 anos direto no onboarding!',
   },
   {
     order: 10,
@@ -907,7 +907,7 @@ export interface PurchasePatternRow {
   id: string;
   date: string;
   weekday: 'Seg' | 'Ter' | 'Qua' | 'Qui' | 'Sex' | 'Sáb' | 'Dom';
-  hourSlot: 'Madrugada (00h–06h)' | 'Manhã (06h–12h)' | 'Tarde (12h–18h)' | 'Noite (18h–24h)';
+  hourSlot: 'Madrugada (00h às 06h)' | 'Manhã (06h às 12h)' | 'Tarde (12h às 18h)' | 'Noite (18h às 24h)';
   product: string;
   amount: number;
   profile: string;
@@ -919,7 +919,7 @@ export const INITIAL_PURCHASE_PATTERNS: PurchasePatternRow[] = [
     id: 'pp-1',
     date: '2026-10-22',
     weekday: 'Qui',
-    hourSlot: 'Manhã (06h–12h)',
+    hourSlot: 'Manhã (06h às 12h)',
     product: 'Curso amamentação (Hubla)',
     amount: 188,
     profile: 'Gestante (alto consumo · 85%+)',
@@ -929,7 +929,7 @@ export const INITIAL_PURCHASE_PATTERNS: PurchasePatternRow[] = [
     id: 'pp-2',
     date: '2026-10-25',
     weekday: 'Dom',
-    hourSlot: 'Noite (18h–24h)',
+    hourSlot: 'Noite (18h às 24h)',
     product: 'Curso amamentação (Hubla)',
     amount: 188,
     profile: 'Gestante 2ª viagem',
@@ -939,7 +939,7 @@ export const INITIAL_PURCHASE_PATTERNS: PurchasePatternRow[] = [
     id: 'pp-3',
     date: '2026-11-01',
     weekday: 'Dom',
-    hourSlot: 'Tarde (12h–18h)',
+    hourSlot: 'Tarde (12h às 18h)',
     product: 'Curso amamentação (Hubla)',
     amount: 188,
     profile: 'Gestante (Elisa Tomasi)',
@@ -949,7 +949,7 @@ export const INITIAL_PURCHASE_PATTERNS: PurchasePatternRow[] = [
     id: 'pp-4',
     date: '2026-11-08',
     weekday: 'Dom',
-    hourSlot: 'Noite (18h–24h)',
+    hourSlot: 'Noite (18h às 24h)',
     product: 'Curso amamentação (Hubla)',
     amount: 188,
     profile: 'Gestante 3º trimestre',
@@ -1048,7 +1048,7 @@ export const INITIAL_IMPROVEMENTS: ImprovementItem[] = [
   },
   {
     id: 'imp-2',
-    title: 'Testar página de vendas escrita curta em paralelo à nova VSL (12–16 min)',
+    title: 'Testar página de vendas escrita curta em paralelo à nova VSL (12 a 16 min)',
     category: 'Tráfego e VSL',
     impact: 'alto',
     status: 'aprovado',
@@ -1092,7 +1092,7 @@ export const WELCOME_DM_TEMPLATES = [
     id: 'w-3',
     title: 'Gatilho Story-Reply-to-DM oficial (sequência de stories)',
     channel: 'ManyChat · Resposta ao Story 12 com "GESTANTE"',
-    text: 'Oi, [Nome]! Que bom receber tua mensagem sobre o encontro das gestantes! No sábado 16/01 a Fernanda vai dar a aula fechada sobre as primeiras 48 horas da amamentação e apresentar o Grupo longitudinal 0–3 anos. De quantas semanas você está hoje?',
+    text: 'Oi, [Nome]! Que bom receber tua mensagem sobre o encontro das gestantes! No sábado 16/01 a Fernanda vai dar a aula fechada sobre as primeiras 48 horas da amamentação e apresentar o Grupo longitudinal 0 a 3 anos. De quantas semanas você está hoje?',
   },
 ];
 
@@ -1101,16 +1101,16 @@ export const VSL_REWRITE_BLUEPRINT = {
     currentLength: '30 a 38 minutos',
     dropOffMinute: 'Minuto 18 (queda brusca no VTurb)',
     firstMinuteRetention: '45% a 65% (meta: >70%)',
-    pitchConversion: '45% de quem chega ao pitch (prova que a oferta converte — o gargalo é o tamanho até o pitch!)',
+    pitchConversion: '45% de quem chega ao pitch (prova que a oferta converte: o gargalo é o tamanho até o pitch!)',
     targetLength: '12 a 16 minutos com pitch entre os minutos 10 e 12',
   },
   oneBelief16Words:
-    'A chave para amamentar sem dor e sem fórmula é ler o instinto do bebê nas primeiras 48 horas, não forçar técnicas de boneco — e só o método fisiológico da Fernanda ensina isso na prática.',
+    'A chave para amamentar sem dor e sem fórmula é ler o instinto do bebê nas primeiras 48 horas, não forçar técnicas de boneco, e só o método fisiológico da Fernanda ensina isso na prática.',
   derickTriad: [
     {
       step: '1. Mecanismo do problema (por que tudo falhou antes)',
       title: 'Armadilha da pega de boneco e intervenção precoce',
-      copyDirection: 'Mostra a mão com luva empurrando a nuca do recém-nascido. Cursos tradicionais treinam a mãe em boneco imóvel; quando o bebê vivo vira a cabeça e dá bicadas (Efeito Pica-Pau), a mãe acha que ele está brigando e força a boca — gerando dor, fissura e fórmula.',
+      copyDirection: 'Mostra a mão com luva empurrando a nuca do recém-nascido. Cursos tradicionais treinam a mãe em boneco imóvel; quando o bebê vivo vira a cabeça e dá bicadas (Efeito Pica-Pau), a mãe acha que ele está brigando e força a boca: gerando dor, fissura e fórmula.',
     },
     {
       step: '2. Mecanismo da função (o que a biologia exige fazer)',
@@ -1125,17 +1125,17 @@ export const VSL_REWRITE_BLUEPRINT = {
   ],
   threeSalesStructure: [
     {
-      sale: 'Venda 1 · Venda do conteúdo (0:00 – 2:30)',
+      sale: 'Venda 1 · Venda do conteúdo (0:00, 2:30)',
       goal: 'Subir retenção do 1º minuto para >70% usando pergunta paradoxal + nome chiclete',
       elements: 'Abrir com cena concreta da mão na nuca ("Essa mão não deveria estar aí") + pergunta paradoxal ("Por que mães que fizeram 3 cursos de amamentação saem da maternidade com o peito sangrando enquanto bebês nascem sabendo mamar?") + nome chiclete ("Efeito Pica-Pau" e "Pega de boneco").',
     },
     {
-      sale: 'Venda 2 · Venda da esperança (2:30 – 9:30)',
+      sale: 'Venda 2 · Venda da esperança (2:30, 9:30)',
       goal: 'Instalar a Uma Única Crença (Evaldo Albuquerque) antes do minuto 10 (cortando 15 min de gordura!)',
       elements: 'História relâmpago da Fernanda (SUS 4 por hora → consultório no chão → caso Juliana e Ana Júlia em 90s) + prova da Dra. Robyn Thompson + dados clínicos (>80% aleitamento exclusivo) + apresentação da Tríade do Mecanismo sem virar aula acadêmica.',
     },
     {
-      sale: 'Venda 3 · Venda do valor e impulso (9:30 – 14:30)',
+      sale: 'Venda 3 · Venda do valor e impulso (9:30, 14:30)',
       goal: 'Fazer o pitch antes do ponto histórico de queda (min 18) com clareza absoluta',
       elements: 'Apresentar o novo nome com prazo (7 dias / 48 horas) + mostrar a Mamaoca por dentro em 45s + quebrar 3 objeções rápidas (cesárea agendada, 2ª viagem, pouco tempo) + preço R$ 188 + garantia legal de 7 dias + CTA direto para o checkout.',
     },
@@ -1146,7 +1146,7 @@ export const VSL_REWRITE_BLUEPRINT = {
     '3. Como eu sei que funciona? → 13 anos de pediatria, 1ª especialização em amamentação (UNIFIL), 1.000+ bebês exclusivos, >80% aos 6 meses e pesquisa da Dra. Robyn Thompson.',
     '4. O que está me impedindo hoje? → Overdose de regras contraditórias, intervenções hospitalares precoces e cursos que tratam bebê como peça de encaixe.',
     '5. Quem ou o que é o culpado? → A indústria e os manuais mecânicos de linha de montagem que infantilizam a mãe (nunca a mãe exausta).',
-    '6. Por que agora? → Porque 90% das fissuras e do desmame precoce nascem nas primeiras 48 horas — quando você já está exausta demais para pesquisar.',
+    '6. Por que agora? → Porque 90% das fissuras e do desmame precoce nascem nas primeiras 48 horas: quando você já está exausta demais para pesquisar.',
     '7. Por que confiar na Fernanda? → Tirou o jaleco, recusou patrocínio da Nestlé/Danone e não vende promessa mágica.',
     '8. Como funciona na prática? → Aulas curtas divididas em Minutos, Horas e Dias + app Mamaoca com Botão vermelho para emergências de madrugada.',
     '9. Como eu começo? → Inscrição imediata de R$ 188 (12x) com acesso na hora na Hubla + Mamaoca + grupo de mães.',
@@ -1156,7 +1156,7 @@ export const VSL_REWRITE_BLUEPRINT = {
 
 export interface WorkshopTask {
   id: string;
-  week: 'Semana 1 · Escrita (14/12 a 20/12)' | 'Semana 2 · Gravação e setup (21/12 a 27/12)' | 'Semanas 3–4 · Captação paga (28/12 a 15/01)' | 'Dia D e pós-evento (16/01 a 21/01)';
+  week: 'Semana 1 · Escrita (14/12 a 20/12)' | 'Semana 2 · Gravação e setup (21/12 a 27/12)' | 'Semanas 3 a 4 · Captação paga (28/12 a 15/01)' | 'Dia D e pós-evento (16/01 a 21/01)';
   title: string;
   owner: 'Lorena' | 'Matheus' | 'Fernanda' | 'Comercial';
   dueDate: string;
@@ -1177,7 +1177,7 @@ export const INITIAL_WORKSHOP_PLAN = {
     {
       id: 'ws-1',
       week: 'Semana 1 · Escrita (14/12 a 20/12)',
-      title: 'Fechar tema, promessa do ingresso simbólico (R$ 29–47) e oferta do Grupo de gestantes (0–3 anos)',
+      title: 'Fechar tema, promessa do ingresso simbólico (R$ 29 a 47) e oferta do Grupo de gestantes (0 a 3 anos)',
       owner: 'Lorena',
       dueDate: '15/12',
       done: false,
@@ -1224,7 +1224,7 @@ export const INITIAL_WORKSHOP_PLAN = {
     },
     {
       id: 'ws-7',
-      week: 'Semanas 3–4 · Captação paga (28/12 a 15/01)',
+      week: 'Semanas 3 a 4 · Captação paga (28/12 a 15/01)',
       title: 'Ligar tráfego pago (2 semanas cheias) otimizando por custo por gestante inscrita',
       owner: 'Matheus',
       dueDate: '28/12',
@@ -1232,7 +1232,7 @@ export const INITIAL_WORKSHOP_PLAN = {
     },
     {
       id: 'ws-8',
-      week: 'Semanas 3–4 · Captação paga (28/12 a 15/01)',
+      week: 'Semanas 3 a 4 · Captação paga (28/12 a 15/01)',
       title: 'Publicar sequência de 12 stories + 2 Reels de Autópsia da indústria convidando para 16/01',
       owner: 'Fernanda',
       dueDate: '06/01',
@@ -1240,7 +1240,7 @@ export const INITIAL_WORKSHOP_PLAN = {
     },
     {
       id: 'ws-9',
-      week: 'Semanas 3–4 · Captação paga (28/12 a 15/01)',
+      week: 'Semanas 3 a 4 · Captação paga (28/12 a 15/01)',
       title: 'Abordar no 1:1 (Direct + WhatsApp) todas as inscritas e leads que responderam GESTANTE',
       owner: 'Comercial',
       dueDate: '15/01',
@@ -1249,7 +1249,7 @@ export const INITIAL_WORKSHOP_PLAN = {
     {
       id: 'ws-10',
       week: 'Dia D e pós-evento (16/01 a 21/01)',
-      title: 'Conduzir Workshop ao vivo no Zoom (sábado 16/01 · 10h) + abrir vagas do Grupo 0–3 com condição de presentes',
+      title: 'Conduzir Workshop ao vivo no Zoom (sábado 16/01 · 10h) + abrir vagas do Grupo 0 a 3 com condição de presentes',
       owner: 'Fernanda',
       dueDate: '16/01',
       done: false,
@@ -1281,4 +1281,4 @@ Os primeiros três anos constroem a fundação de uma vida inteira. Ninguém dev
 
 Menos mão, mais olhar. Menos boneco, mais bebê de carne e osso. Menos protocolo, mais fisiologia.
 
-Bem-vindos à Mamaoca. Filhos mandam, pais obedecem — é hora de virar especialista no seu filho.`;
+Bem-vindos à Mamaoca. Filhos mandam, pais obedecem: é hora de virar especialista no seu filho.`;

@@ -120,29 +120,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
         {
           id: 'zampri_launch',
-          label: 'Workshop 16/01 e VSL',
+          label: 'Workshop 16/01/2027',
           icon: <Rocket className="w-4 h-4" />,
-          badge: '16/01',
         },
         {
           id: 'zampri_sales',
-          label: 'Comercial 1:1 e Direct',
+          label: 'Comercial',
           icon: <MessageSquare className="w-4 h-4" />,
         },
         {
           id: 'zampri_ads',
-          label: 'Anúncios e compras',
+          label: 'Anúncios',
           icon: <BarChart3 className="w-4 h-4" />,
         },
         {
           id: 'zampri_finance',
-          label: 'Financeiro e repasses',
+          label: 'Financeiro',
           icon: <Wallet className="w-4 h-4" />,
           badge: '4',
         },
         {
           id: 'zampri_improvements',
-          label: 'Melhorias e boas-vindas',
+          label: 'Melhorias',
           icon: <Sparkles className="w-4 h-4" />,
         },
       ]
@@ -299,7 +298,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           : []),
         {
           id: 'scripts',
-          label: 'Roteiros e anúncios',
+          label: 'Roteiros',
           icon: <FileText className="w-4 h-4" />,
           badge: totalRoteirosToApprove > 0 ? String(totalRoteirosToApprove) : undefined,
         },
@@ -322,7 +321,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
         {
           id: 'metrics',
-          label: 'Métricas orgânicas',
+          label: 'Métricas',
           icon: <BarChart3 className="w-4 h-4" />,
         },
         ...(!isCollaborator
@@ -371,10 +370,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <>
               <ZampriMark className="w-9 h-9 shrink-0" />
               <div>
-                <div className="text-[20px] font-extrabold tracking-tight leading-tight text-white">
-                  Zampri
+                <div className="text-[22px] font-extrabold tracking-tight leading-none text-white lowercase">
+                  zampri
                 </div>
-                <div className="text-[9px] tracking-[0.18em] uppercase text-[#F59B0A] font-semibold mt-0.5">
+                <div className="text-[9px] tracking-[0.18em] uppercase text-[#F59B0A] font-semibold mt-1">
                   Estratégia · Conteúdo · Tráfego
                 </div>
               </div>
@@ -577,7 +576,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 >
                   {item.icon}
                 </span>
-                <span className="truncate">{item.label}</span>
+                <span className={isFernandaZampri ? 'whitespace-nowrap' : 'truncate'}>
+                  {item.label}
+                </span>
               </span>
               {(item.badge || item.privateOnly) && (
                 <span className="inline-flex items-center gap-1 shrink-0">
@@ -668,7 +669,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     >
                       {item.icon}
                     </span>
-                    <span className="truncate">{item.label}</span>
+                    <span className={isFernandaZampri ? 'whitespace-nowrap' : 'truncate'}>
+                  {item.label}
+                </span>
                   </span>
                   {(item.badge || item.privateOnly) && (
                     <span className="inline-flex items-center gap-1 shrink-0">
@@ -751,7 +754,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={onSignOut}
-            className="flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs text-[#E6EBD9] hover:bg-red-500/20 hover:text-red-200 transition-colors cursor-pointer"
+            className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs text-[#E6EBD9] transition-colors cursor-pointer ${
+              isFernandaZampri
+                ? 'hover:bg-[#F5400A]/25 hover:text-[#F59B0A]'
+                : 'hover:bg-red-500/20 hover:text-red-200'
+            }`}
           >
             <LogOut className="w-3.5 h-3.5" />
             Sair

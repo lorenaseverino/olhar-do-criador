@@ -75,7 +75,7 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
     const byProduct = [
       'Curso amamentação (R$ 188)',
       'Consulta online / Express (R$ 800)',
-      'Grupo de gestantes (0–3 anos)',
+      'Grupo de gestantes (0 a 3 anos)',
       'Workshop 16/01',
     ].map((prod) => {
       const subset = leads.filter((l) => l.targetProduct === prod);
@@ -122,7 +122,7 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
     }
     if (stats.replied > 0 && stats.convFromReplied < 25) {
       recs.push(
-        'Gargalo no fechamento após resposta: introduzir áudio curto de acolhimento + convite para o Workshop 16/01 (degrau de baixo atrito antes do Grupo 0–3).'
+        'Gargalo no fechamento após resposta: introduzir áudio curto de acolhimento + convite para o Workshop 16/01 (degrau de baixo atrito antes do Grupo 0 a 3).'
       );
     } else if (stats.converted > 0) {
       recs.push(
@@ -199,9 +199,9 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
   ).join('\n');
 
   return (
-    <div className="space-y-6 max-w-[980px] mx-auto pb-12">
+    <div className="space-y-6 max-w-[760px] mx-auto pb-12">
       {/* Header */}
-      <div className="rounded-2xl bg-[#000114] text-white p-6 border border-white/10 space-y-4">
+      <div className="rounded-2xl zampri-hero-banner text-white p-6 border border-white/15 shadow-[0_16px_38px_rgba(0,1,20,0.3)] space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#F59B0A]">
@@ -263,14 +263,14 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
         <div className="space-y-5">
           {/* Top KPI Row */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div className="rounded-2xl bg-white border border-[#E4E4E7] p-4">
+            <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-4">
               <p className="text-[10.5px] font-bold uppercase text-[#646464]">Chamados no Direct</p>
               <p className="text-2xl font-extrabold text-[#000114] mt-1">{stats.contacted}</p>
               <p className="text-[11px] text-[#646464] mt-0.5">
                 Hoje: {stats.todayCount} / meta {dailyGoal}
               </p>
             </div>
-            <div className="rounded-2xl bg-white border border-[#E4E4E7] p-4">
+            <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-4">
               <p className="text-[10.5px] font-bold uppercase text-[#646464]">Responderam</p>
               <p className="text-2xl font-extrabold text-[#F59B0A] mt-1">
                 {stats.replied}{' '}
@@ -278,7 +278,7 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
               </p>
               <p className="text-[11px] text-[#646464] mt-0.5">Meta saudável: ≥ 35%</p>
             </div>
-            <div className="rounded-2xl bg-white border border-[#E4E4E7] p-4">
+            <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-4">
               <p className="text-[10.5px] font-bold uppercase text-[#646464]">Converteram</p>
               <p className="text-2xl font-extrabold text-[#F5400A] mt-1">
                 {stats.converted}{' '}
@@ -299,7 +299,7 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
 
           {/* Conversion Chart + Actionable Plan */}
           <div className="grid lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-7 rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-4">
+            <div className="lg:col-span-7 rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-4">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A]">
                   Gráfico automático de taxa de conversão
@@ -404,7 +404,7 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
           </div>
 
           {/* Interactive CRM Spreadsheet */}
-          <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-4">
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-base font-extrabold text-[#000114]">
@@ -423,13 +423,13 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
                   <option value="Todos">Todos os produtos</option>
                   <option value="Curso amamentação (R$ 188)">Curso amamentação</option>
                   <option value="Consulta online / Express (R$ 800)">Consulta online</option>
-                  <option value="Grupo de gestantes (0–3 anos)">Grupo de gestantes</option>
+                  <option value="Grupo de gestantes (0 a 3 anos)">Grupo de gestantes</option>
                   <option value="Workshop 16/01">Workshop 16/01</option>
                 </select>
                 <button
                   type="button"
                   onClick={() => setShowAddLead((v) => !v)}
-                  className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-[#F5400A] hover:bg-[#C10801] text-white text-xs font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-[#F5400A] hover:bg-[#D63606] text-white text-xs font-semibold cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Registrar abordagem
@@ -482,7 +482,7 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
                 >
                   <option value="Curso amamentação (R$ 188)">Curso amamentação (R$ 188)</option>
                   <option value="Consulta online / Express (R$ 800)">Consulta online / Express (R$ 800)</option>
-                  <option value="Grupo de gestantes (0–3 anos)">Grupo de gestantes (0–3 anos)</option>
+                  <option value="Grupo de gestantes (0 a 3 anos)">Grupo de gestantes (0 a 3 anos)</option>
                   <option value="Workshop 16/01">Workshop 16/01</option>
                 </select>
                 <input
@@ -571,13 +571,13 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
                         />
                       </td>
                       <td className="py-3 px-2 text-right font-bold text-[#000114]">
-                        {lead.converted ? `R$ ${lead.value}` : '—'}
+                        {lead.converted ? `R$ ${lead.value}` : ', '}
                       </td>
                       <td className="py-3 pl-2 text-right">
                         <button
                           type="button"
                           onClick={() => deleteLead(lead.id)}
-                          className="p-1 text-[#A4A4A4] hover:text-[#C10801] cursor-pointer"
+                          className="p-1 text-[#A4A4A4] hover:text-[#F5400A] cursor-pointer"
                           title="Remover linha"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -598,7 +598,7 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
           {flows.map((flow) => (
             <div
               key={flow.id}
-              className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-4 shadow-xs"
+              className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-4 shadow-xs"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -686,7 +686,7 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
 
       {/* TAB 3: QUALIFICATION FORM FOR BUYERS */}
       {tab === 'matricula' && (
-        <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 sm:p-6 space-y-4">
+        <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A]">

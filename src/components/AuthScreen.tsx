@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabase';
 import { MonsteraPenIcon, ZampriMark } from './BrandMarks';
 import { LaceCard } from './StationeryUI';
 import asteriscoSvg from '../assets/brand/asterisco.svg';
+import zampriCyborgProfile from '../assets/zampri/zampri-cyborg-profile.jpg';
+import zampriCyborgStanding from '../assets/zampri/zampri-cyborg.png';
 
 interface AuthScreenProps {
   onAuthenticated: () => void;
@@ -126,62 +128,77 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
     return (
       <div
         data-theme="zampri"
-        className="min-h-screen bg-zampri-auth flex items-center justify-center p-4 sm:p-8"
+        className="relative min-h-screen bg-zampri-auth flex items-center justify-center p-4 sm:p-8 overflow-hidden"
       >
-        <div className="w-full max-w-[860px] my-6 rounded-3xl overflow-hidden border border-white/12 shadow-[0_24px_80px_rgba(0,1,20,0.65)] grid md:grid-cols-12">
-          {/* Left Zampri dark brand column */}
-          <div className="md:col-span-6 bg-[#000114]/92 text-white p-7 sm:p-9 flex flex-col justify-between gap-7 border-b md:border-b-0 md:border-r border-white/10">
-            <div className="space-y-5">
-              <div className="flex items-center gap-3.5">
-                <ZampriMark className="w-11 h-11 shrink-0" />
+        {/* Prominent standing cyborg on right side of login viewport */}
+        <img
+          src={zampriCyborgStanding}
+          alt=""
+          aria-hidden="true"
+          className="hidden xl:block fixed right-6 bottom-0 h-[82vh] max-h-[700px] w-auto object-contain pointer-events-none select-none drop-shadow-[0_18px_40px_rgba(0,1,20,0.45)]"
+        />
+
+        <div className="relative z-10 w-full max-w-[780px] my-6 rounded-3xl overflow-hidden border border-white/25 shadow-[0_24px_80px_rgba(0,1,20,0.42)] grid md:grid-cols-12">
+          {/* Left Zampri dark brand column with iconic cyborg silhouette */}
+          <div
+            className="md:col-span-6 relative bg-[#000114] text-white p-7 sm:p-8 flex flex-col justify-between gap-7 border-b md:border-b-0 md:border-r border-white/10 overflow-hidden"
+            style={{
+              backgroundImage: `linear-gradient(155deg, rgba(0, 1, 20, 0.92) 0%, rgba(0, 1, 20, 0.72) 55%, rgba(245, 64, 10, 0.35) 100%), url(${zampriCyborgProfile})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'right center',
+            }}
+          >
+            <div className="relative z-10 space-y-5">
+              <div className="flex items-center gap-3">
+                <ZampriMark className="w-10 h-10 shrink-0" gradient={false} />
                 <div>
-                  <span className="block text-2xl font-extrabold tracking-tight leading-none text-white">
-                    Zampri
+                  <span className="block text-[26px] font-extrabold tracking-tight leading-none text-white lowercase">
+                    zampri
                   </span>
-                  <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#F59B0A] mt-1.5">
+                  <span className="block text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[#F59B0A] mt-1">
                     Estratégia · Tráfego · Posicionamento
                   </span>
                 </div>
               </div>
 
               <div className="space-y-2.5 pt-1">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/8 border border-white/12 text-[10.5px] font-semibold text-[#F59B0A]">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10.5px] font-semibold text-[#F59B0A]">
                   Olhar do Criador · Edição Zampri
                 </span>
-                <h1 className="text-2xl sm:text-[26px] font-extrabold tracking-tight leading-tight text-white">
-                  Portal estratégico e comercial da operação
+                <h1 className="text-2xl font-extrabold tracking-tight leading-tight text-white">
+                  Portal da operação Fernanda Lima
                 </h1>
-                <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#D4D4D8]">
-                  Posicionamento 2027, roteiros, sala de guerra de lançamentos, comercial 1:1 no
-                  Direct, espelhamento de anúncios e transparência financeira em um só lugar.
+                <p className="text-xs sm:text-[13px] leading-relaxed text-[#E4E4E7]">
+                  Posicionamento 2027, roteiros, Workshop 16/01/2027, comercial, anúncios e
+                  financeiro em um só lugar.
                 </p>
               </div>
 
-              <div className="space-y-2.5 pt-1">
-                <div className="flex items-center gap-2.5 text-xs text-[#E4E4E7]">
-                  <CheckCircle2 className="w-4 h-4 text-[#F5400A] shrink-0" />
-                  <span>Espaço privado com salvamento automático na nuvem</span>
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center gap-2.5 text-xs text-[#F4F4F5]">
+                  <CheckCircle2 className="w-4 h-4 text-[#F59B0A] shrink-0" />
+                  <span>Espaço privado com salvamento na nuvem</span>
                 </div>
-                <div className="flex items-center gap-2.5 text-xs text-[#E4E4E7]">
-                  <CheckCircle2 className="w-4 h-4 text-[#F5400A] shrink-0" />
-                  <span>Aprovação de roteiros, fluxos de Direct e stories</span>
+                <div className="flex items-center gap-2.5 text-xs text-[#F4F4F5]">
+                  <CheckCircle2 className="w-4 h-4 text-[#F59B0A] shrink-0" />
+                  <span>Aprovação de roteiros, fluxos e stories</span>
                 </div>
-                <div className="flex items-center gap-2.5 text-xs text-[#E4E4E7]">
-                  <CheckCircle2 className="w-4 h-4 text-[#F5400A] shrink-0" />
-                  <span>Painel conjunto entre criadora e sócios Zampri</span>
+                <div className="flex items-center gap-2.5 text-xs text-[#F4F4F5]">
+                  <CheckCircle2 className="w-4 h-4 text-[#F59B0A] shrink-0" />
+                  <span>Painel conjunto entre criadora e sócios</span>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-[#A4A4A4]">
+            <div className="relative z-10 pt-4 border-t border-white/15 flex items-center justify-between text-[11px] text-[#D4D4D8]">
               <span>@fernandalimapediatria</span>
-              <span className="text-[#F59B0A] font-semibold">Ciclo 2026–2027</span>
+              <span className="text-[#F59B0A] font-semibold">Ciclo 2026 / 2027</span>
             </div>
           </div>
 
           {/* Right light high-contrast login column */}
-          <div className="md:col-span-6 bg-[#F9F9F9] p-7 sm:p-9 flex flex-col justify-center">
-            <div className="flex p-1 rounded-xl bg-[#EAEAEF] mb-5">
+          <div className="md:col-span-6 bg-[#FFFFFF] p-7 sm:p-8 flex flex-col justify-center">
+            <div className="flex p-1 rounded-xl bg-[#F4F4F6] mb-5">
               <button
                 type="button"
                 onClick={() => {
@@ -215,7 +232,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
             </div>
 
             <h2 className="text-xl font-extrabold tracking-tight text-[#000114] mb-4">
-              {mode === 'login' ? 'Entre no portal Zampri' : 'Ative seu código de convite'}
+              {mode === 'login' ? 'Entre no portal zampri' : 'Ative seu código de convite'}
             </h2>
 
             <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -237,7 +254,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="voce@email.com"
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-[#D4D4D8] text-sm text-[#000114] placeholder:text-[#A4A4A4] focus:outline-none focus:ring-2 focus:ring-[#F5400A]/25 focus:border-[#F5400A]"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E4E4E7] text-sm text-[#000114] placeholder:text-[#A4A4A4] focus:outline-none focus:ring-2 focus:ring-[#F5400A]/25 focus:border-[#F5400A]"
                   />
                 </div>
               </div>
@@ -260,7 +277,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-[#D4D4D8] text-sm text-[#000114] placeholder:text-[#A4A4A4] focus:outline-none focus:ring-2 focus:ring-[#F5400A]/25 focus:border-[#F5400A]"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E4E4E7] text-sm text-[#000114] placeholder:text-[#A4A4A4] focus:outline-none focus:ring-2 focus:ring-[#F5400A]/25 focus:border-[#F5400A]"
                   />
                 </div>
               </div>
@@ -283,20 +300,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                       value={inviteCode}
                       onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
                       placeholder="ZAMPRI-FER27"
-                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-[#D4D4D8] text-sm font-mono uppercase text-[#000114] placeholder:text-[#A4A4A4] focus:outline-none focus:ring-2 focus:ring-[#F5400A]/25 focus:border-[#F5400A]"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E4E4E7] text-sm font-mono uppercase text-[#000114] placeholder:text-[#A4A4A4] focus:outline-none focus:ring-2 focus:ring-[#F5400A]/25 focus:border-[#F5400A]"
                     />
                   </div>
                 </div>
               )}
 
               {error && (
-                <div className="p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B]">
+                <div className="p-3 rounded-xl bg-[#FFF4E8] border border-[#F59B0A] text-xs text-[#7C2D12]">
                   {error}
                 </div>
               )}
 
               {info && (
-                <div className="p-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#78350F]">
+                <div className="p-3 rounded-xl bg-[#FFFBEB] border border-[#F59B0A] text-xs text-[#78350F]">
                   {info}
                 </div>
               )}
@@ -304,7 +321,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-1 py-3 px-4 rounded-xl bg-[#F5400A] hover:bg-[#C10801] disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
+                className="w-full mt-1 py-3 px-4 rounded-xl bg-[#F5400A] hover:bg-[#D63606] disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
               >
                 {loading ? (
                   <>
@@ -313,7 +330,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                   </>
                 ) : (
                   <>
-                    {mode === 'login' ? 'Entrar no portal Zampri' : 'Ativar meu acesso'}
+                    {mode === 'login' ? 'Entrar no portal' : 'Ativar meu acesso'}
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}

@@ -62,7 +62,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
   const weeks: WorkshopTask['week'][] = [
     'Semana 1 · Escrita (14/12 a 20/12)',
     'Semana 2 · Gravação e setup (21/12 a 27/12)',
-    'Semanas 3–4 · Captação paga (28/12 a 15/01)',
+    'Semanas 3 a 4 · Captação paga (28/12 a 15/01)',
     'Dia D e pós-evento (16/01 a 21/01)',
   ];
 
@@ -106,9 +106,9 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
   };
 
   return (
-    <div className="space-y-6 max-w-[980px] mx-auto pb-12">
+    <div className="space-y-6 max-w-[760px] mx-auto pb-12">
       {/* Header */}
-      <div className="rounded-2xl bg-[#000114] text-white p-6 border border-white/10 space-y-4">
+      <div className="rounded-2xl zampri-hero-banner text-white p-6 border border-white/15 shadow-[0_16px_38px_rgba(0,1,20,0.3)] space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#F59B0A]">
@@ -156,7 +156,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
       {tab === 'workshop' && (
         <div className="space-y-5">
           {/* Editable Strategy & Budget Parameters */}
-          <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-4">
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A]">
@@ -236,7 +236,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
               </div>
               <div className="rounded-xl bg-[#F9F9F9] border border-[#E4E4E7] p-3">
                 <label className="block text-[10px] font-bold uppercase text-[#646464]">
-                  Ticket Grupo 0–3 (R$)
+                  Ticket Grupo 0 a 3 (R$)
                 </label>
                 <input
                   type="number"
@@ -271,13 +271,13 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
               </div>
               <div className="rounded-xl bg-[#FFF3EE] border border-[#F5400A]/30 p-3.5">
                 <p className="text-[10px] uppercase text-[#9A2506] font-semibold">Receita ingressos</p>
-                <p className="text-xl font-extrabold text-[#C10801] mt-0.5">
+                <p className="text-xl font-extrabold text-[#D64505] mt-0.5">
                   R$ {ticketRevenue.toLocaleString('pt-BR')}
                 </p>
                 <p className="text-[11px] text-[#7C2D12]">Ajuda a zerar o tráfego</p>
               </div>
               <div className="rounded-xl bg-[#FFF3EE] border border-[#F5400A]/30 p-3.5">
-                <p className="text-[10px] uppercase text-[#9A2506] font-semibold">Receita Grupo 0–3</p>
+                <p className="text-[10px] uppercase text-[#9A2506] font-semibold">Receita Grupo 0 a 3</p>
                 <p className="text-xl font-extrabold text-[#000114] mt-0.5">
                   R$ {groupRevenue.toLocaleString('pt-BR')}
                 </p>
@@ -296,7 +296,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
           </div>
 
           {/* 4-Week Regressive Timeline */}
-          <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-4">
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A]">
@@ -418,7 +418,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
                               {t.title}
                             </p>
                             <div className="flex items-center gap-2 mt-1 text-[10.5px]">
-                              <span className="px-1.5 py-0.5 rounded bg-[#FFF3EE] text-[#C10801] font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-[#FFF3EE] text-[#D64505] font-bold">
                                 {t.owner}
                               </span>
                               <span className="text-[#646464]">{t.dueDate}</span>
@@ -439,10 +439,10 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
       {tab === 'vsl' && (
         <div className="space-y-5">
           {/* VTurb Drop-Off Diagnosis SVG */}
-          <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-4">
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#C10801] inline-flex items-center gap-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#D64505] inline-flex items-center gap-1">
                   <TrendingDown className="w-3.5 h-3.5" />
                   Diagnóstico VTurb · Gargalo do minuto 18
                 </span>
@@ -450,7 +450,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
                   Por que a VSL atual perde mães exaustas e como a reescrita resolve
                 </h2>
               </div>
-              <span className="px-3 py-1 rounded-full bg-[#FFF3EE] text-[#C10801] text-xs font-bold">
+              <span className="px-3 py-1 rounded-full bg-[#FFF3EE] text-[#D64505] text-xs font-bold">
                 Conversão no pitch atual: 45% (oferta validada!)
               </span>
             </div>
@@ -465,12 +465,12 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
                 <text x="42" y="102" textAnchor="end" fill="#A4A4A4" fontSize="9">50%</text>
                 <text x="42" y="170" textAnchor="end" fill="#A4A4A4" fontSize="9">0%</text>
                 <text x="55" y="188" fill="#A4A4A4" fontSize="9">0 min</text>
-                <text x="230" y="188" fill="#F59B0A" fontSize="9.5" fontWeight="700">10–12 min (Novo pitch)</text>
+                <text x="230" y="188" fill="#F59B0A" fontSize="9.5" fontWeight="700">10 a 12 min (Novo pitch)</text>
                 <text x="395" y="188" fill="#F5400A" fontSize="9.5" fontWeight="700">18 min (Queda atual)</text>
                 <text x="640" y="188" fill="#A4A4A4" fontSize="9">35 min</text>
 
                 {/* Vertical marker at min 18 */}
-                <line x1="415" y1="28" x2="415" y2="170" stroke="#C10801" strokeWidth="1.5" strokeDasharray="4,4" />
+                <line x1="415" y1="28" x2="415" y2="170" stroke="#A4A4A4" strokeWidth="1.5" strokeDasharray="4,4" />
                 {/* Vertical marker at min 11 (new pitch) */}
                 <line x1="255" y1="28" x2="255" y2="170" stroke="#F59B0A" strokeWidth="1.5" strokeDasharray="4,4" />
 
@@ -478,15 +478,15 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
                 <path
                   d="M 50 40 C 110 95, 190 112, 340 124 C 390 128, 412 135, 425 162 L 660 167"
                   fill="none"
-                  stroke="#C10801"
+                  stroke="#A4A4A4"
                   strokeWidth="2.8"
                 />
-                <circle cx="415" cy="144" r="5" fill="#C10801" stroke="#FFF" strokeWidth="1.5" />
-                <text x="426" y="136" fill="#FCA5A5" fontSize="9.5" fontWeight="700">
-                  Mães saem no min 18 (VSL longa de 30–38 min)
+                <circle cx="415" cy="144" r="5" fill="#F59B0A" stroke="#FFF" strokeWidth="1.5" />
+                <text x="426" y="136" fill="#F59B0A" fontSize="9.5" fontWeight="700">
+                  Mães saem no min 18 (VSL longa de 30 a 38 min)
                 </text>
 
-                {/* New VSL target curve (Derick + 16 words, 12–16 min) */}
+                {/* New VSL target curve (Derick + 16 words, 12 a 16 min) */}
                 <path
                   d="M 50 38 C 100 62, 170 74, 255 86 C 300 92, 330 100, 355 110"
                   fill="none"
@@ -495,14 +495,14 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
                 />
                 <circle cx="255" cy="86" r="5.5" fill="#F59B0A" stroke="#000114" strokeWidth="1.5" />
                 <text x="264" y="76" fill="#FDE68A" fontSize="9.5" fontWeight="800">
-                  Nova VSL 12–16 min · Pitch antes da queda!
+                  Nova VSL 12 a 16 min · Pitch antes da queda!
                 </text>
               </svg>
             </div>
 
             <div className="rounded-xl bg-[#FFF3EE] border border-[#F5400A]/30 p-4 space-y-1">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#C10801]">
-                Uma única crença (Evaldo Albuquerque — Carta de vendas de 16 palavras)
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#D64505]">
+                Uma única crença (Evaldo Albuquerque: Carta de vendas de 16 palavras)
               </p>
               <p className="text-sm font-bold text-[#000114] leading-relaxed">
                 “{VSL_REWRITE_BLUEPRINT.oneBelief16Words}”
@@ -512,7 +512,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
 
           {/* Derick Carneiro Framework */}
           <div className="grid md:grid-cols-2 gap-4">
-            <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-3">
+            <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-3">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A]">
                 Derick Carneiro · Tríade do mecanismo
               </span>
@@ -533,7 +533,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-3">
+            <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-3">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A]">
                 Derick Carneiro · As 3 vendas em 14 minutos
               </span>
@@ -556,7 +556,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
           </div>
 
           {/* 10 Questions from 16-Word Sales Letter */}
-          <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-3">
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-3">
             <h3 className="text-base font-extrabold text-[#000114]">
               As 10 perguntas da Carta de vendas de 16 palavras respondidas para a Fernanda
             </h3>
@@ -588,7 +588,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
       {/* TAB 3: STORIES SEQUENCE (STORIESTELLING ZAMPRI) */}
       {tab === 'stories' && (
         <div className="space-y-4">
-          <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A] inline-flex items-center gap-1">
                 <Flame className="w-3.5 h-3.5" />
@@ -628,7 +628,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
             {STORIES_GESTANTES_SEQUENCE.map((st) => (
               <div
                 key={st.frame}
-                className="rounded-2xl bg-white border border-[#E4E4E7] p-4 space-y-2.5 flex flex-col justify-between"
+                className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-4 space-y-2.5 flex flex-col justify-between"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">

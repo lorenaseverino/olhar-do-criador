@@ -57,6 +57,7 @@ import {
 } from './components/zampri/ZampriAdsFinanceSection';
 import { ChangePasswordModal, NewClientModal } from './components/Modals';
 import { MonsteraPenIcon, ZampriMark } from './components/BrandMarks';
+import zampriCyborgStanding from './assets/zampri/zampri-cyborg.png';
 
 export const App: React.FC = () => {
   const [session, setSession] = useState<Session | null>(null);
@@ -410,15 +411,82 @@ export const App: React.FC = () => {
     [ideaBoxItems, selectedClientId]
   );
 
-  const projectDocs = useMemo(
-    () =>
-      safeReferences.filter(
-        (r) =>
-          (PROJECT_DOC_CATEGORIES as readonly string[]).includes(r.category) &&
-          (!isCollaborator || r.category !== 'Contrato')
-      ),
-    [safeReferences, isCollaborator]
-  );
+  const projectDocs = useMemo(() => {
+    const filtered = safeReferences.filter(
+      (r) =>
+        (PROJECT_DOC_CATEGORIES as readonly string[]).includes(r.category) &&
+        (!isCollaborator || r.category !== 'Contrato') &&
+        !r.url.includes('1Kdjnp7f9nVJidKVHrTXe7DrBpn-PL2BniJZBWj1-0nc')
+    );
+
+    const isFer =
+      selectedClient?.slug === 'fernanda-lima' ||
+      selectedClient?.handle?.toLowerCase().includes('fernandalima') ||
+      selectedClient?.project_name?.toLowerCase().includes('zampri');
+
+    if (isFer && selectedClientId && filtered.length === 0) {
+      const nowIso = new Date().toISOString();
+      return [
+        {
+          id: -101,
+          client_id: selectedClientId,
+          title: 'Entregas e roteiros no ClickUp',
+          category: 'Documento',
+          url: 'https://app.clickup.com/90182538463/v/li/1100730000003578',
+          notes: 'Lista principal de roteiros, aprovações e entregas semanais da @fernandalimapediatria.',
+          sort_order: 1,
+          created_at: nowIso,
+          updated_at: nowIso,
+        },
+        {
+          id: -102,
+          client_id: selectedClientId,
+          title: 'Banco de assuntos da Fernanda (ClickUp)',
+          category: 'Documento',
+          url: 'https://app.clickup.com/90182538463/v/li/901818287772',
+          notes: 'Pautas, temas e ideias organizadas para os próximos vídeos.',
+          sort_order: 2,
+          created_at: nowIso,
+          updated_at: nowIso,
+        },
+        {
+          id: -103,
+          client_id: selectedClientId,
+          title: 'Funil de produtos (ClickUp)',
+          category: 'Documento',
+          url: 'https://app.clickup.com/90182538463/v/li/901820299907',
+          notes: 'Organização dos produtos, aulas e entregas da esteira.',
+          sort_order: 3,
+          created_at: nowIso,
+          updated_at: nowIso,
+        },
+        {
+          id: -104,
+          client_id: selectedClientId,
+          title: 'Fluxo de produção de conteúdo (ClickUp)',
+          category: 'Documento',
+          url: 'https://app.clickup.com/90182538463/docs/2kzmrn6z-1158/2kzmrn6z-318',
+          notes: 'Passo a passo combinado para roteiros, gravações e aprovação.',
+          sort_order: 4,
+          created_at: nowIso,
+          updated_at: nowIso,
+        },
+        {
+          id: -105,
+          client_id: selectedClientId,
+          title: 'Legenda de status do ClickUp',
+          category: 'Documento',
+          url: 'https://app.clickup.com/90182538463/docs/2kzmrn6z-5718/2kzmrn6z-478',
+          notes: 'Guia rápido do significado de cada etapa dentro do ClickUp.',
+          sort_order: 5,
+          created_at: nowIso,
+          updated_at: nowIso,
+        },
+      ];
+    }
+
+    return filtered;
+  }, [safeReferences, isCollaborator, selectedClient, selectedClientId]);
 
   const creativeReferences = useMemo(
     () =>
@@ -642,8 +710,26 @@ export const App: React.FC = () => {
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
+      {/* Prominent Zampri Cyborg figure floating on the right side of desktop viewport */}
+      {isFernandaZampri && (
+        <div
+          aria-hidden="true"
+          className="hidden xl:flex fixed right-3 bottom-0 z-10 pointer-events-none select-none items-end justify-end"
+        >
+          <img
+            src={zampriCyborgStanding}
+            alt=""
+            className="h-[78vh] max-h-[680px] w-auto object-contain opacity-95 drop-shadow-[0_18px_38px_rgba(0,1,20,0.42)]"
+          />
+        </div>
+      )}
+
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-64 min-w-0 w-full flex flex-col">
+      <div
+        className={`flex-1 lg:pl-64 min-w-0 w-full flex flex-col relative z-20 ${
+          isFernandaZampri ? 'xl:pr-[240px]' : ''
+        }`}
+      >
         {/* Mobile top bar */}
         <header
           className={`lg:hidden sticky top-0 z-30 px-4 py-3 flex items-center justify-between shadow-sm ${
@@ -666,8 +752,8 @@ export const App: React.FC = () => {
             {isFernandaZampri ? (
               <>
                 <ZampriMark className="w-5 h-5" />
-                <span className="font-bold tracking-tight text-base text-white">
-                  Zampri · Fernanda
+                <span className="font-extrabold tracking-tight text-base text-white lowercase">
+                  zampri · fernanda
                 </span>
               </>
             ) : (
@@ -700,7 +786,7 @@ export const App: React.FC = () => {
 
         <main
           className={`flex-1 w-full mx-auto px-4 sm:px-7 py-6 sm:py-9 ${
-            isFernandaZampri ? 'max-w-5xl' : 'max-w-4xl'
+            isFernandaZampri ? 'max-w-[780px]' : 'max-w-4xl'
           }`}
         >
           {/* Desktop top-right Notification Bell */}

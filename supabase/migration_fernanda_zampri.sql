@@ -158,24 +158,62 @@ begin
     updated_at = now()
   returning id into v_fer_id;
 
-  -- Links oficiais do projeto (Projeto / Nossos links)
+  -- Remover qualquer link antigo do Dossiê interno de IA (uso exclusivo da equipe)
+  delete from public.references_items
+   where client_id = v_fer_id
+     and url like '%1Kdjnp7f9nVJidKVHrTXe7DrBpn-PL2BniJZBWj1-0nc%';
+
+  -- Links oficiais do ClickUp da Fernanda (@fernandalimapediatria) em Nossos links
   if not exists (
     select 1 from public.references_items
     where client_id = v_fer_id
-      and url like '%1Kdjnp7f9nVJidKVHrTXe7DrBpn-PL2BniJZBWj1-0nc%'
+      and url like '%1100730000003578%'
   ) then
     insert into public.references_items (client_id, title, category, url, notes, sort_order)
-    values (
-      v_fer_id,
-      'Dossiê posicionamento 2027, naming e mapa competitivo (Google Docs)',
-      'Apresentação',
-      'https://docs.google.com/document/d/1Kdjnp7f9nVJidKVHrTXe7DrBpn-PL2BniJZBWj1-0nc/edit',
-      'Documento mestre completo com 4 painéis visuais, 15 concorrentes do Instagram, laboratório de naming e handoff técnico.',
-      1
-    );
+    values
+      (
+        v_fer_id,
+        'Entregas e roteiros no ClickUp',
+        'Documento',
+        'https://app.clickup.com/90182538463/v/li/1100730000003578',
+        'Lista principal de roteiros, aprovações e entregas semanais da @fernandalimapediatria.',
+        1
+      ),
+      (
+        v_fer_id,
+        'Banco de assuntos da Fernanda (ClickUp)',
+        'Documento',
+        'https://app.clickup.com/90182538463/v/li/901818287772',
+        'Pautas, temas e ideias organizadas para os próximos vídeos.',
+        2
+      ),
+      (
+        v_fer_id,
+        'Funil de produtos (ClickUp)',
+        'Documento',
+        'https://app.clickup.com/90182538463/v/li/901820299907',
+        'Organização dos produtos, aulas e entregas da esteira.',
+        3
+      ),
+      (
+        v_fer_id,
+        'Fluxo de produção de conteúdo (ClickUp)',
+        'Documento',
+        'https://app.clickup.com/90182538463/docs/2kzmrn6z-1158/2kzmrn6z-318',
+        'Passo a passo combinado para roteiros, gravações e aprovação.',
+        4
+      ),
+      (
+        v_fer_id,
+        'Legenda de status do ClickUp',
+        'Documento',
+        'https://app.clickup.com/90182538463/docs/2kzmrn6z-5718/2kzmrn6z-478',
+        'Guia rápido do significado de cada etapa dentro do ClickUp.',
+        5
+      );
   end if;
 
-  -- Entregas críticas da semana (Admin checklist) — incluindo Carrossel de objeções (humano)
+  -- Entregas críticas da semana (Admin checklist), incluindo Carrossel de objeções (humano)
   if not exists (select 1 from public.checklist_items where client_id = v_fer_id) then
     insert into public.checklist_items (
       client_id, title, details, source_group, requested_by, deliverable_type, due_label, week_label, priority, is_done, sort_order
@@ -210,7 +248,7 @@ begin
       (
         v_fer_id,
         'Publicar formulário de qualificação de matrícula para as 4 compradoras da Hubla',
-        'Usar as 10 perguntas prontas na aba Comercial 1:1 > Formulário de matrícula e disparar no WhatsApp/e-mail das compradoras.',
+        'Usar as 10 perguntas prontas na aba Comercial > Formulário de matrícula e disparar no WhatsApp/e-mail das compradoras.',
         'Produto',
         'Lorena',
         'Formulário',
@@ -222,13 +260,13 @@ begin
       ),
       (
         v_fer_id,
-        'Semana 1 do Workshop 16/01: escrever 6 anúncios + página de ingresso + 12 stories',
-        'Captação de gestantes para a aula fechada de sábado 16/01/2027 (As primeiras 48 horas da amamentação) vendendo o Grupo 0–3 anos.',
-        'Lançamento 16/01',
+        'Semana 1 do Workshop 16/01/2027: escrever 6 anúncios + página de ingresso + 12 stories',
+        'Captação de gestantes para a aula fechada de sábado 16/01/2027 (As primeiras 48 horas da amamentação) vendendo o Grupo 0 a 3 anos.',
+        'Lançamento 16/01/2027',
         'Lorena',
         'Copy lançamento',
         '20/12',
-        'Semana 1 (14–20/12)',
+        'Semana 1 (14 a 20/12)',
         'urgente',
         false,
         4
@@ -236,7 +274,7 @@ begin
       (
         v_fer_id,
         'Reescrita da VSL (Derick Carneiro + Carta de 16 palavras) cortando queda do minuto 18',
-        'Reduzir de 30–38 min para 12–16 min com pitch aos 10–12 min + teste paralelo de página escrita curta.',
+        'Reduzir de 30 a 38 min para 12 a 16 min com pitch aos 10 a 12 min + teste paralelo de página escrita curta.',
         'Funil perpétuo',
         'Lorena',
         'VSL',
@@ -272,9 +310,9 @@ begin
     values (
       v_fer_id,
       'AD-CAR-01',
-      'Carrossel de anúncio — objeções do orgânico e DMs (redação humana)',
+      'Carrossel de anúncio: objeções do orgânico e DMs (redação humana)',
       'Anúncio',
-      'ESCOPO TRAVADO: Redação 100% humana (Lorena / equipe) — não delegar escrita final para IA.\n\nBase obrigatória:\n1. Coletar as 5 objeções mais frequentes das DMs diárias da Fernanda (ex: cesárea agendada, 2ª viagem com trauma anterior, medo de pouco tempo, "meu bebê não pega").\n2. Cruzar com comentários literais do orgânico ("gabaritei", intervenções na maternidade).\n3. Destino: Workshop pago 16/01/2027 (gestantes) e front-end de amamentação na Mamaoca.',
+      'ESCOPO TRAVADO: Redação 100% humana (Lorena / equipe). Não delegar escrita final para IA.\n\nBase obrigatória:\n1. Coletar as 5 objeções mais frequentes das DMs diárias da Fernanda (ex: cesárea agendada, 2ª viagem com trauma anterior, medo de pouco tempo, "meu bebê não pega").\n2. Cruzar com comentários literais do orgânico ("gabaritei", intervenções na maternidade).\n3. Destino: Workshop pago 16/01/2027 (gestantes) e front-end de amamentação na Mamaoca.',
       '',
       'em_producao',
       'Espaço reservado para a copy humana final.',
@@ -282,15 +320,15 @@ begin
     );
   end if;
 
-  -- Metas comerciais estruturantes (aba Métricas orgânicas)
+  -- Metas comerciais estruturantes (aba Métricas)
   if not exists (select 1 from public.commercial_goals where client_id = v_fer_id) then
     insert into public.commercial_goals (
       client_id, pillar, horizon, title, current_value, target_value, progress_pct, owner_label, notes, status, sort_order
     )
     values
-      (v_fer_id, 'comercial', 'Dez/2026', 'Validar 10 primeiras vendas (marco de sociedade)', '4 vendas', '10 vendas', 40, 'Lorena + Matheus', '4 vendas Hubla realizadas; faltam 6 para ativar sociedade.', 'em_andamento', 1),
-      (v_fer_id, 'comercial', '16/01/2027', 'Workshop pago para gestantes (aula fechada Zoom)', 'Planejado', '160 inscritas · 18 vendas Grupo', 15, 'Fernanda + Zampri', '2 semanas de captação (28/12 a 15/01) + venda do Grupo 0–3 anos.', 'em_andamento', 2),
-      (v_fer_id, 'comercial', 'Diário', 'Operação comercial 1:1 no Direct', 'Iniciando', '20 abordagens/dia', 25, 'Comercial', 'Planilha CRM e gráfico de conversão na aba Comercial 1:1.', 'em_andamento', 3),
+      (v_fer_id, 'comercial', 'Dez/2026', 'Validar 10 primeiras vendas (marco de sociedade)', '4 vendas', '10 vendas', 40, 'Lorena + Matheus', '4 vendas Hubla concluídas; faltam 6 para ativar sociedade.', 'em_andamento', 1),
+      (v_fer_id, 'comercial', '16/01/2027', 'Workshop pago para gestantes (aula fechada Zoom)', 'Planejado', '160 inscritas · 18 vendas Grupo', 15, 'Fernanda + Zampri', '2 semanas de captação (28/12 a 15/01) + venda do Grupo 0 a 3 anos.', 'em_andamento', 2),
+      (v_fer_id, 'comercial', 'Diário', 'Operação comercial no Direct', 'Iniciando', '20 abordagens/dia', 25, 'Comercial', 'Planilha CRM e gráfico de conversão na aba Comercial.', 'em_andamento', 3),
       (v_fer_id, 'alcance', '2027', 'Escalar @fernandalimapediatria para 100k+ seguidores', '~100k', '150k+ qualificados', 65, 'Fernanda + Lorena', 'Pilares Autópsias da indústria e série Lado B do berço.', 'no_alvo', 4);
   end if;
 end $do$;

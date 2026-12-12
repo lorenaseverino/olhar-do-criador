@@ -55,7 +55,7 @@ export const TinderMonsteraBadge: React.FC<IconProps> = ({ className = 'w-11 h-1
   </div>
 );
 
-/** Official Zampri Brand Identity emblem (Proposta de Identidade Visual v2 — interlocking hexagonal Z links) */
+/** Official Zampri Brand Identity emblem (Proposta de Identidade Visual v2: interlocking hexagonal Z links) */
 export const ZampriMark: React.FC<IconProps & { gradient?: boolean }> = ({
   className = 'w-9 h-9',
   gradient = true,
@@ -69,8 +69,8 @@ export const ZampriMark: React.FC<IconProps & { gradient?: boolean }> = ({
   >
     <defs>
       <linearGradient id="zampriFlame" x1="8%" y1="88%" x2="92%" y2="10%">
-        <stop offset="0%" stopColor="#C10801" />
-        <stop offset="52%" stopColor="#F5400A" />
+        <stop offset="0%" stopColor="#E04308" />
+        <stop offset="50%" stopColor="#F5400A" />
         <stop offset="100%" stopColor="#F59B0A" />
       </linearGradient>
     </defs>

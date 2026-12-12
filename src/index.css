@@ -135,27 +135,30 @@ body {
 
 /* ============================================================================
  * ZAMPRI BRAND IDENTITY THEME (Proposta de Identidade Visual v2)
- * Primary: Controle #000114 · Foco #C10801 · Impulso #F5400A · Atenção #F59B0A
- * Neutral: Clareza #F9F9F9 · Neutro #A4A4A4 · Estrutura #646464 · Impacto #323232
- * Typography: Inter (technical, crisp, high-contrast performance aesthetic)
- * Scoped strictly to [data-theme="zampri"] so Lorena's clients remain untouched!
+ * Paleta oficial em destaque: Controle #000114 · Impulso #F5400A · Atenção #F59B0A
+ * Neutros: Clareza #F9F9F9 · Neutro #A4A4A4 · Estrutura #646464 · Impacto #323232
+ * Atmosfera: Fundo laranja luminoso oficial da Zampri + cards limpos + ciborgue
  * ============================================================================ */
 html[data-theme='zampri'] body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   color: #18181b;
-  background-color: #f4f4f6;
+  background-color: #e8550c;
   background-image:
-    radial-gradient(circle at 88% 4%, rgba(245, 64, 10, 0.08) 0%, transparent 34%),
-    radial-gradient(circle at 14% 92%, rgba(245, 155, 10, 0.06) 0%, transparent 32%),
-    linear-gradient(to right, rgba(0, 1, 20, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 1, 20, 0.028) 1px, transparent 1px);
-  background-size: auto, auto, 32px 32px, 32px 32px;
+    linear-gradient(
+      145deg,
+      rgba(245, 155, 10, 0.22) 0%,
+      rgba(245, 64, 10, 0.16) 45%,
+      rgba(0, 1, 20, 0.28) 100%
+    ),
+    url('./assets/zampri/zampri-bg-orange.jpg');
+  background-size: cover;
+  background-position: center;
   background-attachment: fixed;
+  background-repeat: no-repeat;
 }
 
 [data-theme='zampri'] {
   --z-controle: #000114;
-  --z-foco: #c10801;
   --z-impulso: #f5400a;
   --z-atencao: #f59b0a;
   --z-clareza: #f9f9f9;
@@ -164,16 +167,25 @@ html[data-theme='zampri'] body {
   --z-impacto: #323232;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   color: #18181b;
-  background-color: #f4f4f6;
-  background-image:
-    radial-gradient(circle at 88% 4%, rgba(245, 64, 10, 0.08) 0%, transparent 34%),
-    radial-gradient(circle at 14% 92%, rgba(245, 155, 10, 0.06) 0%, transparent 32%),
-    linear-gradient(to right, rgba(0, 1, 20, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 1, 20, 0.028) 1px, transparent 1px);
-  background-size: auto, auto, 32px 32px, 32px 32px;
+  background-color: transparent;
 }
 
-/* Remap shared components' legacy green utility classes inside Zampri workspaces */
+/* Official Zampri dark wave hero banner (Acervo de Fundos, slide 46) */
+.zampri-hero-banner {
+  background-color: #000114;
+  background-image:
+    linear-gradient(
+      115deg,
+      rgba(0, 1, 20, 0.90) 0%,
+      rgba(0, 1, 20, 0.72) 55%,
+      rgba(245, 64, 10, 0.18) 100%
+    ),
+    url('./assets/zampri/zampri-banner-waves.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+/* Remap shared components' legacy green & red utility classes inside Zampri workspaces */
 [data-theme='zampri'] .bg-\[\#263D1A\] {
   background-color: #000114 !important;
 }
@@ -184,6 +196,20 @@ html[data-theme='zampri'] body {
 [data-theme='zampri'] .bg-\[\#C5F04A\] {
   background-color: #f5400a !important;
   color: #ffffff !important;
+}
+[data-theme='zampri'] .bg-\[\#9E1F24\],
+[data-theme='zampri'] .bg-\[\#C82829\],
+[data-theme='zampri'] .bg-\[\#E53935\] {
+  background-color: #f5400a !important;
+  color: #ffffff !important;
+}
+[data-theme='zampri'] .bg-\[\#F9E3E4\],
+[data-theme='zampri'] .bg-\[\#FDECEC\] {
+  background-color: #fff4e8 !important;
+}
+[data-theme='zampri'] .text-\[\#9E1F24\],
+[data-theme='zampri'] .text-\[\#8B181D\] {
+  color: #d64505 !important;
 }
 [data-theme='zampri'] .bg-\[\#FAF6EC\],
 [data-theme='zampri'] .bg-\[\#FAF6EC\]\/90,
@@ -198,7 +224,7 @@ html[data-theme='zampri'] body {
 [data-theme='zampri'] .bg-\[\#EAECE2\],
 [data-theme='zampri'] .bg-\[\#E6EAD2\],
 [data-theme='zampri'] .bg-\[\#EEF4DC\] {
-  background-color: #f4f4f6 !important;
+  background-color: #fff6ed !important;
 }
 [data-theme='zampri'] .text-\[\#263D1A\],
 [data-theme='zampri'] .text-\[\#1E2817\],
@@ -231,7 +257,7 @@ html[data-theme='zampri'] body {
 [data-theme='zampri'] .border-\[\#DDD4BE\],
 [data-theme='zampri'] .border-\[\#DDD4BF\],
 [data-theme='zampri'] .border-\[\#D4D9C8\] {
-  border-color: #e4e4e7 !important;
+  border-color: #ece6df !important;
 }
 [data-theme='zampri'] .border-\[\#4A6D38\],
 [data-theme='zampri'] .focus\:border-\[\#4A6D38\]:focus {
@@ -241,16 +267,16 @@ html[data-theme='zampri'] body {
   border-color: #000114 !important;
 }
 [data-theme='zampri'] .stitched-inner {
-  border: 1px solid #e4e4e7;
-  background-color: #f9f9f9;
+  border: 1px solid #f0e4d7;
+  background-color: #fffaf5;
 }
 [data-theme='zampri']::-webkit-scrollbar-thumb,
 html[data-theme='zampri'] ::-webkit-scrollbar-thumb {
-  background: rgba(245, 64, 10, 0.35);
+  background: rgba(0, 1, 20, 0.35);
 }
 [data-theme='zampri']::-webkit-scrollbar-thumb:hover,
 html[data-theme='zampri'] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(245, 64, 10, 0.7);
+  background: rgba(0, 1, 20, 0.65);
 }
 
 [data-theme='zampri'] .font-editorial {
@@ -278,12 +304,12 @@ html[data-theme='zampri'] ::-webkit-scrollbar-thumb:hover {
 [data-theme='zampri'] .lace-card,
 [data-theme='zampri'] .lace-card-sm,
 [data-theme='zampri'] .stitched-patch-card {
-  border: 1px solid #e4e4e7;
+  border: 1px solid rgba(255, 255, 255, 0.75);
   border-image: none;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.96);
   border-radius: 1.25rem;
   filter: none;
-  box-shadow: 0 4px 20px rgba(0, 1, 20, 0.05);
+  box-shadow: 0 14px 36px rgba(0, 1, 20, 0.16);
 }
 
 [data-theme='zampri'] .stitched-patch-card > div {
@@ -298,25 +324,28 @@ html[data-theme='zampri'] ::-webkit-scrollbar-thumb:hover {
   display: none;
 }
 
-/* Zampri dark midnight sidebar with fiery kinetic accent */
+/* Zampri dark midnight sidebar with pure amber-orange glow (zero red) */
 .bg-zampri-sidebar {
   background-color: #000114;
   background-image:
-    radial-gradient(circle at 0% 0%, rgba(245, 64, 10, 0.24) 0%, transparent 45%),
-    radial-gradient(circle at 100% 100%, rgba(193, 8, 1, 0.22) 0%, transparent 48%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    radial-gradient(circle at 0% 0%, rgba(245, 155, 10, 0.20) 0%, transparent 44%),
+    radial-gradient(circle at 100% 100%, rgba(245, 64, 10, 0.22) 0%, transparent 48%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: auto, auto, 28px 28px, 28px 28px;
 }
 
-/* Zampri luminous auth backdrop */
+/* Zampri luminous orange auth backdrop */
 .bg-zampri-auth {
-  background-color: #000114;
+  background-color: #e8550c;
   background-image:
-    radial-gradient(circle at 15% 20%, rgba(245, 64, 10, 0.32) 0%, transparent 42%),
-    radial-gradient(circle at 86% 82%, rgba(245, 155, 10, 0.24) 0%, transparent 44%),
-    radial-gradient(circle at 75% 18%, rgba(193, 8, 1, 0.26) 0%, transparent 38%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: auto, auto, auto, 36px 36px, 36px 36px;
+    linear-gradient(
+      140deg,
+      rgba(245, 155, 10, 0.18) 0%,
+      rgba(245, 64, 10, 0.15) 48%,
+      rgba(0, 1, 20, 0.42) 100%
+    ),
+    url('./assets/zampri/zampri-bg-orange.jpg');
+  background-size: cover;
+  background-position: center;
 }

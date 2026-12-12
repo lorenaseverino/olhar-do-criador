@@ -50,7 +50,7 @@ export function useZampriStore<T>(
           }
         }
       } catch {
-        // Table not migrated yet — fallback stays active silently
+        // Table not migrated yet: fallback stays active silently
       }
     })();
     return () => {

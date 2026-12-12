@@ -32,7 +32,7 @@ const CAT_COLORS: Record<QuadrantPlayer['category'], { fill: string; label: stri
   target: { fill: '#F5400A', label: 'Fernanda meta 2027' },
   current: { fill: '#F59B0A', label: 'Fernanda hoje (2026)' },
   pediatra: { fill: '#2563EB', label: 'Pediatras e médicos' },
-  sono: { fill: '#C10801', label: 'Consultoras de sono' },
+  sono: { fill: '#D97706', label: 'Consultoras de sono' },
   amamentacao: { fill: '#059669', label: 'Amamentação (IBCLC)' },
   parentalidade: { fill: '#9333EA', label: 'Educação positiva' },
   volume: { fill: '#646464', label: 'Vida no lar e dicas' },
@@ -64,7 +64,7 @@ const SIX_UNIVERSES = [
     num: '04',
     title: 'Mitos da criação moderna',
     badge: 'Quebra de consenso',
-    desc: 'Sono vitoriano (1894–1928), Montessori de Pinterest, boneco de curso, adaptação escolar e festas infantis.',
+    desc: 'Sono vitoriano (1894/1928), Montessori de Pinterest, boneco de curso, adaptação escolar e festas infantis.',
     highlight: false,
   },
   {
@@ -121,9 +121,9 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
   };
 
   return (
-    <div className="space-y-6 max-w-[980px] mx-auto pb-12">
+    <div className="space-y-6 max-w-[760px] mx-auto pb-12">
       {/* Header */}
-      <div className="rounded-2xl bg-[#000114] text-white p-6 border border-white/10 space-y-4">
+      <div className="rounded-2xl zampri-hero-banner text-white p-6 border border-white/15 shadow-[0_16px_38px_rgba(0,1,20,0.3)] space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#F59B0A]">
@@ -171,7 +171,7 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
       {/* TAB 1: INTERACTIVE 4-QUADRANT MAP */}
       {tab === 'quadrantes' && (
         <div className="grid lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-8 rounded-2xl bg-white border border-[#E4E4E7] p-4 sm:p-5 shadow-xs space-y-3">
+          <div className="lg:col-span-8 rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-4 sm:p-5 shadow-xs space-y-3">
             <div>
               <h2 className="text-lg font-extrabold text-[#000114]">
                 Mapa de posicionamento em 4 quadrantes (Instagram Brasil)
@@ -216,7 +216,7 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
                   strokeDasharray="6,5"
                   opacity="0.65"
                 />
-                <rect x="60" y="240" width="320" height="190" fill="#FEF2F2" />
+                <rect x="60" y="240" width="320" height="190" fill="#F4F4F6" />
                 <rect x="380" y="240" width="320" height="190" fill="#FFFBEB" />
 
                 {/* Border & Axes */}
@@ -241,7 +241,7 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
                 <text x="400" y="69" fill="#F59B0A" fontSize="9.5" fontWeight="800">
                   Q1 ★ Espaço livre · Fernanda 2027
                 </text>
-                <text x="72" y="420" fill="#991B1B" fontSize="9.5" fontWeight="700">
+                <text x="72" y="420" fill="#646464" fontSize="9.5" fontWeight="700">
                   Q3 · Rotina rígida, treino e dicas
                 </text>
                 <text x="688" y="420" textAnchor="end" fill="#92400E" fontSize="9.5" fontWeight="700">
@@ -259,7 +259,7 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
                   x="22"
                   y="240"
                   textAnchor="middle"
-                  fill="#991B1B"
+                  fill="#646464"
                   fontSize="10"
                   fontWeight="700"
                   transform="rotate(-90 22 240)"
@@ -323,7 +323,7 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
                         x={cx + (p.x > 78 ? -10 : 10)}
                         y={cy + 3.5}
                         textAnchor={p.x > 78 ? 'end' : 'start'}
-                        fill={p.category === 'target' ? '#C10801' : '#18181B'}
+                        fill={p.category === 'target' ? '#F5400A' : '#18181B'}
                         fontSize={p.category === 'target' || p.category === 'current' ? '10' : '8.8'}
                         fontWeight={p.category === 'target' || isSel ? '800' : '600'}
                       >
@@ -369,7 +369,7 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
               <p className="text-xs text-[#E4E4E7] leading-relaxed">{selectedPlayer.note}</p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#E4E4E7] p-4 space-y-2">
+            <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-4 space-y-2">
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A]">
                 Todos os perfis mapeados ({QUADRANT_PLAYERS.length})
               </p>
@@ -414,7 +414,7 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
             {FERNANDA_FIVE_CITIES.map((c) => (
               <div
                 key={c.num}
-                className="rounded-2xl bg-white border border-[#E4E4E7] border-t-4 border-t-[#F5400A] p-5 space-y-3 shadow-xs"
+                className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] border-t-4 border-t-[#F5400A] p-5 space-y-3 shadow-xs"
               >
                 <div className="flex items-center gap-2">
                   <span className="px-2 py-0.5 rounded-md bg-[#000114] text-[#F59B0A] text-xs font-extrabold">
@@ -434,7 +434,7 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
           </div>
 
           <div className="rounded-2xl bg-[#000114] text-white p-6 grid md:grid-cols-3 gap-4">
-            <div className="rounded-xl bg-white/6 border border-[#C10801]/50 p-4 space-y-2">
+            <div className="rounded-xl bg-white/6 border border-[#F59B0A]/45 p-4 space-y-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#F59B0A]">
                 Ponto A · Inimigo (UMP)
               </span>
@@ -477,12 +477,12 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
             “dar de mamar todo mundo sabe” (<code>método MAMAR</code> não comunica mecanismo nem prazo),
             e <code>método OCA</code> é sigla opaca para quem chega frio. A submarca{' '}
             <strong>Mamaoca</strong> permanece confirmada como casa das aulas, ferramentas e
-            comunidade — e abaixo a Fernanda pode clicar e escolher os nomes de vitrine que deixam
+            comunidade, e abaixo a Fernanda pode clicar e escolher os nomes de vitrine que deixam
             claro o resultado e o prazo em 3 segundos!
           </div>
 
           {/* Front-end naming */}
-          <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-3">
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-3">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A]">
                 1. Substituto de método MAMAR (front-end R$ 188 com prazo ético)
@@ -531,7 +531,7 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
           </div>
 
           {/* Back-end naming */}
-          <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-3">
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-3">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A]">
                 2. Substituto de método OCA (programa longitudinal 0 a 3 anos dentro da Mamaoca)
@@ -577,7 +577,7 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
           </div>
 
           {/* Territory naming */}
-          <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-3">
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-3">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A]">
                 3. Território de marca (autorais da Fernanda, sem copiar outras metodologias)
@@ -663,7 +663,7 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
           </div>
 
           {/* 5 Interactive Daily Filters */}
-          <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-3">
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A]">
@@ -711,7 +711,7 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
           </div>
 
           {/* New Manifesto 2027 */}
-          <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 sm:p-6 space-y-4">
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 sm:p-6 space-y-4">
             <div className="rounded-xl bg-[#FFF7ED] border border-[#F59B0A] p-3.5 flex items-start gap-2.5 text-xs text-[#7C2D12]">
               <AlertTriangle className="w-4 h-4 text-[#F5400A] shrink-0 mt-0.5" />
               <span>
@@ -725,7 +725,7 @@ export const ZampriPositioningSection: React.FC<ZampriPositioningSectionProps> =
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[#F5400A]" />
                 <h3 className="text-lg font-extrabold text-[#000114]">
-                  Novo manifesto 2027 — Fernanda Lima pediatria
+                  Novo manifesto 2027: Fernanda Lima pediatria
                 </h3>
               </div>
               <button

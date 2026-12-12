@@ -60,7 +60,7 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
   const [newPattern, setNewPattern] = useState<Omit<PurchasePatternRow, 'id'>>({
     date: new Date().toISOString().slice(0, 10),
     weekday: 'Sáb',
-    hourSlot: 'Noite (18h–24h)',
+    hourSlot: 'Noite (18h às 24h)',
     product: 'Curso amamentação (Hubla)',
     amount: 188,
     profile: 'Gestante',
@@ -79,10 +79,10 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
 
   const slotCounts = useMemo(() => {
     const slots: PurchasePatternRow['hourSlot'][] = [
-      'Madrugada (00h–06h)',
-      'Manhã (06h–12h)',
-      'Tarde (12h–18h)',
-      'Noite (18h–24h)',
+      'Madrugada (00h às 06h)',
+      'Manhã (06h às 12h)',
+      'Tarde (12h às 18h)',
+      'Noite (18h às 24h)',
     ];
     return slots.map((slot) => ({
       slot,
@@ -105,8 +105,8 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
   };
 
   return (
-    <div className="space-y-6 max-w-[980px] mx-auto pb-12">
-      <div className="rounded-2xl bg-[#000114] text-white p-6 border border-white/10 space-y-4">
+    <div className="space-y-6 max-w-[760px] mx-auto pb-12">
+      <div className="rounded-2xl zampri-hero-banner text-white p-6 border border-white/15 shadow-[0_16px_38px_rgba(0,1,20,0.3)] space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#F59B0A]">
@@ -162,7 +162,7 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
       {subTab === 'mirror' && (
         <div className="space-y-5">
           {/* Official Meta API Security Explanation */}
-          <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-3">
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-3">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-5 h-5" />
@@ -226,15 +226,15 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
 
           {/* Summary KPIs */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div className="rounded-2xl bg-white border border-[#E4E4E7] p-4">
+            <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-4">
               <p className="text-[10.5px] font-bold uppercase text-[#646464]">Investido (histórico)</p>
               <p className="text-2xl font-extrabold text-[#000114] mt-1">R$ {totals.spend}</p>
             </div>
-            <div className="rounded-2xl bg-white border border-[#E4E4E7] p-4">
+            <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-4">
               <p className="text-[10.5px] font-bold uppercase text-[#646464]">Cliques no link</p>
               <p className="text-2xl font-extrabold text-[#000114] mt-1">{totals.clicks}</p>
             </div>
-            <div className="rounded-2xl bg-white border border-[#E4E4E7] p-4">
+            <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-4">
               <p className="text-[10.5px] font-bold uppercase text-[#646464]">Vendas rastreadas</p>
               <p className="text-2xl font-extrabold text-[#F5400A] mt-1">
                 {totals.sales} <span className="text-xs font-bold text-[#646464]">(CPA R$ {totals.cpa})</span>
@@ -249,7 +249,7 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
           </div>
 
           {/* Mirrored Ads Table */}
-          <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-3">
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold text-[#000114]">
                 Criativos e resultados espelhados para a Fernanda
@@ -308,7 +308,7 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
                             ad.status === 'ativo'
                               ? 'bg-emerald-100 text-emerald-800'
                               : ad.status === 'em_criacao'
-                                ? 'bg-[#FFF3EE] text-[#C10801]'
+                                ? 'bg-[#FFF3EE] text-[#D64505]'
                                 : 'bg-[#F4F4F6] text-[#646464]'
                           }`}
                         >
@@ -337,7 +337,7 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
         <div className="space-y-5">
           {/* Heatmaps */}
           <div className="grid md:grid-cols-2 gap-4">
-            <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-3">
+            <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-3">
               <h3 className="text-base font-extrabold text-[#000114]">
                 Faixas horárias com maior volume de compras
               </h3>
@@ -368,7 +368,7 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-3">
+            <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-3">
               <h3 className="text-base font-extrabold text-[#000114]">
                 Distribuição por dia da semana
               </h3>
@@ -403,7 +403,7 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
           </div>
 
           {/* Purchase Pattern Log */}
-          <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-3">
+          <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold text-[#000114]">
                 Registro vivo de compradoras e horários
@@ -455,10 +455,10 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
                   }
                   className="sm:col-span-3 px-2 py-1.5 rounded-lg bg-white border border-[#D4D4D8] text-xs"
                 >
-                  <option value="Madrugada (00h–06h)">Madrugada (00h–06h)</option>
-                  <option value="Manhã (06h–12h)">Manhã (06h–12h)</option>
-                  <option value="Tarde (12h–18h)">Tarde (12h–18h)</option>
-                  <option value="Noite (18h–24h)">Noite (18h–24h)</option>
+                  <option value="Madrugada (00h às 06h)">Madrugada (00h às 06h)</option>
+                  <option value="Manhã (06h às 12h)">Manhã (06h às 12h)</option>
+                  <option value="Tarde (12h às 18h)">Tarde (12h às 18h)</option>
+                  <option value="Noite (18h às 24h)">Noite (18h às 24h)</option>
                 </select>
                 <input
                   type="text"
@@ -596,8 +596,8 @@ export const ZampriFinanceSection: React.FC<{ client: Client; isAdmin: boolean }
     n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
   return (
-    <div className="space-y-6 max-w-[980px] mx-auto pb-12">
-      <div className="rounded-2xl bg-[#000114] text-white p-6 border border-white/10 space-y-4">
+    <div className="space-y-6 max-w-[760px] mx-auto pb-12">
+      <div className="rounded-2xl zampri-hero-banner text-white p-6 border border-white/15 shadow-[0_16px_38px_rgba(0,1,20,0.3)] space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#F59B0A]">
@@ -607,7 +607,7 @@ export const ZampriFinanceSection: React.FC<{ client: Client; isAdmin: boolean }
               Financeiro, comissões e repasses para a Fernanda
             </h1>
             <p className="text-xs sm:text-sm text-[#D4D4D8] mt-1">
-              Controle transparente de vendas, taxas, divisão de lucros e comprovantes — mantendo o
+              Controle transparente de vendas, taxas, divisão de lucros e comprovantes, mantendo o
               alinhamento da parceria até o marco das 10 primeiras vendas (sociedade).
             </p>
           </div>
@@ -633,7 +633,7 @@ export const ZampriFinanceSection: React.FC<{ client: Client; isAdmin: boolean }
 
         {/* Pending Payout Alert */}
         {summary.pendingCount > 0 && (
-          <div className="rounded-xl bg-[#C10801]/25 border border-[#F5400A] p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-xl bg-[#F5400A]/25 border border-[#F5400A] p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 text-xs">
               <AlertTriangle className="w-4 h-4 text-[#F59B0A] shrink-0 mt-0.5" />
               <div>
@@ -662,32 +662,32 @@ export const ZampriFinanceSection: React.FC<{ client: Client; isAdmin: boolean }
         )}
       </div>
 
-      {/* KPI Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl bg-white border border-[#E4E4E7] p-4">
+      {/* KPI Row (clean 2x2) */}
+      <div className="grid grid-cols-2 gap-3.5">
+        <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-4">
           <p className="text-[10.5px] font-bold uppercase text-[#646464]">Faturamento bruto</p>
           <p className="text-2xl font-extrabold text-[#000114] mt-1">{fmt(summary.gross)}</p>
           <p className="text-[11px] text-[#646464]">Taxas: {fmt(summary.fees)}</p>
         </div>
-        <div className="rounded-2xl bg-white border border-[#E4E4E7] p-4">
+        <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-4">
           <p className="text-[10.5px] font-bold uppercase text-[#646464]">Lucro líquido</p>
           <p className="text-2xl font-extrabold text-[#000114] mt-1">{fmt(summary.net)}</p>
           <p className="text-[11px] text-[#646464]">Marco contrato: {entries.length} / 10 vendas</p>
         </div>
-        <div className="rounded-2xl bg-[#FFF3EE] border border-[#F5400A]/40 p-4">
-          <p className="text-[10.5px] font-bold uppercase text-[#C10801]">Pendente p/ Fernanda</p>
-          <p className="text-2xl font-extrabold text-[#C10801] mt-1">{fmt(summary.pendingTotal)}</p>
+        <div className="rounded-2xl bg-[#FFF5EB] border border-[#F59B0A]/60 p-4">
+          <p className="text-[10.5px] font-bold uppercase text-[#D64505]">Pendente p/ Fernanda</p>
+          <p className="text-2xl font-extrabold text-[#F5400A] mt-1">{fmt(summary.pendingTotal)}</p>
           <p className="text-[11px] text-[#7C2D12]">{summary.pendingCount} venda(s) em aberto</p>
         </div>
-        <div className="rounded-2xl bg-emerald-950 text-white p-4">
-          <p className="text-[10.5px] font-bold uppercase text-emerald-300">Já enviado à Fernanda</p>
+        <div className="rounded-2xl bg-[#000114] text-white p-4">
+          <p className="text-[10.5px] font-bold uppercase text-[#F59B0A]">Já enviado à Fernanda</p>
           <p className="text-2xl font-extrabold text-white mt-1">{fmt(summary.sentTotal)}</p>
-          <p className="text-[11px] text-emerald-300">Split atual: {defaultSplit}%</p>
+          <p className="text-[11px] text-[#D4D4D8]">Split atual: {defaultSplit}%</p>
         </div>
       </div>
 
       {/* Ledger */}
-      <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-4">
+      <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Wallet className="w-4 h-4 text-[#F5400A]" />
@@ -824,7 +824,7 @@ export const ZampriFinanceSection: React.FC<{ client: Client; isAdmin: boolean }
                         } ${
                           e.status === 'enviado'
                             ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-[#FFF3EE] text-[#C10801]'
+                            : 'bg-[#FFF3EE] text-[#D64505]'
                         }`}
                       >
                         {e.status}
@@ -835,7 +835,7 @@ export const ZampriFinanceSection: React.FC<{ client: Client; isAdmin: boolean }
                         <button
                           type="button"
                           onClick={() => setEntries((prev) => prev.filter((r) => r.id !== e.id))}
-                          className="p-1 text-[#A4A4A4] hover:text-[#C10801] cursor-pointer"
+                          className="p-1 text-[#A4A4A4] hover:text-[#F5400A] cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -905,8 +905,8 @@ export const ZampriImprovementsSection: React.FC<{ client: Client; isAdmin: bool
   };
 
   return (
-    <div className="space-y-6 max-w-[980px] mx-auto pb-12">
-      <div className="rounded-2xl bg-[#000114] text-white p-6 border border-white/10">
+    <div className="space-y-6 max-w-[760px] mx-auto pb-12">
+      <div className="rounded-2xl zampri-hero-banner text-white p-6 border border-white/15 shadow-[0_16px_38px_rgba(0,1,20,0.3)]">
         <span className="text-[11px] font-bold uppercase tracking-wider text-[#F59B0A]">
           Evolução contínua · Automação segura
         </span>
@@ -920,20 +920,20 @@ export const ZampriImprovementsSection: React.FC<{ client: Client; isAdmin: bool
       </div>
 
       {/* Technical Research Card: Welcome DM to New Followers */}
-      <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 sm:p-6 space-y-4">
+      <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 sm:p-6 space-y-4">
         <div className="flex items-start gap-3">
           <div className="w-9 h-9 rounded-xl bg-[#FFF3EE] text-[#F5400A] flex items-center justify-center shrink-0">
             <Send className="w-4 h-4" />
           </div>
           <div className="space-y-1.5">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#C10801]">
+            <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#D64505]">
               Diagnóstico técnico verificado · Política oficial da Meta
             </span>
             <h2 className="text-lg font-extrabold text-[#000114]">
               Boas-vindas automáticas para novos seguidores: o que é possível sem risco de banimento
             </h2>
             <div className="grid sm:grid-cols-3 gap-3 pt-1 text-xs">
-              <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-3 text-[#7F1D1D]">
+              <div className="rounded-xl bg-[#FFF5EB] border border-[#FED7AA] p-3 text-[#7C2D12]">
                 <p className="font-extrabold mb-1">1. O que NÃO existe / dá bloqueio</p>
                 <p className="leading-relaxed">
                   A API pública da Meta não libera webhook aberto de <code>novo seguidor</code> e
@@ -950,8 +950,8 @@ export const ZampriImprovementsSection: React.FC<{ client: Client; isAdmin: bool
                   liberada.
                 </p>
               </div>
-              <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] p-3 text-[#065F46]">
-                <p className="font-extrabold mb-1">3. Alternativa 100% liberada hoje</p>
+              <div className="rounded-xl bg-[#F9F9F9] border border-[#E4E4E7] p-3 text-[#323232]">
+                <p className="font-extrabold text-[#000114] mb-1">3. Alternativa 100% liberada hoje</p>
                 <p className="leading-relaxed">
                   Ativar <strong>Comment-to-DM</strong> e <strong>Story-Reply-to-DM</strong> no
                   ManyChat (100% permitido) + usar os botões de <strong>1 clique abaixo</strong>{' '}
@@ -996,7 +996,7 @@ export const ZampriImprovementsSection: React.FC<{ client: Client; isAdmin: bool
                   href="https://www.instagram.com/direct/inbox/"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFF3EE] text-[#C10801] text-xs font-bold hover:bg-[#F5400A] hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFF3EE] text-[#D64505] text-xs font-bold hover:bg-[#F5400A] hover:text-white transition-colors"
                   title="Abrir Instagram Direct"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -1009,7 +1009,7 @@ export const ZampriImprovementsSection: React.FC<{ client: Client; isAdmin: bool
       </div>
 
       {/* General Improvement Suggestions Board */}
-      <div className="rounded-2xl bg-white border border-[#E4E4E7] p-5 space-y-4">
+      <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Lightbulb className="w-4 h-4 text-[#F5400A]" />
