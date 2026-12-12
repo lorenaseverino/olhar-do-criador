@@ -169,8 +169,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                   Portal da operação Fernanda Lima
                 </h1>
                 <p className="text-xs sm:text-[13px] leading-relaxed text-[#E4E4E7]">
-                  Posicionamento 2027, roteiros, Workshop 16/01/2027, comercial, anúncios e
-                  financeiro em um só lugar.
+                  Posicionamento, estratégia, comercial, anúncios e financeiro em um só lugar.
                 </p>
               </div>
 
@@ -178,10 +177,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                 <div className="flex items-center gap-2.5 text-xs text-[#F4F4F5]">
                   <CheckCircle2 className="w-4 h-4 text-[#F59B0A] shrink-0" />
                   <span>Espaço privado com salvamento na nuvem</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-xs text-[#F4F4F5]">
-                  <CheckCircle2 className="w-4 h-4 text-[#F59B0A] shrink-0" />
-                  <span>Aprovação de roteiros, fluxos e stories</span>
                 </div>
                 <div className="flex items-center gap-2.5 text-xs text-[#F4F4F5]">
                   <CheckCircle2 className="w-4 h-4 text-[#F59B0A] shrink-0" />
@@ -299,7 +294,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                       required
                       value={inviteCode}
                       onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
-                      placeholder="ZAMPRI-FER27"
+                      placeholder="ZAMPRI-XXXXXX"
                       className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E4E4E7] text-sm font-mono uppercase text-[#000114] placeholder:text-[#A4A4A4] focus:outline-none focus:ring-2 focus:ring-[#F5400A]/25 focus:border-[#F5400A]"
                     />
                   </div>
