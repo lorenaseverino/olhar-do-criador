@@ -55,6 +55,7 @@ import {
   ZampriFinanceSection,
   ZampriImprovementsSection,
 } from './components/zampri/ZampriAdsFinanceSection';
+import { ZampriSpySection } from './components/zampri/ZampriSpySection';
 import { ChangePasswordModal, NewClientModal } from './components/Modals';
 import { MonsteraPenIcon, ZampriMark } from './components/BrandMarks';
 import zampriCyborgStanding from './assets/zampri/zampri-cyborg.png';
@@ -1159,6 +1160,15 @@ export const App: React.FC = () => {
                   key={selectedClient.id}
                   client={selectedClient}
                   isAdmin={isAdmin}
+                />
+              )}
+
+              {activeSection === 'zampri_spy' && isFernandaZampri && (
+                <ZampriSpySection
+                  key={selectedClient.id}
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  currentAuthorName={currentAuthorName}
                 />
               )}
 

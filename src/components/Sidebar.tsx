@@ -25,6 +25,7 @@ import {
   Sparkles,
   Rocket,
   MessageSquare,
+  Eye,
 } from 'lucide-react';
 import type { Client, NavSection } from '../types';
 import { MonsteraPenIcon, ZampriMark } from './BrandMarks';
@@ -132,6 +133,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           id: 'zampri_ads',
           label: 'Anúncios e métricas',
           icon: <BarChart3 className="w-4 h-4" />,
+        },
+        {
+          id: 'zampri_spy',
+          label: 'Spy',
+          icon: <Eye className="w-4 h-4" />,
         },
         {
           id: 'zampri_finance',

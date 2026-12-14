@@ -309,6 +309,7 @@ export type NavSection =
   | 'zampri_launch'
   | 'zampri_sales'
   | 'zampri_ads'
+  | 'zampri_spy'
   | 'zampri_finance'
   | 'zampri_improvements';
 
