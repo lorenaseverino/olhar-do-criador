@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Check,
   CheckCircle2,
   Circle,
+  Copy,
+  KeyRound,
   Lock,
   Plus,
   ShieldAlert,
@@ -9,6 +12,7 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
 import type { Client, NavSection } from '../../types';
 import { ZampriMark } from '../BrandMarks';
 import zampriCyborgHead from '../../assets/zampri/zampri-cyborg-profile.jpg';
@@ -24,12 +28,14 @@ interface ZampriOverviewSectionProps {
   client: Client;
   isAdmin: boolean;
   onSelectSection: (sec: NavSection) => void;
+  onClientUpdated?: (updated: Client) => void;
 }
 
 export const ZampriOverviewSection: React.FC<ZampriOverviewSectionProps> = ({
   client,
   isAdmin,
   onSelectSection,
+  onClientUpdated,
 }) => {
   const [steps, setSteps, { syncedCloud }] = useZampriStore<ActionStepItem[]>(
     client.id,
@@ -43,6 +49,66 @@ export const ZampriOverviewSection: React.FC<ZampriOverviewSectionProps> = ({
   );
 
   const [ownerFilter, setOwnerFilter] = useState<string>('Todos');
+  const [inviteDraft, setInviteDraft] = useState<string>(client.invite_code ?? '');
+  const [savingInvite, setSavingInvite] = useState(false);
+  const [inviteFeedback, setInviteFeedback] = useState<{
+    type: 'ok' | 'err';
+    text: string;
+  } | null>(null);
+  const [copiedInviteLink, setCopiedInviteLink] = useState(false);
+
+  useEffect(() => {
+    setInviteDraft(client.invite_code ?? '');
+  }, [client.invite_code, client.id]);
+
+  const handleSaveInviteCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = inviteDraft.trim().toUpperCase();
+    if (!cleaned) {
+      setInviteFeedback({ type: 'err', text: 'Digite um código de convite antes de salvar.' });
+      return;
+    }
+    setSavingInvite(true);
+    setInviteFeedback(null);
+    try {
+      const { data, error } = await supabase
+        .from('clients')
+        .update({ invite_code: cleaned })
+        .eq('id', client.id)
+        .select('*')
+        .single();
+      if (error) throw error;
+      if (data) {
+        onClientUpdated?.(data as Client);
+      }
+      setInviteDraft(cleaned);
+      setInviteFeedback({
+        type: 'ok',
+        text: `Código atualizado no banco para ${cleaned}.`,
+      });
+    } catch (err) {
+      setInviteFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Erro ao atualizar código de convite.',
+      });
+    } finally {
+      setSavingInvite(false);
+    }
+  };
+
+  const handleCopyInviteLink = async () => {
+    const activeCode = (client.invite_code || inviteDraft).trim().toUpperCase();
+    if (!activeCode) return;
+    const base = `${window.location.origin}${window.location.pathname}`;
+    const url = `${base}?brand=zampri&client=${encodeURIComponent(client.slug)}&invite=${encodeURIComponent(activeCode)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedInviteLink(true);
+      window.setTimeout(() => setCopiedInviteLink(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
   const [showAddStep, setShowAddStep] = useState(false);
   const [newStep, setNewStep] = useState({
     phase: 'Imediato (esta semana)',
@@ -337,6 +403,100 @@ export const ZampriOverviewSection: React.FC<ZampriOverviewSectionProps> = ({
           ))}
         </div>
       </div>
+
+      {/* Private Admin Panel: Client First-Access Invite Code */}
+      {isAdmin && (
+        <div className="rounded-2xl bg-[#000114] text-[#F9F9F9] border border-[#F59B0A]/35 p-4 sm:p-5 space-y-3 shadow-md">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F5400A]/25 border border-[#F5400A]/40 text-[10px] font-bold uppercase tracking-wider text-[#F59B0A]">
+                <Lock className="w-3 h-3" />
+                Só Admin vê · Acesso da cliente
+              </span>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold ${
+                  client.user_id
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35'
+                    : 'bg-[#F59B0A]/20 text-[#F59B0A] border border-[#F59B0A]/35'
+                }`}
+              >
+                {client.user_id ? 'Conta ativada pela cliente' : 'Aguardando primeiro acesso'}
+              </span>
+            </div>
+            <span className="text-[11px] text-[#D4D4D8] font-mono">{client.client_email}</span>
+          </div>
+
+          {!client.user_id ? (
+            <form
+              onSubmit={handleSaveInviteCode}
+              className="flex flex-wrap items-center gap-2.5 pt-1"
+            >
+              <div className="flex items-center gap-2 text-xs text-[#D4D4D8]">
+                <KeyRound className="w-4 h-4 text-[#F59B0A] shrink-0" />
+                <span>Código no banco:</span>
+                <strong className="font-mono text-white px-2 py-0.5 rounded bg-white/10">
+                  {client.invite_code || 'Sem código'}
+                </strong>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 ml-auto">
+                <input
+                  type="text"
+                  value={inviteDraft}
+                  onChange={(e) => {
+                    setInviteDraft(e.target.value.toUpperCase());
+                    setInviteFeedback(null);
+                  }}
+                  placeholder="FERPROSPERA27"
+                  aria-label="Editar código de convite"
+                  className="w-40 px-3 py-1.5 rounded-lg bg-white/10 border border-white/20 text-xs font-mono uppercase text-white placeholder:text-white/40 focus:outline-none focus:border-[#F59B0A]"
+                />
+                <button
+                  type="submit"
+                  disabled={savingInvite}
+                  className="px-3 py-1.5 rounded-lg bg-[#F5400A] hover:bg-[#D63606] disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+                >
+                  {savingInvite ? 'Salvando...' : 'Salvar código'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyInviteLink()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer"
+                >
+                  {copiedInviteLink ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-300" />
+                      Link copiado
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5 text-[#F59B0A]" />
+                      Copiar link
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <p className="text-xs text-[#D4D4D8]">
+              A cliente já ativou a conta e faz login normalmente com e-mail e senha na aba Já tenho
+              acesso.
+            </p>
+          )}
+
+          {inviteFeedback && (
+            <div
+              className={`px-3 py-2 rounded-lg text-xs font-medium ${
+                inviteFeedback.type === 'ok'
+                  ? 'bg-emerald-500/15 border border-emerald-500/35 text-emerald-200'
+                  : 'bg-[#F5400A]/20 border border-[#F5400A]/45 text-[#FDE68A]'
+              }`}
+            >
+              {inviteFeedback.text}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Private Admin Panel: Blindspots & Fears from the Last 5 Meetings */}
       {isAdmin && (

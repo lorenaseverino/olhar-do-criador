@@ -1114,6 +1114,12 @@ export const App: React.FC = () => {
                       setScriptsInitialTab(undefined);
                       setActiveSection(sec);
                     }}
+                    onClientUpdated={(updated) => {
+                      setSelectedClient(updated);
+                      setClients((prev) =>
+                        prev.map((c) => (c.id === updated.id ? updated : c))
+                      );
+                    }}
                   />
                 ) : (
                   <OverviewSection
