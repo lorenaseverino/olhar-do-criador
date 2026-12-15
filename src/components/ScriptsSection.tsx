@@ -20,10 +20,9 @@ import {
   Mic,
   Footprints,
 } from 'lucide-react';
-import type { Client, NotificationEventType, ScriptItem, ScriptStatus } from '../types';
+import type { Client, ScriptItem, ScriptStatus } from '../types';
 import { supabase } from '../lib/supabase';
 import {
-  parseClientNotes,
   stripCheckedMetaFromNotes,
   mergeVisibleNotesWithChecked,
 } from '../lib/lineComments';
@@ -244,13 +243,15 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
   );
 
   const resolveAnaSmartTab = (): ScriptsViewTab => {
-    if (pendingItems.length > 0) return 'tinder';
     if (toRecordItems.length > 0) return 'record';
     return 'list';
   };
 
+  const resolvedInitialTab =
+    isAna && initialTab === 'tinder' ? resolveAnaSmartTab() : initialTab;
+
   const defaultTab: ScriptsViewTab =
-    initialTab ?? (isDiandra ? 'tinder' : isAna ? resolveAnaSmartTab() : 'list');
+    resolvedInitialTab ?? (isDiandra ? 'tinder' : isAna ? resolveAnaSmartTab() : 'list');
 
   const [viewMode, setViewMode] = useState<ScriptsViewTab>(defaultTab);
   const autoPickedAnaRef = useRef(false);
@@ -266,11 +267,11 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
 
   useEffect(() => {
     autoPickedAnaRef.current = false;
-    setViewMode(initialTab ?? (isDiandra ? 'tinder' : isAna ? resolveAnaSmartTab() : 'list'));
+    setViewMode(resolvedInitialTab ?? (isDiandra ? 'tinder' : isAna ? resolveAnaSmartTab() : 'list'));
     setFilterCat('all');
     setFilterStatus('all');
     setRecordCatFilter('all');
-  }, [client.id, mode, isDiandra, isAna, initialTab]);
+  }, [client.id, mode, isDiandra, isAna, resolvedInitialTab]);
 
   useEffect(() => {
     if (!isAna || initialTab || autoPickedAnaRef.current || scripts.length === 0) return;
@@ -311,49 +312,6 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
   const [noteDrafts, setNoteDrafts] = useState<Record<number, string>>({});
   const [noteSaved, setNoteSaved] = useState<Record<number, boolean>>({});
 
-  const logOlharNotification = async (
-    item: ScriptItem,
-    eventType: NotificationEventType,
-    message: string,
-    quotedText = ''
-  ) => {
-    if (!message.trim()) return;
-    await supabase.from('notifications').insert({
-      client_id: client.id,
-      script_id: item.id,
-      script_code: item.code || '',
-      script_title: item.title || '',
-      docs_url: item.docs_url || '',
-      docs_tab_id: item.docs_tab_id || '',
-      source: 'olhar_do_criador',
-      event_type: eventType,
-      author_name: authorLabel,
-      quote_text: quotedText.slice(0, 240),
-      message: message.trim(),
-      synced_to_docs: false,
-      is_read: false,
-    });
-  };
-
-  const logDiffComments = async (item: ScriptItem, previousRaw: string, nextRaw: string) => {
-    const prevParsed = parseClientNotes(previousRaw);
-    const nextParsed = parseClientNotes(nextRaw);
-
-    for (const [lineKey, entry] of Object.entries(nextParsed.lineComments)) {
-      const oldEntry = prevParsed.lineComments[lineKey];
-      if (!oldEntry || oldEntry.comment !== entry.comment) {
-        await logOlharNotification(item, 'comentario', entry.comment, entry.snippet);
-      }
-    }
-
-    if (
-      nextParsed.generalNote.trim() &&
-      nextParsed.generalNote.trim() !== prevParsed.generalNote.trim()
-    ) {
-      await logOlharNotification(item, 'comentario', nextParsed.generalNote.trim(), '');
-    }
-  };
-
   const openNew = () => {
     setEditingId(null);
     setForm({
@@ -369,7 +327,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       body_text: '',
       docs_url: '',
       design_url: '',
-      status: 'aprovacao',
+      status: isAna ? 'aprovado' : 'aprovacao',
       recordDate: '',
       editDate: '',
       postDate: '',
@@ -481,7 +439,6 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
 
   const handleSaveClientNote = async (item: ScriptItem): Promise<boolean> => {
     const text = noteDrafts[item.id] ?? item.client_notes;
-    const prevText = item.client_notes ?? '';
     const { error } = await supabase
       .from('scripts')
       .update({ client_notes: text })
@@ -489,7 +446,6 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     if (error) {
       return false;
     }
-    await logDiffComments(item, prevText, text);
     setNoteSaved((p) => ({ ...p, [item.id]: true }));
     setTimeout(() => setNoteSaved((p) => ({ ...p, [item.id]: false })), 2500);
     onRefresh();
@@ -497,16 +453,11 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
   };
 
   const handleSaveNoteDirect = async (id: number, note: string): Promise<boolean> => {
-    const item = scripts.find((s) => s.id === id);
-    const prevText = item?.client_notes ?? '';
     const { error } = await supabase
       .from('scripts')
       .update({ client_notes: note })
       .eq('id', id);
     if (error) return false;
-    if (item) {
-      await logDiffComments(item, prevText, note);
-    }
     setNoteDrafts((p) => ({ ...p, [id]: note }));
     setNoteSaved((p) => ({ ...p, [id]: true }));
     setTimeout(() => setNoteSaved((p) => ({ ...p, [id]: false })), 2000);
@@ -520,8 +471,6 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     note?: string
   ): Promise<boolean> => {
     setActionError(null);
-    const item = scripts.find((s) => s.id === id);
-    const prevText = item?.client_notes ?? '';
     const nextStatus: ScriptStatus =
       decision === 'approve' ? 'aprovado' : decision === 'adjust' ? 'ajustar' : 'reprovado';
 
@@ -534,27 +483,6 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     if (error) {
       setActionError('Não foi possível salvar a decisão agora. Tente novamente.');
       return false;
-    }
-
-    if (item) {
-      if (note !== undefined && note !== prevText) {
-        await logDiffComments(item, prevText, note);
-      }
-      const decisionEvent: NotificationEventType =
-        decision === 'approve'
-          ? 'aprovacao'
-          : decision === 'adjust'
-            ? 'ajuste'
-            : 'reprovacao';
-      const decisionLabel =
-        decision === 'approve'
-          ? isCarouselsMode
-            ? 'Aprovado no Olhar do Criador e movido para Aprovados.'
-            : 'Aprovado no Olhar do Criador e movido para a fila Gravar.'
-          : decision === 'adjust'
-            ? 'Pedido de ajuste enviado no Olhar do Criador.'
-            : 'Reprovado no Olhar do Criador.';
-      await logOlharNotification(item, decisionEvent, decisionLabel);
     }
 
     onRefresh();
@@ -573,13 +501,6 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       setActionError('Não foi possível marcar como gravado agora. Tente novamente.');
       return;
     }
-    await logOlharNotification(
-      item,
-      'gravado',
-      isCarouselsMode
-        ? 'Carrossel marcado como FINALIZADO no Olhar do Criador.'
-        : 'Marcado como GRAVADO na fila de câmera do Olhar do Criador.'
-    );
     onRefresh();
   };
 
@@ -709,33 +630,39 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
           </div>
         </div>
 
-        {/* 3 Clear Workflow Tabs: Tinder | Para Gravar / Aprovados | Todos */}
+        {/* Clear Workflow Tabs: (Tinder for non-Ana) | Para Gravar / Aprovados | Todos */}
         {scripts.length > 0 && (
           <div className="pt-2.5 border-t border-dashed border-[#D8CEB9]">
-            <div className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex rounded-xl bg-[#ECE6D5] p-1 border border-[#D4CBB6] gap-1">
-              <button
-                type="button"
-                onClick={() => setViewMode('tinder')}
-                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
-                  viewMode === 'tinder'
-                    ? 'bg-[#9E1F24] text-[#FAF6EC] shadow-xs'
-                    : 'text-[#3F4A36] hover:text-[#1E2817]'
-                }`}
-              >
-                <TinderMonsteraBadge className="w-4 h-4" />
-                <span className="truncate">Tinder</span>
-                <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+            <div
+              className={`w-full sm:w-auto grid ${
+                isAna ? 'grid-cols-2' : 'grid-cols-3'
+              } sm:inline-flex rounded-xl bg-[#ECE6D5] p-1 border border-[#D4CBB6] gap-1`}
+            >
+              {!isAna && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode('tinder')}
+                  className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
                     viewMode === 'tinder'
-                      ? 'bg-white/20 text-white'
-                      : stats.pending > 0
-                        ? 'bg-[#9E1F24] text-white'
-                        : 'bg-[#D8D1BE] text-[#4E5A45]'
+                      ? 'bg-[#9E1F24] text-[#FAF6EC] shadow-xs'
+                      : 'text-[#3F4A36] hover:text-[#1E2817]'
                   }`}
                 >
-                  {stats.pending}
-                </span>
-              </button>
+                  <TinderMonsteraBadge className="w-4 h-4" />
+                  <span className="truncate">Tinder</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                      viewMode === 'tinder'
+                        ? 'bg-white/20 text-white'
+                        : stats.pending > 0
+                          ? 'bg-[#9E1F24] text-white'
+                          : 'bg-[#D8D1BE] text-[#4E5A45]'
+                    }`}
+                  >
+                    {stats.pending}
+                  </span>
+                </button>
+              )}
 
               <button
                 type="button"

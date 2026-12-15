@@ -27,7 +27,7 @@ begin
       category = 'Furar Bolha & Repertório',
       body_text = v_body,
       docs_url = '',
-      status = 'aprovacao',
+      status = 'aprovado',
       remessa = 'Leva 1',
       global_number = 2,
       sort_order = 2
@@ -52,7 +52,7 @@ begin
       'Furar Bolha & Repertório',
       v_body,
       '',
-      'aprovacao',
+      'aprovado',
       '',
       'Leva 1',
       2,
