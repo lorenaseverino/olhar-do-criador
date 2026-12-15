@@ -78,17 +78,17 @@ const ANA_CATEGORIES = [
 ];
 
 const ANA_PRODUCTION_SCHEDULE = [
-  { code: 'R01', title: 'Piloto: abertura do Caminho das Índias', record: '15 e 16/12 (casa/aeroporto)', edit: '15 e 16/12 (Alê)', post: '16/12 (Mabê)', note: 'Leva 1 · liberado' },
-  { code: 'R02', title: 'Catar: deserto sem imposto e Copa vs. Brasil', record: '16 a 18/12 (Doha)', edit: '17 e 18/12 (Alê)', post: '18/12 (Mabê)', note: 'Postagem ideal 18/12' },
-  { code: 'R03', title: 'Valentino (Sheikha Moza)', record: '17 a 19/12 (Doha)', edit: '19 e 20/12 (Alê)', post: '20/12 (Mabê)', note: 'Leva 1' },
-  { code: 'R04', title: 'Mehendi: o ritual da noiva na Índia', record: '22/12 (Nova Délhi)', edit: '22 e 23/12 (Alê)', post: '23/12 (Mabê)', note: 'Leva 2 (entrega 19/12)' },
-  { code: 'R05', title: 'Natal: São Tomé e o Natal na Índia', record: '24/12 (Udaipur)', edit: '24 e 25/12 (prioridade!)', post: '25/12 (Mabê)', note: 'Timing crítico Natal' },
-  { code: 'R06', title: 'Rolls-Royce', record: '24 a 26/12 (Udaipur)', edit: '26 e 27/12 (Alê)', post: '27/12 (Mabê)', note: 'Leva 2' },
-  { code: 'R07', title: 'Calça Chanel', record: '26 a 28/12 (Jodhpur)', edit: '28 e 29/12 (Alê)', post: '29/12 (Mabê)', note: 'Leva 3 (entrega 23/12)' },
-  { code: 'R08', title: 'Cidade Rosa (Jaipur)', record: '28 a 30/12 (Jaipur)', edit: '29 e 30/12 (Alê)', post: '30/12 (Mabê)', note: 'Leva 3' },
-  { code: 'R09', title: 'Taj Mahal', record: '30 e 31/12 (Agra)', edit: '30 e 31/12 (Alê)', post: '31/12 (Mabê)', note: 'Leva 4 (entrega 27/12)' },
-  { code: 'R10', title: 'Índia que Hollywood e o feed escondem', record: '31/12 (Agra)', edit: '31/12 e 01/01 (Alê)', post: '01/01 (Mabê)', note: '1º post de 2027' },
-  { code: 'R11', title: 'Bangla Sahib: 35 mil refeições por dia', record: '01 a 03/01 (Nova Délhi)', edit: '02 a 04/01 (Alê)', post: '03 ou 04/01 (Mabê)', note: 'Grand finale' },
+  { code: 'R01', title: 'Piloto: abertura do Caminho das Índias', record: '15 e 16/12 (casa e aeroporto)', edit: '15 e 16/12', post: '16/12', note: 'Leva 1 · liberado' },
+  { code: 'R02', title: 'Catar: deserto sem imposto e Copa vs. Brasil', record: '16 a 18/12 (Doha)', edit: '17 e 18/12', post: '18/12', note: 'Dia Nacional do Catar' },
+  { code: 'R03', title: 'Valentino (Sheikha Moza)', record: '17 a 19/12 (Doha)', edit: '19 e 20/12', post: '20/12', note: 'Leva 1' },
+  { code: 'R04', title: 'Mehendi: o ritual da noiva na Índia', record: '22/12 (Nova Délhi)', edit: '22 e 23/12', post: '23/12', note: 'Leva 2 (entrega 19/12)' },
+  { code: 'R05', title: 'Natal: São Tomé e o Natal na Índia', record: '24/12 (Udaipur)', edit: '24 e 25/12 (prioridade!)', post: '25/12', note: 'Timing crítico Natal' },
+  { code: 'R06', title: 'Rolls-Royce', record: '24 a 26/12 (Udaipur)', edit: '26 e 27/12', post: '27/12', note: 'Leva 2' },
+  { code: 'R07', title: 'Calça Chanel', record: '26 a 28/12 (Jodhpur)', edit: '28 e 29/12', post: '29/12', note: 'Leva 3 (entrega 23/12)' },
+  { code: 'R08', title: 'Cidade Rosa (Jaipur)', record: '28 a 30/12 (Jaipur)', edit: '29 e 30/12', post: '30/12', note: 'Leva 3' },
+  { code: 'R09', title: 'Taj Mahal', record: '30 e 31/12 (Agra)', edit: '30 e 31/12', post: '31/12', note: 'Leva 4 (entrega 27/12)' },
+  { code: 'R10', title: 'Índia que Hollywood e o feed escondem', record: '31/12 (Agra)', edit: '31/12 e 01/01', post: '01/01', note: '1º post de 2027' },
+  { code: 'R11', title: 'Bangla Sahib: 35 mil refeições por dia', record: '01 a 03/01 (Nova Délhi)', edit: '02 a 04/01', post: '03 ou 04/01', note: 'Grand finale' },
 ];
 
 const FormatBadgePill: React.FC<{ badge: ScriptFormatBadge }> = ({ badge }) => {
@@ -115,13 +115,16 @@ const FormatBadgePill: React.FC<{ badge: ScriptFormatBadge }> = ({ badge }) => {
   );
 };
 
-const ProductionScheduleStrip: React.FC<{ schedule: ScriptProductionSchedule }> = ({ schedule }) => (
+const ProductionScheduleStrip: React.FC<{
+  schedule: ScriptProductionSchedule;
+  isAna?: boolean;
+}> = ({ schedule, isAna = true }) => (
   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
     <div className="rounded-xl bg-[#F4F7E8] border border-[#D4DFB4] px-3 py-2 flex items-start gap-2">
       <Video className="w-3.5 h-3.5 text-[#3D5B2B] shrink-0 mt-0.5" />
       <div className="min-w-0">
         <span className="font-typewriter text-[9.5px] uppercase tracking-wider font-bold text-[#4A6D38] block">
-          Ana grava
+          {isAna ? 'Ana grava' : 'Gravação'}
         </span>
         <span className="text-xs font-semibold text-[#1E2817] leading-snug block">
           {schedule.recordDate || 'A definir'}
@@ -132,7 +135,7 @@ const ProductionScheduleStrip: React.FC<{ schedule: ScriptProductionSchedule }> 
       <Scissors className="w-3.5 h-3.5 text-[#8A5A0A] shrink-0 mt-0.5" />
       <div className="min-w-0">
         <span className="font-typewriter text-[9.5px] uppercase tracking-wider font-bold text-[#8A5A0A] block">
-          Editor edita
+          {isAna ? 'Alê edita' : 'Edição'}
         </span>
         <span className="text-xs font-semibold text-[#3D2804] leading-snug block">
           {schedule.editDate || 'A definir'}
@@ -143,7 +146,7 @@ const ProductionScheduleStrip: React.FC<{ schedule: ScriptProductionSchedule }> 
       <Send className="w-3.5 h-3.5 text-[#263D1A] shrink-0 mt-0.5" />
       <div className="min-w-0">
         <span className="font-typewriter text-[9.5px] uppercase tracking-wider font-bold text-[#263D1A] block">
-          Social media posta
+          {isAna ? 'Mabê posta' : 'Postagem'}
         </span>
         <span className="text-xs font-semibold text-[#1E2817] leading-snug block">
           {schedule.postDate || 'A definir'}
@@ -785,7 +788,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                   Fluxo de produção · 11 episódios
                 </p>
                 <h2 className="font-editorial text-lg sm:text-xl text-[#1E2817] leading-snug">
-                  Cronograma de gravação (Ana), edição (Alê) e postagem (Mabê)
+                  Cronograma: Ana grava · Alê edita · Mabê posta
                 </h2>
               </div>
             </div>
@@ -815,8 +818,8 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                     <tr className="bg-[#F4F1E6] border-b border-[#DFD7C4] text-[10px] font-typewriter uppercase tracking-wider text-[#4A6D38]">
                       <th className="py-2 px-3">Ep</th>
                       <th className="py-2 px-3">Ana grava</th>
-                      <th className="py-2 px-3">Editor edita</th>
-                      <th className="py-2 px-3">Social media posta</th>
+                      <th className="py-2 px-3">Alê edita</th>
+                      <th className="py-2 px-3">Mabê posta</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#ECE6D6]">
@@ -952,37 +955,37 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
             <div className="grid sm:grid-cols-3 gap-3 rounded-xl bg-[#F7F4EA] border border-[#DFD7C4] p-3">
               <div>
                 <label className="block text-xs font-semibold text-[#3D5B2B] mb-1">
-                  Dia da Ana gravar
+                  {isAna ? 'Ana grava' : 'Gravação'}
                 </label>
                 <input
                   type="text"
                   value={form.recordDate}
                   onChange={(e) => setForm({ ...form, recordDate: e.target.value })}
-                  placeholder="Ex: 15 e 16/12 (casa/aeroporto)"
+                  placeholder="Ex: 15 e 16/12 (casa e aeroporto)"
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-xs"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-[#8A5A0A] mb-1">
-                  Dia do editor editar
+                  {isAna ? 'Alê edita' : 'Edição'}
                 </label>
                 <input
                   type="text"
                   value={form.editDate}
                   onChange={(e) => setForm({ ...form, editDate: e.target.value })}
-                  placeholder="Ex: 15 e 16/12 (Alê)"
+                  placeholder="Ex: 15 e 16/12"
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-xs"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-[#263D1A] mb-1">
-                  Dia da social media postar
+                  {isAna ? 'Mabê posta' : 'Postagem'}
                 </label>
                 <input
                   type="text"
                   value={form.postDate}
                   onChange={(e) => setForm({ ...form, postDate: e.target.value })}
-                  placeholder="Ex: 16/12 (Mabê)"
+                  placeholder="Ex: 16/12"
                   className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-xs"
                 />
               </div>
@@ -1227,7 +1230,9 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
 
                       {(() => {
                         const schedule = extractScriptSchedule(item.body_text);
-                        return schedule ? <ProductionScheduleStrip schedule={schedule} /> : null;
+                        return schedule ? (
+                          <ProductionScheduleStrip schedule={schedule} isAna={isAna} />
+                        ) : null;
                       })()}
 
                       {cue && (
@@ -1516,7 +1521,9 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
 
                       {(() => {
                         const schedule = extractScriptSchedule(item.body_text);
-                        return schedule ? <ProductionScheduleStrip schedule={schedule} /> : null;
+                        return schedule ? (
+                          <ProductionScheduleStrip schedule={schedule} isAna={isAna} />
+                        ) : null;
                       })()}
 
                       {item.body_text && (

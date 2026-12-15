@@ -533,7 +533,7 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
         if (!mountedRef.current) return;
         setIsEditingBody(false);
         setBodySavePhase('idle');
-      }, 450);
+      }, 750);
     } catch {
       if (!mountedRef.current) return;
       setBodySavePhase('idle');
@@ -1135,31 +1135,31 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
                       type="text"
                       value={sched.recordDate}
                       onChange={(e) => updateSchedField('recordDate', e.target.value)}
+                      placeholder="Ex: 15 e 16/12 (casa e aeroporto)"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#263D1A]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10.5px] font-semibold text-[#4E5A45] mb-1">
+                      Alê edita
+                    </label>
+                    <input
+                      type="text"
+                      value={sched.editDate}
+                      onChange={(e) => updateSchedField('editDate', e.target.value)}
                       placeholder="Ex: 15 e 16/12"
                       className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#263D1A]"
                     />
                   </div>
                   <div>
                     <label className="block text-[10.5px] font-semibold text-[#4E5A45] mb-1">
-                      Editor edita
-                    </label>
-                    <input
-                      type="text"
-                      value={sched.editDate}
-                      onChange={(e) => updateSchedField('editDate', e.target.value)}
-                      placeholder="Ex: 15 e 16/12 (Alê)"
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#263D1A]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10.5px] font-semibold text-[#4E5A45] mb-1">
-                      Social media posta
+                      Mabê posta
                     </label>
                     <input
                       type="text"
                       value={sched.postDate}
                       onChange={(e) => updateSchedField('postDate', e.target.value)}
-                      placeholder="Ex: 16/12 (Mabê)"
+                      placeholder="Ex: 16/12"
                       className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#263D1A]"
                     />
                   </div>

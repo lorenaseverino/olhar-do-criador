@@ -24,7 +24,7 @@ begin
     set
       title = $t$Piloto: abertura do Caminho das Índias$t$,
       category = $cat$Novela Familiar$cat$,
-      body_text = $body$**Cronograma:** Grava: 15 e 16/12 (casa e aeroporto) | Edita: 15 e 16/12 (Alê) | Posta: 16/12 (Mabê)
+      body_text = $body$**Cronograma:** Grava: 15 e 16/12 (casa e aeroporto) | Edita: 15 e 16/12 | Posta: 16/12
 
 **Formato:** narrado em voice over. Grave takes curtos (5s cada) no app gratuito Blackmagic Camera e a narração toda depois no Gravador do iPhone (com microfone se tiver na mala, ou num cantinho silencioso da sala VIP sem eco). Suba tudo na pasta do Drive. Se algum take não der tempo às 5h da manhã, pula sem estresse que o editor resolve!
 
@@ -81,7 +81,7 @@ Tô embarcando agora com a família inteira. Me diz sinceramente: você topava e
       $c$R01$c$,
       $t$Piloto: abertura do Caminho das Índias$t$,
       $cat$Novela Familiar$cat$,
-      $body$**Cronograma:** Grava: 15 e 16/12 (casa e aeroporto) | Edita: 15 e 16/12 (Alê) | Posta: 16/12 (Mabê)
+      $body$**Cronograma:** Grava: 15 e 16/12 (casa e aeroporto) | Edita: 15 e 16/12 | Posta: 16/12
 
 **Formato:** narrado em voice over. Grave takes curtos (5s cada) no app gratuito Blackmagic Camera e a narração toda depois no Gravador do iPhone (com microfone se tiver na mala, ou num cantinho silencioso da sala VIP sem eco). Suba tudo na pasta do Drive. Se algum take não der tempo às 5h da manhã, pula sem estresse que o editor resolve!
 

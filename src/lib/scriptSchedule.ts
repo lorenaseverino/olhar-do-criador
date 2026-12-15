@@ -24,6 +24,8 @@ export function parseScheduleValue(rawValue: string): ScriptProductionSchedule {
       result.recordDate = seg.slice(seg.indexOf(':') + 1).trim();
     } else if (
       low.startsWith('edita:') ||
+      low.startsWith('alê edita:') ||
+      low.startsWith('ale edita:') ||
       low.startsWith('editor edita:') ||
       low.startsWith('edição:') ||
       low.startsWith('edicao:')
@@ -31,6 +33,8 @@ export function parseScheduleValue(rawValue: string): ScriptProductionSchedule {
       result.editDate = seg.slice(seg.indexOf(':') + 1).trim();
     } else if (
       low.startsWith('posta:') ||
+      low.startsWith('mabê posta:') ||
+      low.startsWith('mabe posta:') ||
       low.startsWith('postagem:') ||
       low.startsWith('social media posta:') ||
       low.startsWith('social media:')
