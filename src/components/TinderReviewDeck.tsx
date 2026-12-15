@@ -233,7 +233,8 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
     if (!current) return;
     const serialized = serializeClientNotes(
       parsedCurrentNotes.lineComments,
-      generalNoteDraft.trim()
+      generalNoteDraft.trim(),
+      parsedCurrentNotes.checkedBeats
     );
     setLiveNotesMap((prev) => ({ ...prev, [current.id]: serialized }));
     await triggerDecision('adjust', serialized);

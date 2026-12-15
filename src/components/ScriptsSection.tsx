@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Plus,
   ExternalLink,
@@ -17,7 +17,11 @@ import {
 } from 'lucide-react';
 import type { Client, NotificationEventType, ScriptItem, ScriptStatus } from '../types';
 import { supabase } from '../lib/supabase';
-import { parseClientNotes } from '../lib/lineComments';
+import {
+  parseClientNotes,
+  stripCheckedMetaFromNotes,
+  mergeVisibleNotesWithChecked,
+} from '../lib/lineComments';
 import { LaceCard } from './StationeryUI';
 import { FormattedScriptDoc } from './FormattedScriptDoc';
 import { TinderMonsteraBadge } from './BrandMarks';
@@ -52,10 +56,9 @@ const STATUS_META: Record<ScriptStatus, { label: string; badge: string }> = {
 };
 
 const ANA_CATEGORIES = [
-  'Furar Bolha (FCN)',
-  'Olhar Rara & Cara',
-  'Storytelling & A Cúpula',
-  'Presente de Natal',
+  'Novela Familiar',
+  'Furar Bolha & Repertório',
+  'Lente Rara & Cara',
   'Carrossel',
   'Stories',
   'Outro',
@@ -121,6 +124,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
 }) => {
   const isDiandra = client.slug === 'diandra-santos';
   const isNatalia = client.slug === 'natalia-palmero';
+  const isAna = client.slug === 'ana-eliza';
   const isAdsMode = mode === 'ads';
   const isCarouselsMode = mode === 'carousels';
   const isYoutubeMode = mode === 'youtube';
@@ -149,10 +153,17 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     [scripts]
   );
 
+  const resolveAnaSmartTab = (): ScriptsViewTab => {
+    if (pendingItems.length > 0) return 'tinder';
+    if (toRecordItems.length > 0) return 'record';
+    return 'list';
+  };
+
   const defaultTab: ScriptsViewTab =
-    initialTab ?? (isDiandra ? 'tinder' : 'list');
+    initialTab ?? (isDiandra ? 'tinder' : isAna ? resolveAnaSmartTab() : 'list');
 
   const [viewMode, setViewMode] = useState<ScriptsViewTab>(defaultTab);
+  const autoPickedAnaRef = useRef(false);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
@@ -163,11 +174,18 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
   const [recordingBusyId, setRecordingBusyId] = useState<number | null>(null);
 
   useEffect(() => {
-    setViewMode(initialTab ?? (isDiandra ? 'tinder' : 'list'));
+    autoPickedAnaRef.current = false;
+    setViewMode(initialTab ?? (isDiandra ? 'tinder' : isAna ? resolveAnaSmartTab() : 'list'));
     setFilterCat('all');
     setFilterStatus('all');
     setRecordCatFilter('all');
-  }, [client.id, mode, isDiandra, initialTab]);
+  }, [client.id, mode, isDiandra, isAna, initialTab]);
+
+  useEffect(() => {
+    if (!isAna || initialTab || autoPickedAnaRef.current || scripts.length === 0) return;
+    autoPickedAnaRef.current = true;
+    setViewMode(resolveAnaSmartTab());
+  }, [isAna, initialTab, scripts.length, pendingItems.length, toRecordItems.length]);
 
   useEffect(() => {
     if (!focusScriptId) return;
@@ -1019,7 +1037,13 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                       )}
 
                       {item.body_text && (
-                        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#DED5C2] max-h-[480px] overflow-y-auto shadow-inner">
+                        <div
+                          className={`p-4 sm:p-5 rounded-2xl bg-white border border-[#DED5C2] ${
+                            item.body_text.includes('| --- | --- | --- |')
+                              ? 'max-h-[760px]'
+                              : 'max-h-[480px]'
+                          } overflow-y-auto shadow-inner`}
+                        >
                           <FormattedScriptDoc
                             bodyText={item.body_text}
                             clientNotes={currentNote}
@@ -1178,6 +1202,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                 const st = STATUS_META[item.status] || STATUS_META.em_producao;
                 const currentNote = noteDrafts[item.id] ?? item.client_notes ?? '';
                 const isOddLast = filtered.length % 2 === 1 && idx === filtered.length - 1;
+                const hasDecupagemTable = item.body_text.includes('| --- | --- | --- |');
                 const isHighlighted = focusScriptId === item.id;
 
                 return (
@@ -1185,7 +1210,11 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                     key={item.id}
                     compact
                     className={`p-4 sm:p-5 flex flex-col justify-between gap-4 ${
-                      isOddLast ? 'md:col-span-2 md:w-[calc(50%-0.625rem)] md:mx-auto w-full' : ''
+                      hasDecupagemTable
+                        ? 'md:col-span-2 w-full'
+                        : isOddLast
+                          ? 'md:col-span-2 md:w-[calc(50%-0.625rem)] md:mx-auto w-full'
+                          : ''
                     } ${isHighlighted ? 'ring-2 ring-[#9E1F24]' : ''}`}
                   >
                     <div id={`script-card-${item.id}`} className="space-y-3">
@@ -1233,12 +1262,16 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                       </div>
 
                       {item.body_text && (
-                        <div className="p-3.5 rounded-xl bg-white/95 border border-[#DED5C2] max-h-72 overflow-y-auto">
+                        <div
+                          className={`p-3.5 rounded-xl bg-white/95 border border-[#DED5C2] ${
+                            hasDecupagemTable ? 'max-h-[600px]' : 'max-h-72'
+                          } overflow-y-auto`}
+                        >
                           <FormattedScriptDoc
                             bodyText={item.body_text}
                             clientNotes={currentNote}
                             enableLineComments
-                            compact
+                            compact={!hasDecupagemTable}
                             onNotesChange={(next) =>
                               setNoteDrafts((p) => ({ ...p, [item.id]: next }))
                             }
@@ -1354,9 +1387,15 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                       <div className="space-y-1.5">
                         <textarea
                           rows={2}
-                          value={currentNote}
+                          value={stripCheckedMetaFromNotes(currentNote)}
                           onChange={(e) =>
-                            setNoteDrafts((p) => ({ ...p, [item.id]: e.target.value }))
+                            setNoteDrafts((p) => ({
+                              ...p,
+                              [item.id]: mergeVisibleNotesWithChecked(
+                                e.target.value,
+                                p[item.id] ?? item.client_notes ?? ''
+                              ),
+                            }))
                           }
                           onBlur={() => {
                             if (

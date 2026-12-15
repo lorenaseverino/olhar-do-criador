@@ -7,6 +7,10 @@ import {
   Trash2,
   ExternalLink,
   AlertCircle,
+  Video,
+  Scissors,
+  CheckSquare,
+  Square,
 } from 'lucide-react';
 import {
   parseClientNotes,
@@ -15,10 +19,13 @@ import {
 } from '../lib/lineComments';
 
 interface DocBlock {
-  kind: 'section' | 'alert' | 'meta' | 'line';
+  kind: 'section' | 'alert' | 'meta' | 'line' | 'beat';
   lineKey?: string;
+  beatNumber?: number;
   label?: string;
   text: string;
+  anaCue?: string;
+  editorCue?: string;
 }
 
 const SECTION_HEADINGS = new Set([
@@ -28,10 +35,17 @@ const SECTION_HEADINGS = new Set([
   'instrucoes editor',
   'hooks do anúncio',
   'hooks do anuncio',
+  'hooks para teste a/b',
+  'hooks para teste',
+  'hooks (teste a/b)',
   'corpo do anúncio',
   'corpo do anuncio',
   'roteiro',
+  'roteiro e decupagem',
+  'decupagem',
   'legenda',
+  'manual rápido de gravação',
+  'manual rapido de gravacao',
   'versão reels',
   'versao reels',
   'espaço para percepções pessoais',
@@ -227,6 +241,7 @@ function parseScriptToBlocks(rawText: string): DocBlock[] {
   const rawLines = normalized.split('\n');
   const blocks: DocBlock[] = [];
   let lineCounter = 0;
+  let beatCounter = 0;
 
   for (const rawLine of rawLines) {
     let line = rawLine.trim();
@@ -237,6 +252,37 @@ function parseScriptToBlocks(rawText: string): DocBlock[] {
 
     const isTableRow = line.startsWith('|') && line.endsWith('|');
     if (isTableRow) {
+      const cells = line
+        .slice(1, -1)
+        .split('|')
+        .map((c) => c.trim());
+
+      if (cells.length >= 3) {
+        const c0Plain = stripMarkdownSyntaxForSnippet(cells[0]).toLowerCase();
+        const c1Plain = stripMarkdownSyntaxForSnippet(cells[1]).toLowerCase();
+        const c2Plain = stripMarkdownSyntaxForSnippet(cells[2]).toLowerCase();
+        // Skip header rows like | Roteiro | O que gravar (Ana) | O que fazer na edição (Editor) |
+        const isHeaderRow =
+          (c0Plain.includes('roteiro') || c0Plain.includes('fala') || c0Plain.includes('hook')) &&
+          (c1Plain.includes('ana') || c1Plain.includes('gravar') || c1Plain.includes('especialista')) &&
+          (c2Plain.includes('editor') || c2Plain.includes('edição') || c2Plain.includes('edicao'));
+        if (isHeaderRow) continue;
+
+        if (cells[0]) {
+          lineCounter += 1;
+          beatCounter += 1;
+          blocks.push({
+            kind: 'beat',
+            lineKey: `L${lineCounter}`,
+            beatNumber: beatCounter,
+            text: cells[0],
+            anaCue: cells[1] || '',
+            editorCue: cells[2] || '',
+          });
+          continue;
+        }
+      }
+
       line = line.slice(1, -1).trim();
       if (!line) continue;
     }
@@ -347,9 +393,52 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
   const blocks = useMemo(() => parseScriptToBlocks(bodyText), [bodyText]);
   const parsed = useMemo(() => parseClientNotes(clientNotes), [clientNotes]);
 
+  const beatBlocks = useMemo(() => blocks.filter((b) => b.kind === 'beat'), [blocks]);
+  const hasBeats = beatBlocks.length > 0;
+
+  const [decupagemRole, setDecupagemRole] = useState<'ana' | 'editor'>('ana');
   const [activeLineKey, setActiveLineKey] = useState<string | null>(null);
   const [draftText, setDraftText] = useState('');
   const [savingLine, setSavingLine] = useState<string | null>(null);
+  const [savingBeatKey, setSavingBeatKey] = useState<string | null>(null);
+
+  const checkedSet = useMemo(() => new Set(parsed.checkedBeats), [parsed.checkedBeats]);
+
+  const rolePrefix = decupagemRole === 'ana' ? 'A' : 'E';
+  const activeRoleBeats = useMemo(
+    () =>
+      beatBlocks.filter((b) => {
+        const cue = decupagemRole === 'ana' ? b.anaCue : b.editorCue;
+        return Boolean(cue && cue.trim());
+      }),
+    [beatBlocks, decupagemRole]
+  );
+  const completedCount = useMemo(
+    () =>
+      activeRoleBeats.filter((b) => checkedSet.has(`${rolePrefix}${b.beatNumber}`)).length,
+    [activeRoleBeats, checkedSet, rolePrefix]
+  );
+
+  const toggleBeatCheck = async (beatNumber: number) => {
+    const token = `${rolePrefix}${beatNumber}`;
+    const nextSet = new Set(parsed.checkedBeats);
+    if (nextSet.has(token)) {
+      nextSet.delete(token);
+    } else {
+      nextSet.add(token);
+    }
+    const serialized = serializeClientNotes(
+      parsed.lineComments,
+      parsed.generalNote,
+      Array.from(nextSet)
+    );
+    onNotesChange?.(serialized);
+    if (onSaveNotes) {
+      setSavingBeatKey(token);
+      await onSaveNotes(serialized);
+      setSavingBeatKey(null);
+    }
+  };
 
   const openLineComment = (lineKey: string) => {
     const existing = parsed.lineComments[lineKey];
@@ -371,7 +460,7 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
       delete nextMap[lineKey];
     }
 
-    const serialized = serializeClientNotes(nextMap, parsed.generalNote);
+    const serialized = serializeClientNotes(nextMap, parsed.generalNote, parsed.checkedBeats);
     onNotesChange?.(serialized);
     setActiveLineKey(null);
     setDraftText('');
@@ -386,7 +475,7 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
   const deleteLineComment = async (lineKey: string) => {
     const nextMap: Record<string, LineCommentEntry> = { ...parsed.lineComments };
     delete nextMap[lineKey];
-    const serialized = serializeClientNotes(nextMap, parsed.generalNote);
+    const serialized = serializeClientNotes(nextMap, parsed.generalNote, parsed.checkedBeats);
     onNotesChange?.(serialized);
     if (activeLineKey === lineKey) {
       setActiveLineKey(null);
@@ -406,7 +495,253 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
         if (enableLineComments) e.stopPropagation();
       }}
     >
+      {hasBeats && (
+        <div className="sticky top-0 z-10 -mx-1 px-2 py-2 mb-2 rounded-xl bg-[#F7F4EA]/95 backdrop-blur-xs border border-[#DFD7C4] flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center p-0.5 rounded-lg bg-[#E9E4D4] border border-[#D8D0BC]">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setDecupagemRole('ana');
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11.5px] font-semibold transition-all cursor-pointer ${
+                decupagemRole === 'ana'
+                  ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
+                  : 'text-[#4B5842] hover:text-[#1E2817]'
+              }`}
+            >
+              <Video
+                className={`w-3.5 h-3.5 ${
+                  decupagemRole === 'ana' ? 'text-[#C5F04A]' : 'text-[#5A6B4F]'
+                }`}
+              />
+              Visão Ana · Gravação
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setDecupagemRole('editor');
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11.5px] font-semibold transition-all cursor-pointer ${
+                decupagemRole === 'editor'
+                  ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
+                  : 'text-[#4B5842] hover:text-[#1E2817]'
+              }`}
+            >
+              <Scissors
+                className={`w-3.5 h-3.5 ${
+                  decupagemRole === 'editor' ? 'text-[#C5F04A]' : 'text-[#5A6B4F]'
+                }`}
+              />
+              Visão Editor · Edição
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-typewriter text-[10.5px] font-bold ${
+                activeRoleBeats.length > 0 && completedCount === activeRoleBeats.length
+                  ? 'bg-[#263D1A] text-[#C5F04A]'
+                  : 'bg-[#E9EED8] text-[#263D1A]'
+              }`}
+            >
+              <CheckSquare className="w-3 h-3" />
+              {completedCount}/{activeRoleBeats.length}{' '}
+              {decupagemRole === 'ana' ? 'gravados' : 'editados'}
+            </span>
+            {savingBeatKey && (
+              <span className="text-[10px] font-typewriter text-[#6A765F]">salvando...</span>
+            )}
+          </div>
+        </div>
+      )}
+
       {blocks.map((block, idx) => {
+        if (block.kind === 'beat') {
+          const lineKey = block.lineKey!;
+          const beatNum = block.beatNumber!;
+          const checkToken = `${rolePrefix}${beatNum}`;
+          const isChecked = checkedSet.has(checkToken);
+          const activeCue = decupagemRole === 'ana' ? block.anaCue : block.editorCue;
+          const existingComment = parsed.lineComments[lineKey];
+          const isEditing = activeLineKey === lineKey;
+          const isSavingThis = savingLine === lineKey;
+
+          return (
+            <div
+              key={lineKey}
+              className={`group rounded-xl border transition-colors ${
+                existingComment || isEditing
+                  ? 'bg-[#FFFDF3] border-[#E6D189]'
+                  : isChecked
+                    ? 'bg-[#F3F8E9] border-[#C9DBA4]'
+                    : 'bg-[#FCFBF7] border-[#E6DFCE] hover:border-[#C9D2B5]'
+              } px-3 py-2.5`}
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-start">
+                {/* Left column: exact script speech */}
+                <div className="sm:col-span-6 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div
+                      className={`flex-1 min-w-0 leading-relaxed text-[#1E2817] ${
+                        enableLineComments ? 'cursor-pointer' : ''
+                      }`}
+                      onClick={() => {
+                        if (enableLineComments && !isEditing) openLineComment(lineKey);
+                      }}
+                    >
+                      {renderInlineDocText(block.text)}
+                    </div>
+                    {enableLineComments && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (isEditing) {
+                            setActiveLineKey(null);
+                          } else {
+                            openLineComment(lineKey);
+                          }
+                        }}
+                        title={
+                          existingComment ? 'Editar comentário nesta fala' : 'Comentar nesta fala'
+                        }
+                        className={`shrink-0 inline-flex items-center gap-1 px-1.5 py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
+                          existingComment
+                            ? 'bg-[#F7E39E] text-[#5C4200]'
+                            : isEditing
+                              ? 'bg-[#263D1A] text-white'
+                              : 'text-[#6A765F] sm:opacity-35 sm:group-hover:opacity-100 hover:bg-[#E7EBD5] hover:text-[#263D1A]'
+                        }`}
+                      >
+                        {existingComment ? (
+                          <MessageSquare className="w-3 h-3" />
+                        ) : (
+                          <MessageSquarePlus className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Right column: clickable checkbox + active role cue */}
+                <div className="sm:col-span-6 min-w-0 sm:border-l sm:border-dashed sm:border-[#DED6C3] sm:pl-3">
+                  {activeCue ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void toggleBeatCheck(beatNum);
+                      }}
+                      className="w-full text-left flex items-start gap-2 group/chk cursor-pointer"
+                    >
+                      <span
+                        className={`mt-0.5 shrink-0 transition-colors ${
+                          isChecked
+                            ? 'text-[#263D1A]'
+                            : 'text-[#8B987C] group-hover/chk:text-[#263D1A]'
+                        }`}
+                      >
+                        {isChecked ? (
+                          <CheckSquare className="w-4 h-4 fill-[#C8DF8A]" />
+                        ) : (
+                          <Square className="w-4 h-4" />
+                        )}
+                      </span>
+                      <span className="text-[12.5px] leading-relaxed">
+                        <span className="font-typewriter text-[9.5px] uppercase tracking-wider font-bold text-[#6E8646] block mb-0.5">
+                          {decupagemRole === 'ana' ? 'Gravar' : 'Edição'}
+                        </span>
+                        <span
+                          className={`transition-all ${
+                            isChecked
+                              ? 'line-through text-[#68785B]'
+                              : 'text-[#39492F]'
+                          }`}
+                        >
+                          {renderInlineDocText(activeCue)}
+                        </span>
+                      </span>
+                    </button>
+                  ) : (
+                    <span className="text-[11.5px] italic text-[#8A947F]">
+                      Sem ação extra nesta fala.
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {existingComment && !isEditing && (
+                <div className="mt-2 pt-2 border-t border-dashed border-[#E6D49A] flex items-start justify-between gap-2">
+                  <p className="text-xs text-[#594100] leading-snug">
+                    <strong className="font-semibold">Comentário:</strong>{' '}
+                    {existingComment.comment}
+                    {isSavingThis && (
+                      <span className="ml-2 text-[10px] text-[#7D6620]">(salvando...)</span>
+                    )}
+                  </p>
+                  {enableLineComments && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void deleteLineComment(lineKey);
+                      }}
+                      title="Apagar comentário"
+                      className="p-1 rounded text-[#8B6F23] hover:text-red-700 hover:bg-red-50 cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {isEditing && (
+                <div
+                  className="mt-2 pt-2 border-t border-dashed border-[#DFC77B] space-y-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={draftText}
+                      onChange={(e) => setDraftText(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          void commitLineComment(lineKey, block.text);
+                        } else if (e.key === 'Escape') {
+                          setActiveLineKey(null);
+                        }
+                      }}
+                      placeholder="Escreva seu comentário para esta fala..."
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-[#C9B97E] text-xs text-[#1E2817] focus:outline-none focus:border-[#4A6D38]"
+                      autoFocus
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void commitLineComment(lineKey, block.text)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#263D1A] hover:bg-[#1B2D12] text-[#FAF6EC] text-xs font-semibold cursor-pointer shrink-0"
+                    >
+                      <Check className="w-3.5 h-3.5 text-[#C5F04A]" />
+                      Salvar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveLineKey(null)}
+                      className="p-1.5 rounded-lg text-[#6A765F] hover:bg-black/5 cursor-pointer shrink-0"
+                      aria-label="Fechar"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        }
+
         if (block.kind === 'meta') {
           return (
             <div

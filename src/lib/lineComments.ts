@@ -7,25 +7,37 @@ export interface LineCommentEntry {
 export interface ParsedClientNotes {
   lineComments: Record<string, LineCommentEntry>;
   generalNote: string;
+  checkedBeats: string[];
 }
 
 const LINE_COMMENT_REGEX = /^\[(L\d+)\s*·\s*"([^"]*)"\]\s*(.+)$/;
+const CHECKED_BEATS_REGEX = /^\[CHECKED:([A-Za-z0-9_, -]*)\]$/;
 
 /**
- * Parses scripts.client_notes into structured per-line comments plus any general note.
- * Keeps 100% compatibility with plain-text notes written before or from List view.
+ * Parses scripts.client_notes into structured per-line comments, checked decupagem beats,
+ * plus any general note. Keeps 100% compatibility with plain-text notes written before.
  */
 export function parseClientNotes(raw?: string | null): ParsedClientNotes {
   const lineComments: Record<string, LineCommentEntry> = {};
   const generalLines: string[] = [];
+  const checkedSet = new Set<string>();
 
   if (!raw || !raw.trim()) {
-    return { lineComments, generalNote: '' };
+    return { lineComments, generalNote: '', checkedBeats: [] };
   }
 
   for (const line of raw.split('\n')) {
     const trimmed = line.trim();
     if (!trimmed) continue;
+
+    const checkedMatch = trimmed.match(CHECKED_BEATS_REGEX);
+    if (checkedMatch) {
+      for (const token of checkedMatch[1].split(',')) {
+        const clean = token.trim();
+        if (clean) checkedSet.add(clean);
+      }
+      continue;
+    }
 
     const match = trimmed.match(LINE_COMMENT_REGEX);
     if (match) {
@@ -43,16 +55,18 @@ export function parseClientNotes(raw?: string | null): ParsedClientNotes {
   return {
     lineComments,
     generalNote: generalLines.join('\n').trim(),
+    checkedBeats: Array.from(checkedSet),
   };
 }
 
 /**
- * Serializes per-line comments + optional general note back into clean human-readable
- * text stored directly in scripts.client_notes.
+ * Serializes per-line comments + optional general note + checked decupagem beats back
+ * into clean text stored directly in scripts.client_notes.
  */
 export function serializeClientNotes(
   lineComments: Record<string, LineCommentEntry>,
-  generalNote: string
+  generalNote: string,
+  checkedBeats: string[] = []
 ): string {
   const entries = Object.values(lineComments)
     .filter((entry) => entry.comment.trim().length > 0)
@@ -79,7 +93,29 @@ export function serializeClientNotes(
     lines.push(trimmedGeneral);
   }
 
+  const uniqueChecked = Array.from(new Set(checkedBeats.map((b) => b.trim()).filter(Boolean)));
+  if (uniqueChecked.length > 0) {
+    if (lines.length > 0) lines.push('');
+    lines.push(`[CHECKED:${uniqueChecked.join(',')}]`);
+  }
+
   return lines.join('\n');
+}
+
+export function stripCheckedMetaFromNotes(raw?: string | null): string {
+  if (!raw) return '';
+  return raw
+    .split('\n')
+    .filter((line) => !CHECKED_BEATS_REGEX.test(line.trim()))
+    .join('\n')
+    .trim();
+}
+
+export function mergeVisibleNotesWithChecked(visibleText: string, originalRaw?: string | null): string {
+  const { checkedBeats } = parseClientNotes(originalRaw);
+  const cleanVisible = stripCheckedMetaFromNotes(visibleText);
+  if (checkedBeats.length === 0) return cleanVisible;
+  return cleanVisible ? `${cleanVisible}\n\n[CHECKED:${checkedBeats.join(',')}]` : `[CHECKED:${checkedBeats.join(',')}]`;
 }
 
 export function countLineComments(raw?: string | null): number {
