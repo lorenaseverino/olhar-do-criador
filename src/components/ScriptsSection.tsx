@@ -1136,66 +1136,108 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       ) : (
         /* TAB 3: TODOS (ARQUIVO COMPLETO + POSTADOS) */
         <>
-          {scripts.length > 0 && (
-            <div className="space-y-2">
-              {!isSingleCategoryMode && (
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setFilterCat('all')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer shadow-xs ${
-                      filterCat === 'all'
-                        ? 'bg-[#263D1A] text-[#FAF6EC]'
-                        : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
-                    }`}
-                  >
-                    Todos ({scripts.length})
-                  </button>
-                  {Array.from(new Set(scripts.map((s) => s.category))).map((cat) => (
+          {scripts.length > 0 && (() => {
+            const uniqueCategories = Array.from(
+              new Set(scripts.map((s) => s.category).filter(Boolean))
+            );
+            const statusEntries = (
+              [
+                ['aprovacao', `Para aprovar (${stats.pending})`, stats.pending],
+                [
+                  'aprovado',
+                  isCarouselsMode
+                    ? `Aprovados (${stats.approved})`
+                    : `Para gravar (${stats.approved})`,
+                  stats.approved,
+                ],
+                [
+                  'gravado',
+                  isCarouselsMode
+                    ? `Finalizados (${stats.recorded})`
+                    : `Gravados (${stats.recorded})`,
+                  stats.recorded,
+                ],
+                ['postado', `Postados (${stats.posted})`, stats.posted],
+                ['ajustar', `Para ajustar (${stats.adjust})`, stats.adjust],
+                ['reprovado', `Reprovados (${stats.rejected})`, stats.rejected],
+              ] as const
+            ).filter(([stKey, , count]) => count > 0 || filterStatus === stKey);
+
+            const showCategoryBar = !isSingleCategoryMode && uniqueCategories.length > 1;
+            const showStatusBar = statusEntries.length > 1;
+
+            if (!showCategoryBar && !showStatusBar) return null;
+
+            return (
+              <div className="space-y-2">
+                {showCategoryBar && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="px-2 py-0.5 rounded-md bg-[#FAF6EC]/80 text-[#55614A] font-typewriter text-[10px] uppercase tracking-wider font-bold">
+                      Linha editorial
+                    </span>
                     <button
-                      key={cat}
                       type="button"
-                      onClick={() => setFilterCat(cat)}
+                      onClick={() => setFilterCat('all')}
                       className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer shadow-xs ${
-                        filterCat === cat
+                        filterCat === 'all'
                           ? 'bg-[#263D1A] text-[#FAF6EC]'
                           : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
                       }`}
                     >
-                      {cat}
+                      Todas
                     </button>
-                  ))}
-                </div>
-              )}
+                    {uniqueCategories.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setFilterCat(cat)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer shadow-xs ${
+                          filterCat === cat
+                            ? 'bg-[#263D1A] text-[#FAF6EC]'
+                            : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
-              <div className="flex flex-wrap gap-1.5">
-                {(
-                  [
-                    ['all', `Todos os status (${scripts.length})`],
-                    ['aprovacao', `Para aprovar (${stats.pending})`],
-                    ['aprovado', isCarouselsMode ? `Aprovados (${stats.approved})` : `Para gravar (${stats.approved})`],
-                    ['gravado', isCarouselsMode ? `Finalizados (${stats.recorded})` : `Gravados (${stats.recorded})`],
-                    ['postado', `Postados (${stats.posted})`],
-                    ['ajustar', `Para ajustar (${stats.adjust})`],
-                    ['reprovado', `Reprovados (${stats.rejected})`],
-                  ] as const
-                ).map(([stKey, label]) => (
-                  <button
-                    key={stKey}
-                    type="button"
-                    onClick={() => setFilterStatus(stKey)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${
-                      filterStatus === stKey
-                        ? 'bg-[#1F3115] text-[#C5F04A]'
-                        : 'bg-white/75 border border-[#D5CBB5] text-[#4E5A45]'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
+                {showStatusBar && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="px-2 py-0.5 rounded-md bg-[#FAF6EC]/80 text-[#55614A] font-typewriter text-[10px] uppercase tracking-wider font-bold">
+                      Status
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setFilterStatus('all')}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${
+                        filterStatus === 'all'
+                          ? 'bg-[#1F3115] text-[#C5F04A]'
+                          : 'bg-white/75 border border-[#D5CBB5] text-[#4E5A45]'
+                      }`}
+                    >
+                      Todos ({scripts.length})
+                    </button>
+                    {statusEntries.map(([stKey, label]) => (
+                      <button
+                        key={stKey}
+                        type="button"
+                        onClick={() => setFilterStatus(stKey)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${
+                          filterStatus === stKey
+                            ? 'bg-[#1F3115] text-[#C5F04A]'
+                            : 'bg-white/75 border border-[#D5CBB5] text-[#4E5A45]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {filtered.length === 0 ? (
             <LaceCard compact className="p-10 text-center space-y-2.5 max-w-lg mx-auto">
