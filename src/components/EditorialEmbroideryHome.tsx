@@ -48,14 +48,14 @@ const EDITORIAL_LINES: EditorialLineInfo[] = [
     formats: [
       'Carrossel contrastante ou autoral (sem print de Twitter)',
       'YouTube profundo (livros e método)',
-      'Reels Lo-Fi diretos e práticos',
+      'Reels Lo-Fi diretos e objetivos',
     ],
     examples: [
       'Seu concorrente sabe metade do que você sabe, mas liga a câmera',
       'How Brands Grow (Byron Sharp) no YouTube',
       'Carrossel contrastante com fotos antigas',
     ],
-    goal: 'Construir autoridade comercial e trazer clientes de alto valor.',
+    goal: 'construir autoridade comercial e trazer clientes de alto valor.',
     targetSection: 'scripts',
   },
   {
@@ -68,20 +68,20 @@ const EDITORIAL_LINES: EditorialLineInfo[] = [
     threadLight: '#4E7439',
     badgeBg: 'bg-[#DCE6CF]',
     badgeText: 'text-[#1D3014]',
-    shareLabel: 'Foco 80% dos Reels em Dezembro',
+    shareLabel: 'Diva na Cadeira + Segredinhos Sujos + Substack',
     plainSummary:
-      'Desmascara bastidores sujos do mercado, das big techs e de marcas pessoais famosas, sempre fechando com uma aplicação prática e ética para o negócio de quem assiste. A opinião técnica entra só no final.',
+      'Desmascara bastidores do mercado, das big techs, da cultura e de grandes marcas, sempre fechando com uma aplicação direta e ética para o negócio de quem assiste. A opinião técnica entra só no final.',
     formats: [
-      'Segredinhos Sujos em série (ex: Série de IA)',
-      'Tela Verde com 4 fotos no celular',
-      'Formato Isabela Matte no escritório (imagens no centro)',
+      'Diva na Cadeira · Nada é Óbvio (@segueadi)',
+      'Segredinhos Sujos em série (ex: Série de IA em 4 telas)',
+      'Substack no Escritório (@segueadi.daily)',
     ],
     examples: [
-      'Série de IA: Quanto você custa para a IA, Glasswing, Subclasse e Filhos sem tela',
-      'Hailey Bieber e a entrevista de 1 bilhão',
-      'Por que toda marca hoje parece uma seita?',
+      'Série de IA: fatura invisível (R23), Meta Muse (R24) e professores humanos vs. IA',
+      'Jaqueta de couro dos bilionários da IA e curtidas como boletim escolar',
+      'Por que toda marca hoje parece uma seita? (Y3 + C5)',
     ],
-    goal: 'Recuperar previsibilidade de alcance, gerar debate seguro e atrair público qualificado.',
+    goal: 'recuperar previsibilidade de alcance, gerar debate seguro e atrair público qualificado.',
     targetSection: 'scripts',
   },
   {
@@ -107,7 +107,7 @@ const EDITORIAL_LINES: EditorialLineInfo[] = [
       'Torne-se a empresária que você tem medo de ser (YouTube Y5)',
       'Reunião com Ferri e como construir respeito na mesa',
     ],
-    goal: 'Gerar identificação profunda com empresários, executivos e compradores prontos.',
+    goal: 'gerar identificação profunda com empresários, executivos e compradores prontos.',
     targetSection: 'scripts',
   },
 ];
@@ -193,10 +193,11 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
       <LaceCard compact className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <p className="font-hand text-xl text-[#9E1F24] leading-none">
-            Combinado de dezembro · Janela de previsibilidade
+            Combinado de dezembro · Operação em dois perfis
           </p>
           <p className="text-xs sm:text-sm text-[#2D3826] leading-relaxed">
-            <strong>80% dos Reels</strong> focados em <strong>Segredinhos Sujos</strong> (Série de IA em Tela Verde 4 fotos ou Formato Isabela Matte) + <strong>20%</strong> em Lo-Fi e bastidores + <strong>1 formato fixo de Carrossel</strong> e frases estilo Pinterest.
+            <strong>@segueadi (vermelho):</strong> 3 a 4 posts/semana combinando <strong>Diva na Cadeira</strong>, <strong>Segredinhos Sujos</strong>, <strong>Carrossel Cross-YT</strong> (quarta com YouTube) e <strong>Collab / Pauta Quente</strong>.{' '}
+            <strong>@segueadi.daily (amarelo):</strong> 1 post por dia com <strong>3x Substack no Escritório</strong>, <strong>Cortes LMP</strong>, <strong>Carrossel Visão de Mundo / Formato Elástico</strong> e <strong>Mapa Mental</strong>.
           </p>
         </div>
       </LaceCard>
@@ -482,9 +483,9 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                 style={{ opacity: getOpacity('linha-2') }}
                 onClick={() => setActiveLine(activeLine === 'linha-2' ? 'all' : 'linha-2')}
               >
-                <rect x="230" y="34" width="174" height="22" rx="11" fill="#FBF8F1" stroke="#263D1A" strokeWidth="1.2" />
+                <rect x="248" y="34" width="138" height="22" rx="11" fill="#FBF8F1" stroke="#263D1A" strokeWidth="1.2" />
                 <text x="317" y="49" textAnchor="middle" fill="#1D3014" fontSize="10.5" fontWeight="700" fontFamily="DM Sans, sans-serif">
-                  2 · DECIFRA (80% DEZ)
+                  2 · DECIFRA
                 </text>
               </g>
 
@@ -640,7 +641,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
                       className={`px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap ${line.badgeBg} ${line.badgeText}`}
                     >
                       {line.id === 'linha-2'
-                        ? '80% Reels Dez'
+                        ? 'Diva · Segredinhos · Substack'
                         : line.shareLabel.split('+')[0].trim()}
                     </span>
                   </div>

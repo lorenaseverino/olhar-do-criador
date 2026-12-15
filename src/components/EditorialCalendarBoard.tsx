@@ -68,7 +68,7 @@ const PROFILE_META: Record<
     barClass: 'bg-[#9E1F24]',
     dotStyle: { backgroundColor: '#9E1F24' },
     filterActiveClass: 'bg-[#9E1F24] text-white border-[#9E1F24]',
-    rhythmHint: '3 a 4 posts/sem (Segredinhos Sujos, Pautas Quentes, Carrosséis, Autorais)',
+    rhythmHint: '3 a 4 posts/sem (Diva na Cadeira, Segredinhos Sujos, Carrossel Cross-YT, Pautas Quentes)',
   },
   daily: {
     label: '@segueadi.daily',
@@ -78,7 +78,7 @@ const PROFILE_META: Record<
     barClass: 'bg-[#E0A300]',
     dotStyle: { backgroundColor: '#E0A300' },
     filterActiveClass: 'bg-[#D99B00] text-white border-[#D99B00]',
-    rhythmHint: '1 post/dia (Substack no Escritório, Mapa Mental, Visão de Mundo, Elástico)',
+    rhythmHint: '1 post/dia (Substack no Escritório, Cortes LMP, Mapa Mental, Visão de Mundo, Elástico)',
   },
   collab: {
     label: 'Collab (@segueadi + Daily)',
@@ -148,6 +148,8 @@ const STATUS_META: Record<
 
 const FORMAT_SUGGESTIONS = [
   'Substack no Escritório',
+  'Diva na Cadeira',
+  'Bastidores LMP',
   'Mapa Mental',
   'Segredinhos Sujos',
   'Pauta Quente · Nada é Óbvio',
@@ -162,6 +164,11 @@ const FORMAT_SUGGESTIONS = [
 
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
+}
+
+function getLocalTodayIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
 }
 
 function formatDayHeading(isoDate: string): string {
@@ -193,7 +200,7 @@ interface PostFormState {
 }
 
 const EMPTY_FORM: PostFormState = {
-  post_date: '2026-12-14',
+  post_date: getLocalTodayIso(),
   profile: 'segueadi',
   format_label: 'Segredinhos Sujos',
   title: '',
@@ -588,7 +595,7 @@ export const EditorialCalendarBoard: React.FC<EditorialCalendarBoardProps> = ({
 
           <div className="grid sm:grid-cols-2 gap-2.5">
             <label className="block space-y-1">
-              <span className="text-[11px] font-semibold text-[#4E5A45]">Formato prático</span>
+              <span className="text-[11px] font-semibold text-[#4E5A45]">Formato editorial</span>
               <input
                 type="text"
                 list="calendar-format-suggestions"
@@ -712,7 +719,7 @@ export const EditorialCalendarBoard: React.FC<EditorialCalendarBoardProps> = ({
             const iso = `${viewYear}-${pad2(viewMonth + 1)}-${pad2(day)}`;
             const dayItems = postsByDate.get(iso) ?? [];
             const isSelected = selectedDate === iso;
-            const isToday = iso === '2026-12-11';
+            const isToday = iso === getLocalTodayIso();
             const hasWarning = dayItems.some((i) => i.automation_note.trim().length > 0);
 
             return (
