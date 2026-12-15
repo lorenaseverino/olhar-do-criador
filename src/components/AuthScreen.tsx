@@ -389,6 +389,39 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
 
             {/* Right compact login column */}
             <div className="md:col-span-6">
+              <div className="flex p-1 rounded-xl bg-[#EAECE2] border border-[#D4CBB6]/70 mb-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('login');
+                    setError(null);
+                    setInfo(null);
+                  }}
+                  className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    mode === 'login'
+                      ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
+                      : 'text-[#55614A] hover:text-[#263D1A]'
+                  }`}
+                >
+                  Já tenho acesso
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('first-access');
+                    setError(null);
+                    setInfo(null);
+                  }}
+                  className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    mode === 'first-access'
+                      ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
+                      : 'text-[#55614A] hover:text-[#263D1A]'
+                  }`}
+                >
+                  Primeiro acesso
+                </button>
+              </div>
+
               <h2 className="font-editorial text-2xl text-[#263D1A] mb-4">
                 {mode === 'login' ? 'Entre no seu espaço' : 'Ative seu código de convite'}
               </h2>
