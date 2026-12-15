@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   MessageSquarePlus,
   MessageSquare,
@@ -12,12 +12,18 @@ import {
   CheckSquare,
   Square,
   Pencil,
+  Loader2,
 } from 'lucide-react';
 import {
   parseClientNotes,
   serializeClientNotes,
   type LineCommentEntry,
 } from '../lib/lineComments';
+import {
+  formatScheduleLine,
+  parseScheduleValue,
+  type ScriptProductionSchedule,
+} from '../lib/scriptSchedule';
 
 interface DocBlock {
   kind: 'section' | 'alert' | 'meta' | 'line' | 'beat';
@@ -347,7 +353,7 @@ function parseScriptToBlocks(rawText: string): DocBlock[] {
 
     // Metadata key: value lines (Linhas Editoriais, Justificativa, Formato, Objetivo, Instruções...)
     const metaMatch = contentLine.match(
-      /^\*{1,3}(Linhas?\s+Editoria(?:is|l)[^:*]*|Justificativa|Formato|Objetivo|Instruções\s+de\s+gravação|Instruções\s+de\s+edição|Referência|Inspiração|Nota)\s*:?\*{1,3}\s*:?\s*(.+)$/i
+      /^\*{1,3}(Cronograma|Linhas?\s+Editoria(?:is|l)[^:*]*|Justificativa|Formato|Objetivo|Instruções\s+de\s+gravação|Instruções\s+de\s+edição|Referência|Inspiração|Nota)\s*:?\*{1,3}\s*:?\s*(.+)$/i
     );
     if (metaMatch) {
       lineCounter += 1;
@@ -392,6 +398,7 @@ interface FormattedScriptDocProps {
   canEditBody?: boolean;
   onSaveBodyText?: (nextBodyText: string) => Promise<boolean> | boolean;
   hideFirstFormatLine?: boolean;
+  hideScheduleLine?: boolean;
   compact?: boolean;
 }
 
@@ -404,6 +411,7 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
   canEditBody = false,
   onSaveBodyText,
   hideFirstFormatLine = false,
+  hideScheduleLine = false,
   compact = false,
 }) => {
   const blocks = useMemo(() => parseScriptToBlocks(bodyText), [bodyText]);
@@ -421,10 +429,28 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
   const [isEditingBody, setIsEditingBody] = useState(false);
   const [beatDrafts, setBeatDrafts] = useState<Record<number, [string, string, string]>>({});
   const [lineDrafts, setLineDrafts] = useState<Record<number, string>>({});
-  const [savingBody, setSavingBody] = useState(false);
+  const [bodySavePhase, setBodySavePhase] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [bodySavedFlash, setBodySavedFlash] = useState(false);
+  const [bodyError, setBodyError] = useState('');
+  const savingBody = bodySavePhase === 'saving';
+  const mountedRef = useRef(true);
+  const bodyCollapseTimerRef = useRef<number | null>(null);
+  const bodyFlashTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (bodyCollapseTimerRef.current) window.clearTimeout(bodyCollapseTimerRef.current);
+      if (bodyFlashTimerRef.current) window.clearTimeout(bodyFlashTimerRef.current);
+    };
+  }, []);
 
   const startBodyEdit = () => {
+    if (bodyCollapseTimerRef.current) {
+      window.clearTimeout(bodyCollapseTimerRef.current);
+      bodyCollapseTimerRef.current = null;
+    }
     const nextBeats: Record<number, [string, string, string]> = {};
     const nextLines: Record<number, string> = {};
     for (const b of blocks) {
@@ -438,18 +464,27 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
     setBeatDrafts(nextBeats);
     setLineDrafts(nextLines);
     setActiveLineKey(null);
+    setBodySavePhase('idle');
+    setBodyError('');
     setIsEditingBody(true);
   };
 
   const cancelBodyEdit = () => {
+    if (bodyCollapseTimerRef.current) {
+      window.clearTimeout(bodyCollapseTimerRef.current);
+      bodyCollapseTimerRef.current = null;
+    }
+    setBodySavePhase('idle');
+    setBodyError('');
     setIsEditingBody(false);
     setBeatDrafts({});
     setLineDrafts({});
   };
 
   const saveBodyEdit = async () => {
-    if (!onSaveBodyText) return;
-    setSavingBody(true);
+    if (!onSaveBodyText || bodySavePhase === 'saving') return;
+    setBodyError('');
+    setBodySavePhase('saving');
     const normalized = stripGoogleDocFootnotes(bodyText);
     const origLines = normalized.split('\n');
     const labelByRawIdx = new Map<number, string>();
@@ -468,6 +503,9 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
         const cleanVal = lineDrafts[idx].replace(/\r?\n/g, ' ').trim();
         const label = labelByRawIdx.get(idx);
         if (label) {
+          if (label.toLowerCase() === 'cronograma') {
+            return formatScheduleLine(parseScheduleValue(cleanVal));
+          }
           return `**${label}:** ${cleanVal}`;
         }
         return cleanVal;
@@ -475,12 +513,29 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
       return line;
     });
 
-    const ok = await onSaveBodyText(rebuilt.join('\n'));
-    setSavingBody(false);
-    if (ok !== false) {
-      setIsEditingBody(false);
+    try {
+      const ok = await onSaveBodyText(rebuilt.join('\n'));
+      if (!mountedRef.current) return;
+      if (ok === false) {
+        setBodySavePhase('idle');
+        setBodyError('Não foi possível salvar os textos agora. Tente novamente.');
+        return;
+      }
+      setBodySavePhase('saved');
       setBodySavedFlash(true);
-      setTimeout(() => setBodySavedFlash(false), 2500);
+      if (bodyFlashTimerRef.current) window.clearTimeout(bodyFlashTimerRef.current);
+      bodyFlashTimerRef.current = window.setTimeout(() => {
+        if (mountedRef.current) setBodySavedFlash(false);
+      }, 2800);
+      bodyCollapseTimerRef.current = window.setTimeout(() => {
+        if (!mountedRef.current) return;
+        setIsEditingBody(false);
+        setBodySavePhase('idle');
+      }, 450);
+    } catch {
+      if (!mountedRef.current) return;
+      setBodySavePhase('idle');
+      setBodyError('Não foi possível salvar os textos agora. Tente novamente.');
     }
   };
 
@@ -665,10 +720,28 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
                       e.stopPropagation();
                       void saveBodyEdit();
                     }}
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#263D1A] hover:bg-[#1B2D12] disabled:opacity-60 text-[#FAF6EC] text-[11.5px] font-semibold cursor-pointer shadow-xs"
+                    className={
+                      bodySavePhase === 'saved'
+                        ? 'inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#16A34A] text-white text-[11.5px] font-semibold transition-colors cursor-pointer shadow-xs'
+                        : 'inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#263D1A] hover:bg-[#1B2D12] disabled:opacity-60 text-[#FAF6EC] text-[11.5px] font-semibold transition-colors cursor-pointer shadow-xs'
+                    }
                   >
-                    <Check className="w-3.5 h-3.5 text-[#C5F04A]" />
-                    {savingBody ? 'Salvando...' : 'Salvar textos'}
+                    {savingBody ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C5F04A]" />
+                        Salvando...
+                      </>
+                    ) : bodySavePhase === 'saved' ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-white" />
+                        Salvo!
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#C5F04A]" />
+                        Salvar textos
+                      </>
+                    )}
                   </button>
                   <button
                     type="button"
@@ -698,6 +771,12 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
               )
             )}
           </div>
+        </div>
+      )}
+
+      {isEditingBody && bodyError && (
+        <div className="rounded-xl bg-[#FDECEC] border border-[#F2C3C5] px-3 py-2 text-[11.5px] text-[#9E1F24] mb-2">
+          {bodyError}
         </div>
       )}
 
@@ -1012,9 +1091,81 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
           return null;
         }
 
+        if (
+          !isEditingBody &&
+          hideScheduleLine &&
+          block.label &&
+          block.label.toLowerCase() === 'cronograma'
+        ) {
+          return null;
+        }
+
         if (isEditingBody && block.rawLineIndex !== undefined && lineDrafts[block.rawLineIndex] !== undefined) {
           const rawIdx = block.rawLineIndex;
           const draftVal = lineDrafts[rawIdx];
+
+          if (block.label && block.label.toLowerCase() === 'cronograma') {
+            const sched: ScriptProductionSchedule = parseScheduleValue(draftVal);
+            const updateSchedField = (field: keyof ScriptProductionSchedule, nextFieldVal: string) => {
+              const merged: ScriptProductionSchedule = {
+                ...sched,
+                [field]: nextFieldVal.replace(/\|/g, '/'),
+              };
+              const rawSerialized = `Grava: ${merged.recordDate} | Edita: ${merged.editDate} | Posta: ${merged.postDate}`;
+              setLineDrafts((prev) => ({ ...prev, [rawIdx]: rawSerialized }));
+            };
+
+            return (
+              <div
+                key={lineKey}
+                className="rounded-xl border border-[#DFC77B] bg-[#FFFDF5] px-3 py-2.5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <span className="font-typewriter text-[9.5px] uppercase tracking-wider font-bold text-[#6E8646] block mb-2">
+                  Cronograma de produção
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div>
+                    <label className="block text-[10.5px] font-semibold text-[#4E5A45] mb-1">
+                      Ana grava
+                    </label>
+                    <input
+                      type="text"
+                      value={sched.recordDate}
+                      onChange={(e) => updateSchedField('recordDate', e.target.value)}
+                      placeholder="Ex: 15 e 16/12"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#263D1A]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10.5px] font-semibold text-[#4E5A45] mb-1">
+                      Editor edita
+                    </label>
+                    <input
+                      type="text"
+                      value={sched.editDate}
+                      onChange={(e) => updateSchedField('editDate', e.target.value)}
+                      placeholder="Ex: 15 e 16/12 (Alê)"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#263D1A]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10.5px] font-semibold text-[#4E5A45] mb-1">
+                      Social media posta
+                    </label>
+                    <input
+                      type="text"
+                      value={sched.postDate}
+                      onChange={(e) => updateSchedField('postDate', e.target.value)}
+                      placeholder="Ex: 16/12 (Mabê)"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#263D1A]"
+                    />
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
           return (
             <div
               key={lineKey}

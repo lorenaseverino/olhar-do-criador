@@ -7,13 +7,16 @@ import {
   Trash2,
   X,
   Check,
-  Cloud,
-  MessageSquare,
   LayoutGrid,
   Megaphone,
   Video,
   CheckCircle2,
   Clapperboard,
+  Calendar,
+  Scissors,
+  Send,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import type { Client, NotificationEventType, ScriptItem, ScriptStatus } from '../types';
 import { supabase } from '../lib/supabase';
@@ -22,6 +25,12 @@ import {
   stripCheckedMetaFromNotes,
   mergeVisibleNotesWithChecked,
 } from '../lib/lineComments';
+import {
+  extractScriptSchedule,
+  upsertScheduleInBody,
+  stripScheduleLineFromBody,
+  type ScriptProductionSchedule,
+} from '../lib/scriptSchedule';
 import { LaceCard } from './StationeryUI';
 import { FormattedScriptDoc } from './FormattedScriptDoc';
 import { TinderMonsteraBadge } from './BrandMarks';
@@ -30,6 +39,7 @@ import {
   type TinderCardData,
   type TinderDecision,
 } from './TinderReviewDeck';
+import { CollapsibleNoteBox } from './CollapsibleNoteBox';
 
 export type ScriptsViewTab = 'tinder' | 'record' | 'list';
 
@@ -63,6 +73,58 @@ const ANA_CATEGORIES = [
   'Stories',
   'Outro',
 ];
+
+const ANA_PRODUCTION_SCHEDULE = [
+  { code: 'R01', title: 'Piloto: abertura do Caminho das Índias', record: '15 e 16/12 (casa/aeroporto)', edit: '15 e 16/12 (Alê)', post: '16/12 (Mabê)', note: 'Leva 1 · liberado' },
+  { code: 'R02', title: 'Catar: deserto sem imposto e Copa vs. Brasil', record: '16 a 18/12 (Doha)', edit: '17 e 18/12 (Alê)', post: '18/12 (Mabê)', note: 'Postagem ideal 18/12' },
+  { code: 'R03', title: 'Valentino (Sheikha Moza)', record: '17 a 19/12 (Doha)', edit: '19 e 20/12 (Alê)', post: '20/12 (Mabê)', note: 'Leva 1' },
+  { code: 'R04', title: 'Mehendi: o ritual da noiva na Índia', record: '22/12 (Nova Délhi)', edit: '22 e 23/12 (Alê)', post: '23/12 (Mabê)', note: 'Leva 2 (entrega 19/12)' },
+  { code: 'R05', title: 'Natal: São Tomé e o Natal na Índia', record: '24/12 (Udaipur)', edit: '24 e 25/12 (prioridade!)', post: '25/12 (Mabê)', note: 'Timing crítico Natal' },
+  { code: 'R06', title: 'Rolls-Royce', record: '24 a 26/12 (Udaipur)', edit: '26 e 27/12 (Alê)', post: '27/12 (Mabê)', note: 'Leva 2' },
+  { code: 'R07', title: 'Calça Chanel', record: '26 a 28/12 (Jodhpur)', edit: '28 e 29/12 (Alê)', post: '29/12 (Mabê)', note: 'Leva 3 (entrega 23/12)' },
+  { code: 'R08', title: 'Cidade Rosa (Jaipur)', record: '28 a 30/12 (Jaipur)', edit: '29 e 30/12 (Alê)', post: '30/12 (Mabê)', note: 'Leva 3' },
+  { code: 'R09', title: 'Taj Mahal', record: '30 e 31/12 (Agra)', edit: '30 e 31/12 (Alê)', post: '31/12 (Mabê)', note: 'Leva 4 (entrega 27/12)' },
+  { code: 'R10', title: 'Índia que Hollywood e o feed escondem', record: '31/12 (Agra)', edit: '31/12 e 01/01 (Alê)', post: '01/01 (Mabê)', note: '1º post de 2027' },
+  { code: 'R11', title: 'Bangla Sahib: 35 mil refeições por dia', record: '01 a 03/01 (Nova Délhi)', edit: '02 a 04/01 (Alê)', post: '03 ou 04/01 (Mabê)', note: 'Grand finale' },
+];
+
+const ProductionScheduleStrip: React.FC<{ schedule: ScriptProductionSchedule }> = ({ schedule }) => (
+  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+    <div className="rounded-xl bg-[#F4F7E8] border border-[#D4DFB4] px-3 py-2 flex items-start gap-2">
+      <Video className="w-3.5 h-3.5 text-[#3D5B2B] shrink-0 mt-0.5" />
+      <div className="min-w-0">
+        <span className="font-typewriter text-[9.5px] uppercase tracking-wider font-bold text-[#4A6D38] block">
+          Ana grava
+        </span>
+        <span className="text-xs font-semibold text-[#1E2817] leading-snug block">
+          {schedule.recordDate || 'A definir'}
+        </span>
+      </div>
+    </div>
+    <div className="rounded-xl bg-[#FDF7E6] border border-[#E8D5A0] px-3 py-2 flex items-start gap-2">
+      <Scissors className="w-3.5 h-3.5 text-[#8A5A0A] shrink-0 mt-0.5" />
+      <div className="min-w-0">
+        <span className="font-typewriter text-[9.5px] uppercase tracking-wider font-bold text-[#8A5A0A] block">
+          Editor edita
+        </span>
+        <span className="text-xs font-semibold text-[#3D2804] leading-snug block">
+          {schedule.editDate || 'A definir'}
+        </span>
+      </div>
+    </div>
+    <div className="rounded-xl bg-[#EEF3EC] border border-[#C3D3BE] px-3 py-2 flex items-start gap-2">
+      <Send className="w-3.5 h-3.5 text-[#263D1A] shrink-0 mt-0.5" />
+      <div className="min-w-0">
+        <span className="font-typewriter text-[9.5px] uppercase tracking-wider font-bold text-[#263D1A] block">
+          Social media posta
+        </span>
+        <span className="text-xs font-semibold text-[#1E2817] leading-snug block">
+          {schedule.postDate || 'A definir'}
+        </span>
+      </div>
+    </div>
+  </div>
+);
 
 const DIANDRA_CATEGORIES = [
   'Segredinhos Sujos',
@@ -172,6 +234,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
   const [recordCatFilter, setRecordCatFilter] = useState('all');
   const [actionError, setActionError] = useState<string | null>(null);
   const [recordingBusyId, setRecordingBusyId] = useState<number | null>(null);
+  const [showProductionCalendar, setShowProductionCalendar] = useState(false);
 
   useEffect(() => {
     autoPickedAnaRef.current = false;
@@ -212,6 +275,9 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     docs_url: '',
     design_url: '',
     status: 'aprovacao' as ScriptStatus,
+    recordDate: '',
+    editDate: '',
+    postDate: '',
   });
 
   const [noteDrafts, setNoteDrafts] = useState<Record<number, string>>({});
@@ -276,20 +342,27 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       docs_url: '',
       design_url: '',
       status: 'aprovacao',
+      recordDate: '',
+      editDate: '',
+      postDate: '',
     });
     setShowForm(true);
   };
 
   const openEdit = (item: ScriptItem) => {
+    const parsedSchedule = extractScriptSchedule(item.body_text);
     setEditingId(item.id);
     setForm({
       code: item.code,
       title: item.title,
       category: item.category,
-      body_text: item.body_text,
+      body_text: stripScheduleLineFromBody(item.body_text),
       docs_url: item.docs_url,
       design_url: item.design_url ?? '',
       status: item.status,
+      recordDate: parsedSchedule?.recordDate ?? '',
+      editDate: parsedSchedule?.editDate ?? '',
+      postDate: parsedSchedule?.postDate ?? '',
     });
     setShowForm(true);
     setTimeout(() => {
@@ -324,6 +397,12 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
           ? 'YouTube'
           : form.category;
 
+    const resolvedBodyText = upsertScheduleInBody(form.body_text, {
+      recordDate: form.recordDate,
+      editDate: form.editDate,
+      postDate: form.postDate,
+    });
+
     if (editingId) {
       await supabase
         .from('scripts')
@@ -331,7 +410,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
           code: form.code.trim(),
           title: form.title.trim(),
           category: resolvedCategory,
-          body_text: form.body_text,
+          body_text: resolvedBodyText,
           docs_url: form.docs_url.trim(),
           design_url: form.design_url.trim(),
           status: form.status,
@@ -343,7 +422,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
         code: form.code.trim(),
         title: form.title.trim(),
         category: resolvedCategory,
-        body_text: form.body_text,
+        body_text: resolvedBodyText,
         docs_url: form.docs_url.trim(),
         design_url: form.design_url.trim(),
         status: form.status,
@@ -372,19 +451,21 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     onRefresh();
   };
 
-  const handleSaveClientNote = async (item: ScriptItem) => {
+  const handleSaveClientNote = async (item: ScriptItem): Promise<boolean> => {
     const text = noteDrafts[item.id] ?? item.client_notes;
     const prevText = item.client_notes ?? '';
     const { error } = await supabase
       .from('scripts')
       .update({ client_notes: text })
       .eq('id', item.id);
-    if (!error) {
-      await logDiffComments(item, prevText, text);
-      setNoteSaved((p) => ({ ...p, [item.id]: true }));
-      setTimeout(() => setNoteSaved((p) => ({ ...p, [item.id]: false })), 2500);
-      onRefresh();
+    if (error) {
+      return false;
     }
+    await logDiffComments(item, prevText, text);
+    setNoteSaved((p) => ({ ...p, [item.id]: true }));
+    setTimeout(() => setNoteSaved((p) => ({ ...p, [item.id]: false })), 2500);
+    onRefresh();
+    return true;
   };
 
   const handleSaveNoteDirect = async (id: number, note: string): Promise<boolean> => {
@@ -727,6 +808,90 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
         )}
       </LaceCard>
 
+      {/* Collapsible Production Schedule Overview (Ana + Editor + Social Media) for Ana Eliza */}
+      {isAna && !isSingleCategoryMode && (
+        <LaceCard compact className="p-4 sm:p-5 space-y-3">
+          <button
+            type="button"
+            onClick={() => setShowProductionCalendar((v) => !v)}
+            className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
+          >
+            <div className="flex items-start gap-2.5">
+              <div className="p-2 rounded-xl bg-[#E6EAD2] text-[#263D1A] shrink-0">
+                <Calendar className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="font-typewriter text-[10px] uppercase tracking-wider font-bold text-[#4A6D38]">
+                  Fluxo de produção · 11 episódios
+                </p>
+                <h2 className="font-editorial text-lg sm:text-xl text-[#1E2817] leading-snug">
+                  Cronograma de gravação (Ana), edição (Alê) e postagem (Mabê)
+                </h2>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#263D1A] text-[#FAF6EC] text-[11px] font-semibold shrink-0">
+              {showProductionCalendar ? (
+                <>
+                  Recolher
+                  <ChevronUp className="w-3.5 h-3.5 text-[#C5F04A]" />
+                </>
+              ) : (
+                <>
+                  Ver calendário
+                  <ChevronDown className="w-3.5 h-3.5 text-[#C5F04A]" />
+                </>
+              )}
+            </span>
+          </button>
+
+          {showProductionCalendar && (
+            <div className="pt-3 border-t border-dashed border-[#D8CEB9] space-y-2.5">
+              <p className="text-[11.5px] text-[#4E5A45] leading-relaxed">
+                <strong>Cadência combinada:</strong> 1 Reel da série a cada 1 ou 2 dias (postado em 24h a 48h após gravação pra casar com os Stories), alternando com 1 talking-head reciclado a cada 2 dias e os carrosséis da social media.
+              </p>
+              <div className="overflow-x-auto rounded-xl border border-[#DFD7C4] bg-white">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-[#F4F1E6] border-b border-[#DFD7C4] text-[10px] font-typewriter uppercase tracking-wider text-[#4A6D38]">
+                      <th className="py-2 px-3">Ep</th>
+                      <th className="py-2 px-3">Ana grava</th>
+                      <th className="py-2 px-3">Editor edita</th>
+                      <th className="py-2 px-3">Social media posta</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#ECE6D6]">
+                    {ANA_PRODUCTION_SCHEDULE.map((row) => (
+                      <tr key={row.code} className="hover:bg-[#FAF8F1]">
+                        <td className="py-2 px-3">
+                          <span className="inline-block px-1.5 py-0.5 rounded bg-[#263D1A] text-[#FAF6EC] font-typewriter text-[10px] font-bold mr-1.5">
+                            {row.code}
+                          </span>
+                          <span className="font-semibold text-[#1E2817]">{row.title}</span>
+                          {row.note && (
+                            <span className="block text-[10.5px] text-[#6A765F] mt-0.5">
+                              {row.note}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-2 px-3 text-[#2E3C24] font-medium whitespace-nowrap">
+                          {row.record}
+                        </td>
+                        <td className="py-2 px-3 text-[#7A4B11] font-medium whitespace-nowrap">
+                          {row.edit}
+                        </td>
+                        <td className="py-2 px-3 text-[#263D1A] font-semibold whitespace-nowrap">
+                          {row.post}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </LaceCard>
+      )}
+
       {actionError && (
         <div className="rounded-xl bg-[#FCE7E8] border border-[#D47A7E] px-4 py-2.5 text-xs text-[#8B181D] font-medium">
           {actionError}
@@ -821,6 +986,45 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                     </option>
                   ))}
                 </select>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-3 gap-3 rounded-xl bg-[#F7F4EA] border border-[#DFD7C4] p-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#3D5B2B] mb-1">
+                  Dia da Ana gravar
+                </label>
+                <input
+                  type="text"
+                  value={form.recordDate}
+                  onChange={(e) => setForm({ ...form, recordDate: e.target.value })}
+                  placeholder="Ex: 15 e 16/12 (casa/aeroporto)"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#8A5A0A] mb-1">
+                  Dia do editor editar
+                </label>
+                <input
+                  type="text"
+                  value={form.editDate}
+                  onChange={(e) => setForm({ ...form, editDate: e.target.value })}
+                  placeholder="Ex: 15 e 16/12 (Alê)"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#263D1A] mb-1">
+                  Dia da social media postar
+                </label>
+                <input
+                  type="text"
+                  value={form.postDate}
+                  onChange={(e) => setForm({ ...form, postDate: e.target.value })}
+                  placeholder="Ex: 16/12 (Mabê)"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#D4CBB6] text-xs"
+                />
               </div>
             </div>
 
@@ -1057,6 +1261,11 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                         {item.title}
                       </h2>
 
+                      {(() => {
+                        const schedule = extractScriptSchedule(item.body_text);
+                        return schedule ? <ProductionScheduleStrip schedule={schedule} /> : null;
+                      })()}
+
                       {cue && (
                         <div className="rounded-xl bg-[#EEF4DC] border border-[#C5D69E] px-4 py-2.5 text-xs text-[#1D3014] leading-relaxed">
                           <span className="font-typewriter text-[10px] uppercase tracking-wider font-bold text-[#3D5B2B] block mb-0.5">
@@ -1080,6 +1289,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                             enableLineComments
                             canEditBody={isAdmin}
                             hideFirstFormatLine={Boolean(cue)}
+                            hideScheduleLine={Boolean(extractScriptSchedule(item.body_text))}
                             onSaveBodyText={(nextBody) => handleSaveBodyText(item.id, nextBody)}
                             onNotesChange={(next) =>
                               setNoteDrafts((p) => ({ ...p, [item.id]: next }))
@@ -1336,6 +1546,11 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                         </h3>
                       </div>
 
+                      {(() => {
+                        const schedule = extractScriptSchedule(item.body_text);
+                        return schedule ? <ProductionScheduleStrip schedule={schedule} /> : null;
+                      })()}
+
                       {item.body_text && (
                         <div
                           className={`${
@@ -1347,6 +1562,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                             clientNotes={currentNote}
                             enableLineComments
                             canEditBody={isAdmin}
+                            hideScheduleLine={Boolean(extractScriptSchedule(item.body_text))}
                             onSaveBodyText={(nextBody) => handleSaveBodyText(item.id, nextBody)}
                             compact={!hasDecupagemTable}
                             onNotesChange={(next) =>
@@ -1449,52 +1665,27 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
 
                     {/* Client Notes */}
                     <div className="pt-3 border-t border-dashed border-[#D8CEB9]">
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-[11px] font-semibold text-[#55614A] inline-flex items-center gap-1">
-                          <MessageSquare className="w-3 h-3 text-[#799349]" />
-                          {isAna ? 'Notas · Ana Eliza e Camila' : `Comentários de ${client.name}`}
-                        </label>
-                        {noteSaved[item.id] && (
-                          <span className="text-[10.5px] text-[#4A6D38] inline-flex items-center gap-1 font-typewriter">
-                            <Cloud className="w-3 h-3" />
-                            Salvo
-                          </span>
-                        )}
-                      </div>
-                      <div className="space-y-1.5">
-                        <textarea
-                          rows={2}
-                          value={stripCheckedMetaFromNotes(currentNote)}
-                          onChange={(e) =>
-                            setNoteDrafts((p) => ({
-                              ...p,
-                              [item.id]: mergeVisibleNotesWithChecked(
-                                e.target.value,
-                                p[item.id] ?? item.client_notes ?? ''
-                              ),
-                            }))
-                          }
-                          onBlur={() => {
-                            if (
-                              noteDrafts[item.id] !== undefined &&
-                              noteDrafts[item.id] !== item.client_notes
-                            ) {
-                              void handleSaveClientNote(item);
-                            }
-                          }}
-                          placeholder="Comentários por linha aparecem aqui automaticamente, ou escreva uma observação geral..."
-                          className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-xs text-[#1E2817] focus:outline-none focus:border-[#4A6D38]"
-                        />
-                        <div className="flex justify-end">
-                          <button
-                            type="button"
-                            onClick={() => void handleSaveClientNote(item)}
-                            className="px-3 py-1 rounded-lg bg-[#E6EAD2] hover:bg-[#D8DFBC] text-[#263D1A] text-[11px] font-semibold cursor-pointer"
-                          >
-                            Salvar observação
-                          </button>
-                        </div>
-                      </div>
+                      <CollapsibleNoteBox
+                        id={`script-note-${item.id}`}
+                        label={isAna ? 'Notas · Ana Eliza e Camila' : `Comentários de ${client.name}`}
+                        value={stripCheckedMetaFromNotes(currentNote)}
+                        onChange={(next) =>
+                          setNoteDrafts((p) => ({
+                            ...p,
+                            [item.id]: mergeVisibleNotesWithChecked(
+                              next,
+                              p[item.id] ?? item.client_notes ?? ''
+                            ),
+                          }))
+                        }
+                        onSave={() => handleSaveClientNote(item)}
+                        placeholder="Comentários por linha aparecem aqui automaticamente, ou escreva uma observação geral..."
+                        addLabel="Adicionar observação"
+                        saveLabel="Salvar observação"
+                        rows={2}
+                        maxRows={6}
+                        externalSaved={Boolean(noteSaved[item.id])}
+                      />
                     </div>
                   </LaceCard>
                 );
