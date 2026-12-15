@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  FileText,
   FolderOpen,
   Pencil,
   Plus,
@@ -17,6 +18,7 @@ import type {
   CalendarProfile,
   Client,
   EditorialCalendarPost,
+  ScriptItem,
 } from '../types';
 import { supabase } from '../lib/supabase';
 import { LaceCard } from './StationeryUI';
@@ -26,6 +28,8 @@ interface EditorialCalendarBoardProps {
   client: Client;
   isAdmin: boolean;
   posts: EditorialCalendarPost[];
+  scripts?: ScriptItem[];
+  onOpenScript?: (script: ScriptItem) => void;
   onRefresh: () => void;
 }
 
@@ -224,10 +228,59 @@ const EMPTY_FORM: PostFormState = {
   asset_url: '',
 };
 
+function extractPostCodeToken(title: string): string | null {
+  const m = title.match(/\b([RCY])0?(\d{1,2})\b/i);
+  if (!m) return null;
+  const letter = m[1].toUpperCase();
+  const num = Number(m[2]);
+  return `${letter}${num}`;
+}
+
+function normalizeScriptCodeTokens(code: string, title: string): string[] {
+  const tokens = new Set<string>();
+  const combined = `${code} ${title}`;
+  for (const m of combined.matchAll(/\b([RCY])0?(\d{1,2})\b/gi)) {
+    tokens.add(`${m[1].toUpperCase()}${Number(m[2])}`);
+  }
+  return Array.from(tokens);
+}
+
+function findMatchingScript(
+  post: EditorialCalendarPost,
+  scripts: ScriptItem[]
+): ScriptItem | null {
+  if (!scripts.length) return null;
+  const postUrl = (post.asset_url || '').trim();
+  if (postUrl) {
+    for (const s of scripts) {
+      const sTab = (s.docs_tab_id || '').replace(/^(car|yt):/, '').trim();
+      if (sTab && sTab !== 't.0' && postUrl.includes(`tab=${sTab}`)) {
+        return s;
+      }
+      if (s.docs_url && postUrl === s.docs_url.trim()) {
+        return s;
+      }
+    }
+  }
+  const token = extractPostCodeToken(post.title);
+  if (token) {
+    for (const s of scripts) {
+      if (s.category === 'Anúncio') continue;
+      const sTokens = normalizeScriptCodeTokens(s.code, s.title);
+      if (sTokens.includes(token)) {
+        return s;
+      }
+    }
+  }
+  return null;
+}
+
 export const EditorialCalendarBoard: React.FC<EditorialCalendarBoardProps> = ({
   client,
   isAdmin,
   posts,
+  scripts = [],
+  onOpenScript,
   onRefresh,
 }) => {
   const [viewYear, setViewYear] = useState(2026);
@@ -955,6 +1008,14 @@ export const EditorialCalendarBoard: React.FC<EditorialCalendarBoardProps> = ({
                   {group.items.map((item) => {
                     const pMeta = PROFILE_META[item.profile];
                     const sMeta = STATUS_META[item.status] || STATUS_META.planejado;
+                    const matchedScript = findMatchingScript(item, scripts);
+                    const effectiveDocUrl =
+                      item.asset_url?.trim() || matchedScript?.docs_url?.trim() || '';
+                    const extraDesignUrl =
+                      matchedScript?.design_url?.trim() &&
+                      matchedScript.design_url.trim() !== effectiveDocUrl
+                        ? matchedScript.design_url.trim()
+                        : '';
                     return (
                       <div
                         key={item.id}
@@ -1008,9 +1069,19 @@ export const EditorialCalendarBoard: React.FC<EditorialCalendarBoardProps> = ({
                               )}
                             </div>
 
-                            <h3 className="text-sm font-semibold text-[#1E2817] leading-snug">
-                              {item.title}
-                            </h3>
+                            {matchedScript && onOpenScript ? (
+                              <button
+                                type="button"
+                                onClick={() => onOpenScript(matchedScript)}
+                                className="text-left text-sm font-semibold text-[#1E2817] hover:text-[#4A6D38] hover:underline leading-snug cursor-pointer"
+                              >
+                                {item.title}
+                              </button>
+                            ) : (
+                              <h3 className="text-sm font-semibold text-[#1E2817] leading-snug">
+                                {item.title}
+                              </h3>
+                            )}
 
                             {item.notes && (
                               <p className="text-xs text-[#4F5B46] leading-relaxed">
@@ -1026,17 +1097,42 @@ export const EditorialCalendarBoard: React.FC<EditorialCalendarBoardProps> = ({
                             )}
                           </div>
 
-                          <div className="flex items-center gap-1 shrink-0">
-                            {item.asset_url && (
+                          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                            {matchedScript && onOpenScript && (
+                              <button
+                                type="button"
+                                onClick={() => onOpenScript(matchedScript)}
+                                title={`Abrir ${matchedScript.code} em Roteiros`}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-[11px] font-semibold cursor-pointer"
+                              >
+                                <FileText className="w-3.5 h-3.5 text-[#C5F04A]" />
+                                <span>Ver roteiro</span>
+                              </button>
+                            )}
+                            {effectiveDocUrl && (
                               <a
-                                href={item.asset_url}
+                                href={effectiveDocUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                title="Abrir Drive ou Roteiro"
+                                title="Abrir Google Docs ou pasta do Drive"
                                 className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[#F4EFE2] hover:bg-[#E7E0CC] text-[#263D1A] text-[11px] font-semibold"
                               >
                                 <FolderOpen className="w-3.5 h-3.5" />
-                                <span className="hidden sm:inline">Material</span>
+                                <span className="hidden sm:inline">
+                                  {effectiveDocUrl.includes('docs.google.com') ? 'Docs' : 'Material'}
+                                </span>
+                              </a>
+                            )}
+                            {extraDesignUrl && (
+                              <a
+                                href={extraDesignUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                title="Abrir pasta de design"
+                                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[#FBEAEA] hover:bg-[#F5D6D7] text-[#8B181D] text-[11px] font-semibold"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                                <span className="hidden sm:inline">Design</span>
                               </a>
                             )}
                             {item.clickup_url && (

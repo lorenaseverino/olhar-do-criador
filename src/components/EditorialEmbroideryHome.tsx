@@ -8,7 +8,7 @@ import {
   Pencil,
   X,
 } from 'lucide-react';
-import type { Client, EditorialCalendarPost, NavSection } from '../types';
+import type { Client, EditorialCalendarPost, NavSection, ScriptItem } from '../types';
 import { supabase } from '../lib/supabase';
 import { LaceCard } from './StationeryUI';
 import { EditorialCalendarBoard } from './EditorialCalendarBoard';
@@ -123,6 +123,8 @@ interface EditorialEmbroideryHomeProps {
   client: Client;
   isAdmin: boolean;
   calendarPosts: EditorialCalendarPost[];
+  scripts?: ScriptItem[];
+  onOpenScript?: (script: ScriptItem) => void;
   onRefresh: () => void;
   onSelectSection: (section: NavSection) => void;
   onClientUpdated?: (updated: Client) => void;
@@ -132,6 +134,8 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
   client,
   isAdmin,
   calendarPosts,
+  scripts = [],
+  onOpenScript,
   onRefresh,
   onSelectSection,
   onClientUpdated,
@@ -186,6 +190,8 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
         client={client}
         isAdmin={isAdmin}
         posts={calendarPosts}
+        scripts={scripts}
+        onOpenScript={onOpenScript}
         onRefresh={onRefresh}
       />
 
