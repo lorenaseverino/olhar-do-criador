@@ -78,7 +78,7 @@ const PROFILE_META: Record<
     barClass: 'bg-[#E0A300]',
     dotStyle: { backgroundColor: '#E0A300' },
     filterActiveClass: 'bg-[#D99B00] text-white border-[#D99B00]',
-    rhythmHint: '1 post/dia (Substack no Escritório, Cortes LMP, Mapa Mental, Visão de Mundo, Elástico)',
+    rhythmHint: '1 post/dia (3x Substack, Mapa Mental, Visão de Mundo, Collab e Elástico · bastidores de mentoria como extra sob demanda)',
   },
   collab: {
     label: 'Collab (@segueadi + Daily)',
@@ -114,35 +114,42 @@ const PROFILE_META: Record<
 
 const STATUS_META: Record<
   CalendarPostStatus,
-  { label: string; className: string }
+  { label: string; className: string; dotColor: string }
 > = {
   planejado: {
     label: 'Planejado',
     className: 'bg-[#F3EFE4] text-[#5C6653] border-[#D8CEB9]',
+    dotColor: '#9CA3AF',
   },
   escrevendo: {
     label: 'Escrevendo',
     className: 'bg-[#EEF3FA] text-[#2B4F81] border-[#C4D6EE]',
+    dotColor: '#60A5FA',
   },
   gravacao: {
     label: 'Gravação',
     className: 'bg-[#FEF3D9] text-[#855800] border-[#E9CA79]',
+    dotColor: '#F59E0B',
   },
   edicao: {
     label: 'Edição',
     className: 'bg-[#F4ECFA] text-[#5E2E86] border-[#D7BEEB]',
+    dotColor: '#C084FC',
   },
   revisao: {
     label: 'Revisão',
     className: 'bg-[#FDECE8] text-[#9A3412] border-[#F1BEAE]',
+    dotColor: '#FB923C',
   },
   pronto: {
     label: 'Pronto',
     className: 'bg-[#E5F2DE] text-[#275A1D] border-[#B4D8A4]',
+    dotColor: '#4ADE80',
   },
   publicado: {
     label: 'Publicado',
     className: 'bg-[#263D1A] text-[#FAF6EC] border-[#263D1A]',
+    dotColor: '#C5F04A',
   },
 };
 
@@ -180,11 +187,17 @@ function formatDayHeading(isoDate: string): string {
   return `${wd} · ${pad2(d)}/${pad2(m)}`;
 }
 
-function compactCellTitle(post: EditorialCalendarPost): string {
-  const short = post.title
-    .replace(/^\[(C\d|Daily #\d+|R\d+|Collab)\]\s*/i, '')
-    .trim();
-  return short.length > 18 ? `${short.slice(0, 17)}…` : short;
+function splitCellCodeAndTitle(post: EditorialCalendarPost): { code: string; name: string } {
+  const cleaned = post.title.replace(/^\[(C\d+|Daily #\d+|R\d+|Collab)\]\s*/i, '').trim();
+  const dotParts = cleaned.split('·').map((s) => s.trim()).filter(Boolean);
+  if (dotParts.length >= 2 && dotParts[0].length <= 12) {
+    return { code: dotParts[0], name: dotParts.slice(1).join(' · ') };
+  }
+  const codeMatch = cleaned.match(/^([RCY]\d{1,2})\s+(.+)$/i);
+  if (codeMatch) {
+    return { code: codeMatch[1].toUpperCase(), name: codeMatch[2].trim() };
+  }
+  return { code: '', name: cleaned };
 }
 
 interface PostFormState {
@@ -220,6 +233,7 @@ export const EditorialCalendarBoard: React.FC<EditorialCalendarBoardProps> = ({
   const [viewYear, setViewYear] = useState(2026);
   const [viewMonth, setViewMonth] = useState(11); // 0-indexed: 11 = Dezembro
   const [profileFilter, setProfileFilter] = useState<'all' | CalendarProfile>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | CalendarPostStatus>('all');
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   const [showForm, setShowForm] = useState(false);
@@ -257,10 +271,23 @@ export const EditorialCalendarBoard: React.FC<EditorialCalendarBoardProps> = ({
     return counts;
   }, [monthPosts]);
 
-  const filteredMonthPosts = useMemo(() => {
-    if (profileFilter === 'all') return monthPosts;
-    return monthPosts.filter((p) => p.profile === profileFilter);
+  const statusCounts = useMemo(() => {
+    const counts: Partial<Record<CalendarPostStatus, number>> = {};
+    for (const p of monthPosts) {
+      if (profileFilter === 'all' || p.profile === profileFilter) {
+        counts[p.status] = (counts[p.status] || 0) + 1;
+      }
+    }
+    return counts;
   }, [monthPosts, profileFilter]);
+
+  const filteredMonthPosts = useMemo(() => {
+    return monthPosts.filter((p) => {
+      const okProfile = profileFilter === 'all' || p.profile === profileFilter;
+      const okStatus = statusFilter === 'all' || p.status === statusFilter;
+      return okProfile && okStatus;
+    });
+  }, [monthPosts, profileFilter, statusFilter]);
 
   const postsByDate = useMemo(() => {
     const map = new Map<string, EditorialCalendarPost[]>();
@@ -527,6 +554,47 @@ export const EditorialCalendarBoard: React.FC<EditorialCalendarBoardProps> = ({
         )}
       </div>
 
+      {/* Status Filter Pills */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="font-typewriter text-[10px] uppercase tracking-wider font-bold text-[#5C6851] mr-1">
+          Status:
+        </span>
+        <button
+          type="button"
+          onClick={() => setStatusFilter('all')}
+          className={`px-2.5 py-1 rounded-lg border text-[10.5px] font-semibold transition-all cursor-pointer ${
+            statusFilter === 'all'
+              ? 'bg-[#263D1A] text-[#C5F04A] border-[#263D1A]'
+              : 'bg-[#FAF6EC] border-[#DDD4BF] text-[#4E5A45] hover:bg-white'
+          }`}
+        >
+          Todos
+        </button>
+        {(Object.keys(STATUS_META) as CalendarPostStatus[]).map((stKey) => {
+          const cnt = statusCounts[stKey] || 0;
+          if (cnt === 0 && statusFilter !== stKey) return null;
+          const active = statusFilter === stKey;
+          return (
+            <button
+              key={stKey}
+              type="button"
+              onClick={() => setStatusFilter(active ? 'all' : stKey)}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[10.5px] font-semibold transition-all cursor-pointer ${
+                active
+                  ? 'bg-[#263D1A] text-[#FAF6EC] border-[#263D1A]'
+                  : `${STATUS_META[stKey].className} hover:opacity-90`
+              }`}
+            >
+              <span
+                className="w-1.5 h-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: STATUS_META[stKey].dotColor }}
+              />
+              {STATUS_META[stKey].label} ({cnt})
+            </button>
+          );
+        })}
+      </div>
+
       {/* Admin Add / Edit Form */}
       {showForm && isAdmin && (
         <form
@@ -727,17 +795,17 @@ export const EditorialCalendarBoard: React.FC<EditorialCalendarBoardProps> = ({
                 key={iso}
                 type="button"
                 onClick={() => setSelectedDate(isSelected ? null : iso)}
-                className={`min-h-[54px] sm:min-h-[84px] rounded-xl p-1 sm:p-1.5 text-left flex flex-col justify-between transition-all cursor-pointer border ${
+                className={`min-h-[58px] sm:min-h-[112px] rounded-xl p-1 sm:p-1.5 text-left flex flex-col justify-start transition-all cursor-pointer border ${
                   isSelected
                     ? 'bg-white border-[#263D1A] ring-2 ring-[#263D1A]/20 shadow-xs'
                     : dayItems.length > 0
-                      ? 'bg-white/85 border-[#DDD4BF] hover:border-[#A4B05B] hover:bg-white'
+                      ? 'bg-white/90 border-[#DDD4BF] hover:border-[#A4B05B] hover:bg-white'
                       : 'bg-[#FAF6EC]/45 border-transparent hover:border-[#E2DAC7]'
                 }`}
               >
-                <div className="flex items-center justify-between w-full">
+                <div className="flex items-center justify-between w-full mb-1">
                   <span
-                    className={`text-[11px] font-semibold leading-none px-1 py-0.5 rounded-md ${
+                    className={`text-[11px] font-semibold leading-none px-1.5 py-0.5 rounded-md ${
                       isToday
                         ? 'bg-[#263D1A] text-[#C5F04A]'
                         : dayItems.length > 0
@@ -755,22 +823,44 @@ export const EditorialCalendarBoard: React.FC<EditorialCalendarBoardProps> = ({
                   )}
                 </div>
 
-                {/* Desktop: compact color pills */}
-                <div className="hidden sm:flex flex-col gap-0.5 mt-1 w-full">
-                  {dayItems.slice(0, 3).map((item) => (
-                    <span
-                      key={item.id}
-                      title={`${PROFILE_META[item.profile].label} · ${item.format_label}: ${item.title}`}
-                      className={`block w-full truncate rounded px-1 py-0.5 text-[9.5px] font-semibold leading-tight ${
-                        PROFILE_META[item.profile].cellPillClass
-                      }`}
-                    >
-                      {compactCellTitle(item)}
-                    </span>
-                  ))}
-                  {dayItems.length > 3 && (
-                    <span className="text-[9px] text-[#55614A] font-semibold px-0.5">
-                      +{dayItems.length - 3}
+                {/* Desktop: full readable multi-line pills with code + status dot */}
+                <div className="hidden sm:flex flex-col gap-1 w-full">
+                  {dayItems.slice(0, 4).map((item) => {
+                    const { code, name } = splitCellCodeAndTitle(item);
+                    const stDot = (STATUS_META[item.status] || STATUS_META.planejado).dotColor;
+                    return (
+                      <div
+                        key={item.id}
+                        title={`${PROFILE_META[item.profile].label} · ${item.format_label} · ${STATUS_META[item.status]?.label || item.status}: ${item.title}`}
+                        className={`w-full rounded-md px-1.5 py-1 text-[10px] leading-[1.2] shadow-2xs ${
+                          PROFILE_META[item.profile].cellPillClass
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          {code ? (
+                            <span className="font-typewriter text-[9px] font-bold tracking-tight opacity-95">
+                              {code}
+                            </span>
+                          ) : (
+                            <span className="text-[8.5px] font-bold uppercase tracking-tight opacity-85">
+                              {PROFILE_META[item.profile].shortLabel}
+                            </span>
+                          )}
+                          <span
+                            className="w-1.5 h-1.5 rounded-full shrink-0 ring-1 ring-black/25"
+                            style={{ backgroundColor: stDot }}
+                            title={STATUS_META[item.status]?.label || item.status}
+                          />
+                        </div>
+                        <span className="block font-semibold whitespace-normal break-words line-clamp-2 mt-0.5">
+                          {name}
+                        </span>
+                      </div>
+                    );
+                  })}
+                  {dayItems.length > 4 && (
+                    <span className="text-[9.5px] text-[#55614A] font-semibold px-0.5">
+                      +{dayItems.length - 4}
                     </span>
                   )}
                 </div>

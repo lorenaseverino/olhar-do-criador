@@ -180,7 +180,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
     activeLine === 'all' || activeLine === lineId ? 1 : 0.22;
 
   return (
-    <div className="space-y-6 max-w-[920px] mx-auto">
+    <div className="space-y-6 max-w-[1080px] mx-auto">
       {/* Calendário editorial (Vermelho @segueadi + Amarelo @segueadi.daily) no topo */}
       <EditorialCalendarBoard
         client={client}
@@ -197,7 +197,7 @@ export const EditorialEmbroideryHome: React.FC<EditorialEmbroideryHomeProps> = (
           </p>
           <p className="text-xs sm:text-sm text-[#2D3826] leading-relaxed">
             <strong>@segueadi (vermelho):</strong> 3 a 4 posts/semana combinando <strong>Diva na Cadeira</strong>, <strong>Segredinhos Sujos</strong>, <strong>Carrossel Cross-YT</strong> (quarta com YouTube) e <strong>Collab / Pauta Quente</strong>.{' '}
-            <strong>@segueadi.daily (amarelo):</strong> 1 post por dia com <strong>3x Substack no Escritório</strong>, <strong>Cortes LMP</strong>, <strong>Carrossel Visão de Mundo / Formato Elástico</strong> e <strong>Mapa Mental</strong>.
+            <strong>@segueadi.daily (amarelo):</strong> 1 post por dia nos 7 blocos fixos (<strong>3x Substack no Escritório</strong>, <strong>1x Mapa Mental</strong>, <strong>1x Carrossel de Visão de Mundo</strong>, <strong>1x Collab</strong> e <strong>1x Formato Elástico</strong>), com <strong>bastidores e cortes de mentoria</strong> como extra sob demanda.
           </p>
         </div>
       </LaceCard>
