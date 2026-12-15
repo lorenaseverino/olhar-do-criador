@@ -11,6 +11,7 @@ import {
   Scissors,
   CheckSquare,
   Square,
+  Pencil,
 } from 'lucide-react';
 import {
   parseClientNotes,
@@ -22,6 +23,7 @@ interface DocBlock {
   kind: 'section' | 'alert' | 'meta' | 'line' | 'beat';
   lineKey?: string;
   beatNumber?: number;
+  rawLineIndex?: number;
   label?: string;
   text: string;
   anaCue?: string;
@@ -243,7 +245,8 @@ function parseScriptToBlocks(rawText: string): DocBlock[] {
   let lineCounter = 0;
   let beatCounter = 0;
 
-  for (const rawLine of rawLines) {
+  for (let rawIdx = 0; rawIdx < rawLines.length; rawIdx++) {
+    const rawLine = rawLines[rawIdx];
     let line = rawLine.trim();
     if (!line) continue;
 
@@ -275,6 +278,7 @@ function parseScriptToBlocks(rawText: string): DocBlock[] {
             kind: 'beat',
             lineKey: `L${lineCounter}`,
             beatNumber: beatCounter,
+            rawLineIndex: rawIdx,
             text: cells[0],
             anaCue: cells[1] || '',
             editorCue: cells[2] || '',
@@ -350,6 +354,7 @@ function parseScriptToBlocks(rawText: string): DocBlock[] {
       blocks.push({
         kind: 'line',
         lineKey: `L${lineCounter}`,
+        rawLineIndex: rawIdx,
         label: metaMatch[1].replace(/\*/g, '').trim(),
         text: metaMatch[2].trim(),
       });
@@ -365,6 +370,7 @@ function parseScriptToBlocks(rawText: string): DocBlock[] {
       blocks.push({
         kind: 'line',
         lineKey: `L${lineCounter}`,
+        rawLineIndex: !isTableRow && subLines.length === 1 ? rawIdx : undefined,
         text: sub,
       });
     }
@@ -373,12 +379,19 @@ function parseScriptToBlocks(rawText: string): DocBlock[] {
   return blocks;
 }
 
+function sanitizeTableCell(val: string): string {
+  return val.replace(/\r?\n/g, ' ').replace(/\|/g, '/').trim();
+}
+
 interface FormattedScriptDocProps {
   bodyText: string;
   clientNotes?: string;
   enableLineComments?: boolean;
   onNotesChange?: (nextNotes: string) => void;
   onSaveNotes?: (nextNotes: string) => Promise<void> | void;
+  canEditBody?: boolean;
+  onSaveBodyText?: (nextBodyText: string) => Promise<boolean> | boolean;
+  hideFirstFormatLine?: boolean;
   compact?: boolean;
 }
 
@@ -388,6 +401,9 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
   enableLineComments = true,
   onNotesChange,
   onSaveNotes,
+  canEditBody = false,
+  onSaveBodyText,
+  hideFirstFormatLine = false,
   compact = false,
 }) => {
   const blocks = useMemo(() => parseScriptToBlocks(bodyText), [bodyText]);
@@ -401,6 +417,72 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
   const [draftText, setDraftText] = useState('');
   const [savingLine, setSavingLine] = useState<string | null>(null);
   const [savingBeatKey, setSavingBeatKey] = useState<string | null>(null);
+
+  const [isEditingBody, setIsEditingBody] = useState(false);
+  const [beatDrafts, setBeatDrafts] = useState<Record<number, [string, string, string]>>({});
+  const [lineDrafts, setLineDrafts] = useState<Record<number, string>>({});
+  const [savingBody, setSavingBody] = useState(false);
+  const [bodySavedFlash, setBodySavedFlash] = useState(false);
+
+  const startBodyEdit = () => {
+    const nextBeats: Record<number, [string, string, string]> = {};
+    const nextLines: Record<number, string> = {};
+    for (const b of blocks) {
+      if (b.rawLineIndex === undefined) continue;
+      if (b.kind === 'beat') {
+        nextBeats[b.rawLineIndex] = [b.text, b.anaCue ?? '', b.editorCue ?? ''];
+      } else if (b.kind === 'line') {
+        nextLines[b.rawLineIndex] = b.text;
+      }
+    }
+    setBeatDrafts(nextBeats);
+    setLineDrafts(nextLines);
+    setActiveLineKey(null);
+    setIsEditingBody(true);
+  };
+
+  const cancelBodyEdit = () => {
+    setIsEditingBody(false);
+    setBeatDrafts({});
+    setLineDrafts({});
+  };
+
+  const saveBodyEdit = async () => {
+    if (!onSaveBodyText) return;
+    setSavingBody(true);
+    const normalized = stripGoogleDocFootnotes(bodyText);
+    const origLines = normalized.split('\n');
+    const labelByRawIdx = new Map<number, string>();
+    for (const b of blocks) {
+      if (b.kind === 'line' && b.rawLineIndex !== undefined && b.label) {
+        labelByRawIdx.set(b.rawLineIndex, b.label);
+      }
+    }
+
+    const rebuilt = origLines.map((line, idx) => {
+      if (beatDrafts[idx]) {
+        const [c0, c1, c2] = beatDrafts[idx];
+        return `| ${sanitizeTableCell(c0)} | ${sanitizeTableCell(c1)} | ${sanitizeTableCell(c2)} |`;
+      }
+      if (lineDrafts[idx] !== undefined) {
+        const cleanVal = lineDrafts[idx].replace(/\r?\n/g, ' ').trim();
+        const label = labelByRawIdx.get(idx);
+        if (label) {
+          return `**${label}:** ${cleanVal}`;
+        }
+        return cleanVal;
+      }
+      return line;
+    });
+
+    const ok = await onSaveBodyText(rebuilt.join('\n'));
+    setSavingBody(false);
+    if (ok !== false) {
+      setIsEditingBody(false);
+      setBodySavedFlash(true);
+      setTimeout(() => setBodySavedFlash(false), 2500);
+    }
+  };
 
   const checkedSet = useMemo(() => new Set(parsed.checkedBeats), [parsed.checkedBeats]);
 
@@ -495,65 +577,133 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
         if (enableLineComments) e.stopPropagation();
       }}
     >
-      {hasBeats && (
-        <div className="sticky top-0 z-10 -mx-1 px-2 py-2 mb-2 rounded-xl bg-[#F7F4EA]/95 backdrop-blur-xs border border-[#DFD7C4] flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center p-0.5 rounded-lg bg-[#E9E4D4] border border-[#D8D0BC]">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setDecupagemRole('ana');
-              }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11.5px] font-semibold transition-all cursor-pointer ${
-                decupagemRole === 'ana'
-                  ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
-                  : 'text-[#4B5842] hover:text-[#1E2817]'
-              }`}
-            >
-              <Video
-                className={`w-3.5 h-3.5 ${
-                  decupagemRole === 'ana' ? 'text-[#C5F04A]' : 'text-[#5A6B4F]'
+      {(hasBeats || (canEditBody && onSaveBodyText)) && (
+        <div
+          className={`sticky -top-4 sm:-top-5 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 px-4 sm:px-5 py-2.5 mb-3 border-b flex flex-wrap items-center justify-between gap-2 ${
+            isEditingBody
+              ? 'bg-[#FFF9E6] border-[#DFC77B]'
+              : 'bg-[#F7F4EA] border-[#DFD7C4]'
+          }`}
+        >
+          {hasBeats ? (
+            <div className="inline-flex items-center p-0.5 rounded-lg bg-[#E9E4D4] border border-[#D8D0BC]">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDecupagemRole('ana');
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11.5px] font-semibold transition-all cursor-pointer ${
+                  decupagemRole === 'ana'
+                    ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
+                    : 'text-[#4B5842] hover:text-[#1E2817]'
                 }`}
-              />
-              Visão Ana · Gravação
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setDecupagemRole('editor');
-              }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11.5px] font-semibold transition-all cursor-pointer ${
-                decupagemRole === 'editor'
-                  ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
-                  : 'text-[#4B5842] hover:text-[#1E2817]'
-              }`}
-            >
-              <Scissors
-                className={`w-3.5 h-3.5 ${
-                  decupagemRole === 'editor' ? 'text-[#C5F04A]' : 'text-[#5A6B4F]'
+              >
+                <Video
+                  className={`w-3.5 h-3.5 ${
+                    decupagemRole === 'ana' ? 'text-[#C5F04A]' : 'text-[#5A6B4F]'
+                  }`}
+                />
+                Visão Ana · Gravação
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDecupagemRole('editor');
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11.5px] font-semibold transition-all cursor-pointer ${
+                  decupagemRole === 'editor'
+                    ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
+                    : 'text-[#4B5842] hover:text-[#1E2817]'
                 }`}
-              />
-              Visão Editor · Edição
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-typewriter text-[10.5px] font-bold ${
-                activeRoleBeats.length > 0 && completedCount === activeRoleBeats.length
-                  ? 'bg-[#263D1A] text-[#C5F04A]'
-                  : 'bg-[#E9EED8] text-[#263D1A]'
-              }`}
-            >
-              <CheckSquare className="w-3 h-3" />
-              {completedCount}/{activeRoleBeats.length}{' '}
-              {decupagemRole === 'ana' ? 'gravados' : 'editados'}
+              >
+                <Scissors
+                  className={`w-3.5 h-3.5 ${
+                    decupagemRole === 'editor' ? 'text-[#C5F04A]' : 'text-[#5A6B4F]'
+                  }`}
+                />
+                Visão Editor · Edição
+              </button>
+            </div>
+          ) : (
+            <span className="text-[11px] font-typewriter uppercase tracking-wider text-[#5A6B4F] font-bold">
+              {isEditingBody ? 'Editando roteiro' : 'Roteiro'}
             </span>
+          )}
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {hasBeats && !isEditingBody && (
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-typewriter text-[10.5px] font-bold ${
+                  activeRoleBeats.length > 0 && completedCount === activeRoleBeats.length
+                    ? 'bg-[#263D1A] text-[#C5F04A]'
+                    : 'bg-[#E9EED8] text-[#263D1A]'
+                }`}
+              >
+                <CheckSquare className="w-3 h-3" />
+                {completedCount}/{activeRoleBeats.length}{' '}
+                {decupagemRole === 'ana' ? 'gravados' : 'editados'}
+              </span>
+            )}
             {savingBeatKey && (
               <span className="text-[10px] font-typewriter text-[#6A765F]">salvando...</span>
             )}
+            {bodySavedFlash && !isEditingBody && (
+              <span className="text-[11px] font-semibold text-[#263D1A] bg-[#C8DF8A] px-2.5 py-0.5 rounded-full">
+                Alterações salvas!
+              </span>
+            )}
+
+            {canEditBody && onSaveBodyText && (
+              isEditingBody ? (
+                <div className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={savingBody}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void saveBodyEdit();
+                    }}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#263D1A] hover:bg-[#1B2D12] disabled:opacity-60 text-[#FAF6EC] text-[11.5px] font-semibold cursor-pointer shadow-xs"
+                  >
+                    <Check className="w-3.5 h-3.5 text-[#C5F04A]" />
+                    {savingBody ? 'Salvando...' : 'Salvar textos'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingBody}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      cancelBodyEdit();
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#D4CBB6] hover:bg-[#EFEAD9] text-[#4E5A45] text-[11.5px] font-semibold cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                    Cancelar
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    startBodyEdit();
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#C9D2B5] hover:bg-[#EEF4DC] text-[#263D1A] text-[11.5px] font-semibold cursor-pointer shadow-2xs"
+                >
+                  <Pencil className="w-3 h-3" />
+                  Editar textos
+                </button>
+              )
+            )}
           </div>
+        </div>
+      )}
+
+      {isEditingBody && (
+        <div className="rounded-xl bg-[#FFFDF3] border border-[#E6D189] px-3 py-2 text-[11.5px] text-[#5C4200] mb-2">
+          <strong>Modo edição (só você vê isso):</strong> clique em qualquer fala ou instrução abaixo pra alterar o texto. Use o botão <strong>Visão Ana / Visão Editor</strong> lá em cima pra editar cada coluna separadamente e clique em <strong>Salvar textos</strong> quando terminar.
         </div>
       )}
 
@@ -567,6 +717,65 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
           const existingComment = parsed.lineComments[lineKey];
           const isEditing = activeLineKey === lineKey;
           const isSavingThis = savingLine === lineKey;
+
+          if (isEditingBody && block.rawLineIndex !== undefined && beatDrafts[block.rawLineIndex]) {
+            const rawIdx = block.rawLineIndex;
+            const [draftSpeech, draftAna, draftEditor] = beatDrafts[rawIdx];
+            const activeRoleColIdx: 1 | 2 = decupagemRole === 'ana' ? 1 : 2;
+            const activeRoleDraft = decupagemRole === 'ana' ? draftAna : draftEditor;
+
+            return (
+              <div
+                key={lineKey}
+                className="rounded-xl border border-[#DFC77B] bg-[#FFFDF5] px-3 py-2.5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-start">
+                  <div className="sm:col-span-6 min-w-0">
+                    <label className="font-typewriter text-[9.5px] uppercase tracking-wider font-bold text-[#6E8646] block mb-1">
+                      Fala / Roteiro
+                    </label>
+                    <textarea
+                      rows={Math.max(2, Math.ceil(draftSpeech.length / 55))}
+                      value={draftSpeech}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setBeatDrafts((prev) => ({
+                          ...prev,
+                          [rawIdx]: [val, prev[rawIdx]?.[1] ?? draftAna, prev[rawIdx]?.[2] ?? draftEditor],
+                        }));
+                      }}
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-[13px] text-[#1E2817] leading-relaxed focus:outline-none focus:border-[#263D1A]"
+                    />
+                  </div>
+                  <div className="sm:col-span-6 min-w-0 sm:border-l sm:border-dashed sm:border-[#DED6C3] sm:pl-3">
+                    <label className="font-typewriter text-[9.5px] uppercase tracking-wider font-bold text-[#6E8646] block mb-1">
+                      {decupagemRole === 'ana' ? 'O que gravar (Ana)' : 'O que fazer na edição (Editor)'}
+                    </label>
+                    <textarea
+                      rows={Math.max(2, Math.ceil((activeRoleDraft.length || 30) / 55))}
+                      value={activeRoleDraft}
+                      placeholder={
+                        decupagemRole === 'ana'
+                          ? 'Deixe em branco se a Ana não precisar gravar nada nesta fala...'
+                          : 'Instrução pro editor nesta fala...'
+                      }
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setBeatDrafts((prev) => {
+                          const cur = prev[rawIdx] ?? [draftSpeech, draftAna, draftEditor];
+                          const updated: [string, string, string] = [...cur] as [string, string, string];
+                          updated[activeRoleColIdx] = val;
+                          return { ...prev, [rawIdx]: updated };
+                        });
+                      }}
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-[12.5px] text-[#39492F] leading-relaxed focus:outline-none focus:border-[#263D1A]"
+                    />
+                  </div>
+                </div>
+              </div>
+            );
+          }
 
           return (
             <div
@@ -783,6 +992,42 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
         const existingComment = parsed.lineComments[lineKey];
         const isEditing = activeLineKey === lineKey;
         const isSavingThis = savingLine === lineKey;
+
+        if (
+          !isEditingBody &&
+          hideFirstFormatLine &&
+          block.label &&
+          block.label.toLowerCase() === 'formato'
+        ) {
+          return null;
+        }
+
+        if (isEditingBody && block.rawLineIndex !== undefined && lineDrafts[block.rawLineIndex] !== undefined) {
+          const rawIdx = block.rawLineIndex;
+          const draftVal = lineDrafts[rawIdx];
+          return (
+            <div
+              key={lineKey}
+              className="rounded-xl border border-[#DFC77B] bg-[#FFFDF5] px-3 py-2"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {block.label && (
+                <label className="font-typewriter text-[9.5px] uppercase tracking-wider font-bold text-[#6E8646] block mb-1">
+                  {block.label}
+                </label>
+              )}
+              <textarea
+                rows={Math.max(2, Math.ceil(draftVal.length / 85))}
+                value={draftVal}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setLineDrafts((prev) => ({ ...prev, [rawIdx]: val }));
+                }}
+                className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D4CBB6] text-[13px] text-[#1E2817] leading-relaxed focus:outline-none focus:border-[#263D1A]"
+              />
+            </div>
+          );
+        }
 
         return (
           <div

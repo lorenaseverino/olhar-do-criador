@@ -292,6 +292,23 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       status: item.status,
     });
     setShowForm(true);
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 60);
+  };
+
+  const handleSaveBodyText = async (id: number, nextBodyText: string): Promise<boolean> => {
+    setActionError(null);
+    const { error } = await supabase
+      .from('scripts')
+      .update({ body_text: nextBodyText })
+      .eq('id', id);
+    if (error) {
+      setActionError('Não foi possível salvar a edição do roteiro agora. Tente novamente.');
+      return false;
+    }
+    onRefresh();
+    return true;
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -839,11 +856,11 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                 Texto / Hooks / Instruções
               </label>
               <textarea
-                rows={6}
+                rows={14}
                 value={form.body_text}
                 onChange={(e) => setForm({ ...form, body_text: e.target.value })}
                 placeholder="Cole o roteiro, os hooks ou as instruções de gravação..."
-                className="w-full p-3 rounded-xl bg-white border border-[#D4CBB6] text-sm leading-relaxed"
+                className="w-full p-3 rounded-xl bg-white border border-[#D4CBB6] text-sm leading-relaxed font-mono"
               />
             </div>
 
@@ -1008,19 +1025,32 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                           </span>
                         </div>
 
-                        <button
-                          type="button"
-                          disabled={recordingBusyId === item.id}
-                          onClick={() => void handleMarkRecorded(item)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-60 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
-                        >
-                          <CheckCircle2 className="w-4 h-4" />
-                          {recordingBusyId === item.id
-                            ? 'Salvando...'
-                            : isCarouselsMode
-                              ? 'Já finalizei'
-                              : 'Já gravei'}
-                        </button>
+                        <div className="flex items-center gap-2">
+                          {isAdmin && (
+                            <button
+                              type="button"
+                              onClick={() => openEdit(item)}
+                              title="Editar título, status ou link do roteiro"
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#EFEAD9] hover:bg-[#E2DBCA] text-[#263D1A] text-xs font-semibold cursor-pointer transition-colors"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                              Editar card
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={recordingBusyId === item.id}
+                            onClick={() => void handleMarkRecorded(item)}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-60 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                          >
+                            <CheckCircle2 className="w-4 h-4" />
+                            {recordingBusyId === item.id
+                              ? 'Salvando...'
+                              : isCarouselsMode
+                                ? 'Já finalizei'
+                                : 'Já gravei'}
+                          </button>
+                        </div>
                       </div>
 
                       <h2 className="font-editorial text-2xl sm:text-[26px] text-[#1E2817] leading-snug">
@@ -1048,6 +1078,9 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                             bodyText={item.body_text}
                             clientNotes={currentNote}
                             enableLineComments
+                            canEditBody={isAdmin}
+                            hideFirstFormatLine={Boolean(cue)}
+                            onSaveBodyText={(nextBody) => handleSaveBodyText(item.id, nextBody)}
                             onNotesChange={(next) =>
                               setNoteDrafts((p) => ({ ...p, [item.id]: next }))
                             }
@@ -1263,14 +1296,16 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
 
                       {item.body_text && (
                         <div
-                          className={`p-3.5 rounded-xl bg-white/95 border border-[#DED5C2] ${
-                            hasDecupagemTable ? 'max-h-[600px]' : 'max-h-72'
-                          } overflow-y-auto`}
+                          className={`${
+                            hasDecupagemTable ? 'p-4 sm:p-5 max-h-[600px]' : 'p-3.5 max-h-72'
+                          } rounded-xl bg-white/95 border border-[#DED5C2] overflow-y-auto`}
                         >
                           <FormattedScriptDoc
                             bodyText={item.body_text}
                             clientNotes={currentNote}
                             enableLineComments
+                            canEditBody={isAdmin}
+                            onSaveBodyText={(nextBody) => handleSaveBodyText(item.id, nextBody)}
                             compact={!hasDecupagemTable}
                             onNotesChange={(next) =>
                               setNoteDrafts((p) => ({ ...p, [item.id]: next }))
