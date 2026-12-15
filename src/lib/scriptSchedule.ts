@@ -95,3 +95,38 @@ export function stripScheduleLineFromBody(bodyText: string): string {
     .join('\n')
     .replace(/^\n+/, '');
 }
+
+export interface ScriptFormatBadge {
+  label: string;
+  kind: 'narrated' | 'walking' | 'talking' | 'other';
+}
+
+const FORMAT_LINE_REGEX = /^\s*\*{0,2}Formato\s*:?\*{0,2}\s*:?\s*(.+)$/i;
+
+export function extractScriptFormatBadge(bodyText?: string | null): ScriptFormatBadge | null {
+  if (!bodyText) return null;
+  for (const rawLine of bodyText.replace(/\r\n/g, '\n').split('\n')) {
+    const match = rawLine.match(FORMAT_LINE_REGEX);
+    if (!match) continue;
+    const rawVal = match[1].replace(/[*`]/g, '').trim();
+    const low = rawVal.toLowerCase();
+    if (low.includes('falado e andando') || low.includes('andando')) {
+      return { label: 'Formato: Falado e andando', kind: 'walking' };
+    }
+    if (low.includes('narrado') || low.includes('voice over') || low.includes('voice-over')) {
+      return { label: 'Formato: Narrado', kind: 'narrated' };
+    }
+    if (low.includes('falado') || low.includes('talking')) {
+      return { label: 'Formato: Falado', kind: 'talking' };
+    }
+    const short = rawVal.split(/[.(|]/)[0].trim().slice(0, 30);
+    if (short) {
+      return {
+        label: `Formato: ${short.charAt(0).toUpperCase()}${short.slice(1)}`,
+        kind: 'other',
+      };
+    }
+  }
+  return null;
+}
+

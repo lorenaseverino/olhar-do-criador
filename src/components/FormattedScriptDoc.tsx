@@ -44,6 +44,8 @@ const SECTION_HEADINGS = new Set([
   'hooks do anúncio',
   'hooks do anuncio',
   'hooks para teste a/b',
+  'hooks extras para teste a/b',
+  'hooks alternativos para teste a/b',
   'hooks para teste',
   'hooks (teste a/b)',
   'corpo do anúncio',

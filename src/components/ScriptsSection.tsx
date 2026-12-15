@@ -17,6 +17,8 @@ import {
   Send,
   ChevronDown,
   ChevronUp,
+  Mic,
+  Footprints,
 } from 'lucide-react';
 import type { Client, NotificationEventType, ScriptItem, ScriptStatus } from '../types';
 import { supabase } from '../lib/supabase';
@@ -27,9 +29,11 @@ import {
 } from '../lib/lineComments';
 import {
   extractScriptSchedule,
+  extractScriptFormatBadge,
   upsertScheduleInBody,
   stripScheduleLineFromBody,
   type ScriptProductionSchedule,
+  type ScriptFormatBadge,
 } from '../lib/scriptSchedule';
 import { LaceCard } from './StationeryUI';
 import { FormattedScriptDoc } from './FormattedScriptDoc';
@@ -87,6 +91,30 @@ const ANA_PRODUCTION_SCHEDULE = [
   { code: 'R10', title: 'Índia que Hollywood e o feed escondem', record: '31/12 (Agra)', edit: '31/12 e 01/01 (Alê)', post: '01/01 (Mabê)', note: '1º post de 2027' },
   { code: 'R11', title: 'Bangla Sahib: 35 mil refeições por dia', record: '01 a 03/01 (Nova Délhi)', edit: '02 a 04/01 (Alê)', post: '03 ou 04/01 (Mabê)', note: 'Grand finale' },
 ];
+
+const FormatBadgePill: React.FC<{ badge: ScriptFormatBadge }> = ({ badge }) => {
+  const tone =
+    badge.kind === 'narrated'
+      ? 'bg-[#EEF0FA] text-[#353E6B] border-[#CED4EE]'
+      : badge.kind === 'walking'
+        ? 'bg-[#FBF0E4] text-[#8A4612] border-[#E8CAA8]'
+        : 'bg-[#EEF4DC] text-[#263D1A] border-[#C5D69E]';
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold ${tone}`}
+    >
+      {badge.kind === 'narrated' ? (
+        <Mic className="w-3 h-3 shrink-0" />
+      ) : badge.kind === 'walking' ? (
+        <Footprints className="w-3 h-3 shrink-0" />
+      ) : (
+        <Video className="w-3 h-3 shrink-0" />
+      )}
+      {badge.label}
+    </span>
+  );
+};
 
 const ProductionScheduleStrip: React.FC<{ schedule: ScriptProductionSchedule }> = ({ schedule }) => (
   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -573,20 +601,25 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
 
   const tinderCards: TinderCardData[] = useMemo(
     () =>
-      pendingItems.map((s) => ({
-        id: s.id,
-        code: s.code,
-        title: s.title,
-        badge: s.category,
-        subBadge: getStatusLabel(s.status),
-        body: s.body_text,
-        externalUrl: s.docs_url,
-        externalLabel: 'Abrir aba no Google Docs',
-        secondaryUrl: s.design_url || undefined,
-        secondaryLabel: 'Abrir Design',
-        existingNote: s.client_notes,
-        currentStatus: s.status,
-      })),
+      pendingItems.map((s) => {
+        const formatBadge = extractScriptFormatBadge(s.body_text);
+        const schedule = extractScriptSchedule(s.body_text);
+        return {
+          id: s.id,
+          code: s.code,
+          title: s.title,
+          badge: s.category,
+          subBadge: formatBadge ? formatBadge.label : getStatusLabel(s.status),
+          dateBadge: schedule?.recordDate ? `Grava: ${schedule.recordDate}` : undefined,
+          body: s.body_text,
+          externalUrl: s.docs_url,
+          externalLabel: 'Abrir aba no Google Docs',
+          secondaryUrl: s.design_url || undefined,
+          secondaryLabel: 'Abrir Design',
+          existingNote: s.client_notes,
+          currentStatus: s.status,
+        };
+      }),
     [pendingItems, isCarouselsMode]
   );
 
@@ -1227,6 +1260,10 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                           <span className="px-2.5 py-0.5 rounded-full bg-[#EFEAD9] text-[#4E5A45] text-[11px] font-semibold">
                             {item.category}
                           </span>
+                          {(() => {
+                            const fmt = extractScriptFormatBadge(item.body_text);
+                            return fmt ? <FormatBadgePill badge={fmt} /> : null;
+                          })()}
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -1515,6 +1552,10 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                           >
                             {getStatusLabel(item.status)}
                           </span>
+                          {(() => {
+                            const fmt = extractScriptFormatBadge(item.body_text);
+                            return fmt ? <FormatBadgePill badge={fmt} /> : null;
+                          })()}
                         </div>
 
                         {isAdmin && (
