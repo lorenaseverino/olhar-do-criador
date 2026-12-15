@@ -1452,7 +1452,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                       <div className="flex items-center justify-between mb-1.5">
                         <label className="text-[11px] font-semibold text-[#55614A] inline-flex items-center gap-1">
                           <MessageSquare className="w-3 h-3 text-[#799349]" />
-                          Comentários de {client.name}
+                          {isAna ? 'Notas · Ana Eliza e Camila' : `Comentários de ${client.name}`}
                         </label>
                         {noteSaved[item.id] && (
                           <span className="text-[10.5px] text-[#4A6D38] inline-flex items-center gap-1 font-typewriter">

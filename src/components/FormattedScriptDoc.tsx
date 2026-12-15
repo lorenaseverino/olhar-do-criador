@@ -859,8 +859,18 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
                         )}
                       </span>
                       <span className="text-[12.5px] leading-relaxed">
-                        <span className="font-typewriter text-[9.5px] uppercase tracking-wider font-bold text-[#6E8646] block mb-0.5">
-                          {decupagemRole === 'ana' ? 'Gravar' : 'Edição'}
+                        <span
+                          className={`font-typewriter text-[9.5px] uppercase tracking-wider font-bold block mb-0.5 ${
+                            isChecked ? 'text-[#263D1A]' : 'text-[#6E8646]'
+                          }`}
+                        >
+                          {decupagemRole === 'ana'
+                            ? isChecked
+                              ? 'Gravado'
+                              : 'Gravar'
+                            : isChecked
+                              ? 'Editado'
+                              : 'Edição'}
                         </span>
                         <span
                           className={`transition-all ${
