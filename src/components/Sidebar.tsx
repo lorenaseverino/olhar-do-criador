@@ -121,7 +121,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
         {
           id: 'zampri_launch',
-          label: 'Workshop 16/01/2027',
+          label: 'Workshop 30/01/2027',
           icon: <Rocket className="w-4 h-4" />,
         },
         {

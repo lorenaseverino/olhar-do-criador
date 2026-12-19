@@ -20,6 +20,10 @@ import {
   INITIAL_WORKSHOP_PLAN,
   STORIES_GESTANTES_SEQUENCE,
   VSL_REWRITE_BLUEPRINT,
+  WORKSHOP_STAGES,
+  type WorkshopCategory,
+  type WorkshopOwner,
+  type WorkshopStage,
   type WorkshopTask,
 } from './fernandaData';
 import { useZampriStore } from './useZampriStore';
@@ -36,7 +40,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
   isAdmin,
 }) => {
   const [tab, setTab] = useState<LaunchTab>('workshop');
-  const [plan, setPlan] = useZampriStore(client.id, 'workshop_16jan_v1', INITIAL_WORKSHOP_PLAN);
+  const [plan, setPlan] = useZampriStore(client.id, 'workshop_30jan_v2', INITIAL_WORKSHOP_PLAN);
   const [vslNotes, setVslNotes] = useZampriStore<string>(
     client.id,
     'vsl_rewrite_notes_v1',
@@ -48,10 +52,12 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
     'pendente'
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [ownerFilter, setOwnerFilter] = useState<'Todos' | WorkshopOwner>('Todos');
   const [newTask, setNewTask] = useState({
-    week: 'Semana 1 · Escrita (14/12 a 20/12)' as WorkshopTask['week'],
+    week: WORKSHOP_STAGES[0] as WorkshopStage,
+    category: 'Estratégia' as WorkshopCategory,
     title: '',
-    owner: 'Lorena' as WorkshopTask['owner'],
+    owner: 'Matheus' as WorkshopOwner,
     dueDate: '',
   });
   const [showAddTask, setShowAddTask] = useState(false);
@@ -62,12 +68,22 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
   const cplTarget = plan.targetLeads > 0 ? Math.round(plan.adBudget / plan.targetLeads) : 0;
   const roasProjected = plan.adBudget > 0 ? (totalRevenue / plan.adBudget).toFixed(1) : '0';
 
-  const weeks: WorkshopTask['week'][] = [
-    'Semana 1 · Escrita (14/12 a 20/12)',
-    'Semana 2 · Gravação e setup (21/12 a 27/12)',
-    'Semanas 3 a 4 · Captação paga (28/12 a 15/01)',
-    'Dia D e pós-evento (16/01 a 21/01)',
+  const owners: WorkshopOwner[] = ['Matheus', 'Lorena', 'Fernanda', 'Luiz'];
+  const categories: WorkshopCategory[] = [
+    'Estratégia',
+    'Copy',
+    'Infraestrutura',
+    'Design',
+    'Edição',
+    'Gravação',
+    'Conteúdo',
+    'Comercial',
+    'Evento ao vivo',
   ];
+
+  const totalTasks = plan.tasks.length;
+  const doneTasks = plan.tasks.filter((t) => t.done).length;
+  const completionPct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
 
   const toggleTask = (id: string) => {
     setPlan((prev) => ({
@@ -84,8 +100,9 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
       tasks: [
         ...prev.tasks,
         {
-          id: `ws-${Date.now()}`,
+          id: `mz-${Date.now()}`,
           week: newTask.week,
+          category: newTask.category,
           title: newTask.title.trim(),
           owner: newTask.owner,
           dueDate: newTask.dueDate.trim() || 'A definir',
@@ -94,9 +111,10 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
       ],
     }));
     setNewTask({
-      week: 'Semana 1 · Escrita (14/12 a 20/12)',
+      week: WORKSHOP_STAGES[0],
+      category: 'Estratégia',
       title: '',
-      owner: 'Lorena',
+      owner: 'Matheus',
       dueDate: '',
     });
     setShowAddTask(false);
@@ -118,22 +136,27 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
               Aquisição, lançamento e conversão
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
-              Workshop pago 16/01, reescrita da VSL e stories
+              Workshop pago 30/01, reescrita da VSL e stories
             </h1>
             <p className="text-xs sm:text-sm text-[#D4D4D8] mt-1">
-              Cronograma completo do lançamento pago para gestantes (sábado 16/01/2027), engenharia
-              da nova VSL (Derick Carneiro + 16 palavras) e sequência pronta no método Zampri.
+              Checklist completo do lançamento pago para gestantes (sábado 30/01/2027, carrinho até
+              06/02 e repescagem até 10/02), engenharia da nova VSL e sequência de stories.
             </p>
           </div>
-          <div className="px-3.5 py-2 rounded-xl bg-[#F5400A] text-white text-xs font-extrabold">
-            Dia D · Sábado, 16/01/2027
+          <div className="flex flex-col items-end gap-1.5">
+            <div className="px-3.5 py-2 rounded-xl bg-[#F5400A] text-white text-xs font-extrabold">
+              Dia D · Sábado, 30/01/2027
+            </div>
+            <span className="text-[11px] font-semibold text-[#F59B0A]">
+              Carrinho até 06/02 · Repescagem 10/02
+            </span>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2 pt-2 border-t border-white/10">
           {(
             [
-              { id: 'workshop', label: 'Workshop pago 16/01', icon: <Calendar className="w-3.5 h-3.5" /> },
+              { id: 'workshop', label: 'Workshop pago 30/01', icon: <Calendar className="w-3.5 h-3.5" /> },
               { id: 'vsl', label: 'Reescrita VSL (VTurb min 18)', icon: <Play className="w-3.5 h-3.5" /> },
               { id: 'stories', label: 'Sequência de stories (12 frames)', icon: <Smartphone className="w-3.5 h-3.5" /> },
             ] as const
@@ -170,7 +193,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
                 </h2>
               </div>
               <span className="text-xs font-bold text-[#646464]">
-                1 sem escrita · 1 sem gravação · 2 sem captação
+                Dia D 30/01 · Carrinho até 06/02 · Repescagem 10/02
               </span>
             </div>
 
@@ -239,7 +262,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
               </div>
               <div className="rounded-xl bg-[#F9F9F9] border border-[#E4E4E7] p-3">
                 <label className="block text-[10px] font-bold uppercase text-[#646464]">
-                  Ticket Grupo 0 a 3 (R$)
+                  Ticket Grupo trimestral (R$)
                 </label>
                 <input
                   type="number"
@@ -280,7 +303,7 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
                 <p className="text-[11px] text-[#7C2D12]">Ajuda a zerar o tráfego</p>
               </div>
               <div className="rounded-xl bg-[#FFF3EE] border border-[#F5400A]/30 p-3.5">
-                <p className="text-[10px] uppercase text-[#9A2506] font-semibold">Receita Grupo 0 a 3</p>
+                <p className="text-[10px] uppercase text-[#9A2506] font-semibold">Receita Grupo trimestral</p>
                 <p className="text-xl font-extrabold text-[#000114] mt-0.5">
                   R$ {groupRevenue.toLocaleString('pt-BR')}
                 </p>
@@ -298,15 +321,15 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
             </div>
           </div>
 
-          {/* 4-Week Regressive Timeline */}
+          {/* 5-Stage Magic Zoom Adapted Checklist */}
           <div className="rounded-2xl bg-white/96 border border-white/80 shadow-[0_10px_28px_rgba(0,1,20,0.12)] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#F5400A]">
-                  Cronograma regressivo travado
+                  Checklist Magic Zoom adaptado · 5 etapas
                 </span>
                 <h3 className="text-lg font-extrabold text-[#000114]">
-                  Fases de 14/12/2026 até 21/01/2027
+                  Plano de execução de 20/12/2026 até 17/02/2027
                 </h3>
               </div>
               {isAdmin && (
@@ -321,6 +344,45 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
               )}
             </div>
 
+            {/* Progress Bar + Owner Filter Pills */}
+            <div className="rounded-xl bg-[#F9F9F9] border border-[#E4E4E7] p-3.5 space-y-3">
+              <div className="flex items-center justify-between text-xs font-bold text-[#000114]">
+                <span>
+                  Progresso geral: {doneTasks} de {totalTasks} tarefas concluídas
+                </span>
+                <span className="text-[#F5400A]">{completionPct}%</span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-[#E4E4E7] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[#F5400A] transition-all duration-300"
+                  style={{ width: `${completionPct}%` }}
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {(['Todos', ...owners] as const).map((owner) => {
+                  const count =
+                    owner === 'Todos'
+                      ? plan.tasks.filter((t) => !t.done).length
+                      : plan.tasks.filter((t) => t.owner === owner && !t.done).length;
+                  return (
+                    <button
+                      key={owner}
+                      type="button"
+                      onClick={() => setOwnerFilter(owner)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                        ownerFilter === owner
+                          ? 'bg-[#000114] text-white'
+                          : 'bg-white border border-[#D4D4D8] text-[#323232] hover:border-[#F5400A]'
+                      }`}
+                    >
+                      {owner} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {showAddTask && isAdmin && (
               <form
                 onSubmit={handleAddTask}
@@ -329,42 +391,56 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
                 <select
                   value={newTask.week}
                   onChange={(e) =>
-                    setNewTask({ ...newTask, week: e.target.value as WorkshopTask['week'] })
+                    setNewTask({ ...newTask, week: e.target.value as WorkshopStage })
                   }
-                  className="sm:col-span-4 px-2.5 py-2 rounded-lg bg-white border border-[#D4D4D8] text-xs"
+                  className="sm:col-span-5 px-2.5 py-2 rounded-lg bg-white border border-[#D4D4D8] text-xs"
                 >
-                  {weeks.map((w) => (
+                  {WORKSHOP_STAGES.map((w) => (
                     <option key={w} value={w}>
                       {w}
                     </option>
                   ))}
                 </select>
-                <input
-                  type="text"
-                  required
-                  placeholder="Tarefa do lançamento..."
-                  value={newTask.title}
-                  onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
-                  className="sm:col-span-5 px-3 py-2 rounded-lg bg-white border border-[#D4D4D8] text-xs"
-                />
+                <select
+                  value={newTask.category}
+                  onChange={(e) =>
+                    setNewTask({ ...newTask, category: e.target.value as WorkshopCategory })
+                  }
+                  className="sm:col-span-3 px-2.5 py-2 rounded-lg bg-white border border-[#D4D4D8] text-xs"
+                >
+                  {categories.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
                 <select
                   value={newTask.owner}
                   onChange={(e) =>
-                    setNewTask({ ...newTask, owner: e.target.value as WorkshopTask['owner'] })
+                    setNewTask({ ...newTask, owner: e.target.value as WorkshopOwner })
                   }
                   className="sm:col-span-2 px-2 py-2 rounded-lg bg-white border border-[#D4D4D8] text-xs"
                 >
-                  <option value="Lorena">Lorena</option>
-                  <option value="Matheus">Matheus</option>
-                  <option value="Fernanda">Fernanda</option>
-                  <option value="Comercial">Comercial</option>
+                  {owners.map((o) => (
+                    <option key={o} value={o}>
+                      {o}
+                    </option>
+                  ))}
                 </select>
                 <input
                   type="text"
                   placeholder="Data"
                   value={newTask.dueDate}
                   onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })}
-                  className="sm:col-span-1 px-2 py-2 rounded-lg bg-white border border-[#D4D4D8] text-xs"
+                  className="sm:col-span-2 px-2 py-2 rounded-lg bg-white border border-[#D4D4D8] text-xs"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="Descrição da tarefa do lançamento..."
+                  value={newTask.title}
+                  onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
+                  className="sm:col-span-12 px-3 py-2 rounded-lg bg-white border border-[#D4D4D8] text-xs"
                 />
                 <div className="sm:col-span-12 flex justify-end gap-2">
                   <button
@@ -384,19 +460,32 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
               </form>
             )}
 
-            <div className="grid md:grid-cols-2 gap-4">
-              {weeks.map((w) => {
-                const weekTasks = plan.tasks.filter((t) => t.week === w);
+            <div className="space-y-4">
+              {WORKSHOP_STAGES.map((stage) => {
+                const allStageTasks = plan.tasks.filter((t) => t.week === stage);
+                const stageTasks =
+                  ownerFilter === 'Todos'
+                    ? allStageTasks
+                    : allStageTasks.filter((t) => t.owner === ownerFilter);
+                const stageDone = allStageTasks.filter((t) => t.done).length;
+
+                if (ownerFilter !== 'Todos' && stageTasks.length === 0) return null;
+
                 return (
                   <div
-                    key={w}
+                    key={stage}
                     className="rounded-xl bg-[#F9F9F9] border border-[#E4E4E7] p-4 space-y-2.5"
                   >
-                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#000114] border-b border-[#E4E4E7] pb-2">
-                      {w}
-                    </h4>
-                    <div className="space-y-2">
-                      {weekTasks.map((t) => (
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E4E7] pb-2">
+                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#000114]">
+                        {stage}
+                      </h4>
+                      <span className="text-[11px] font-bold text-[#646464]">
+                        {stageDone}/{allStageTasks.length} concluídas
+                      </span>
+                    </div>
+                    <div className="grid sm:grid-cols-2 gap-2">
+                      {stageTasks.map((t) => (
                         <button
                           key={t.id}
                           type="button"
@@ -414,17 +503,22 @@ export const ZampriLaunchVslSection: React.FC<ZampriLaunchVslSectionProps> = ({
                           )}
                           <div className="min-w-0 flex-1">
                             <p
-                              className={`text-xs font-semibold ${
+                              className={`text-xs font-semibold leading-snug ${
                                 t.done ? 'line-through text-[#646464]' : 'text-[#000114]'
                               }`}
                             >
                               {t.title}
                             </p>
-                            <div className="flex items-center gap-2 mt-1 text-[10.5px]">
+                            <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10.5px]">
                               <span className="px-1.5 py-0.5 rounded bg-[#FFF3EE] text-[#D64505] font-bold">
                                 {t.owner}
                               </span>
-                              <span className="text-[#646464]">{t.dueDate}</span>
+                              {t.category && (
+                                <span className="px-1.5 py-0.5 rounded bg-[#F4F4F6] text-[#323232] font-semibold">
+                                  {t.category}
+                                </span>
+                              )}
+                              <span className="text-[#646464] font-semibold">{t.dueDate}</span>
                             </div>
                           </div>
                         </button>
