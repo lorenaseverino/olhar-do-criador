@@ -16,6 +16,7 @@ import {
   ChevronDown,
   ChevronUp,
   FileText,
+  Copy,
 } from 'lucide-react';
 import {
   parseClientNotes,
@@ -98,6 +99,128 @@ function unescapeDocText(raw: string): string {
     .replace(/\\#/g, '#')
     .replace(/\\_/g, '_')
     .replace(/\\\*/g, '•');
+}
+
+function cleanLineForCopy(raw: string): string {
+  return unescapeDocText(raw)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '$1')
+    .replace(/\*\*\*([^*]+)\*\*\*/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*\n]+)\*/g, '$1')
+    .replace(/[ \t]+/g, ' ')
+    .trim();
+}
+
+const SCRIPT_START_HEADINGS = new Set([
+  'roteiro',
+  'roteiro e decupagem',
+  'decupagem',
+  'versão reels',
+  'versao reels',
+]);
+
+const SCRIPT_STOP_HEADINGS = new Set([
+  'legenda',
+  'manual rápido de gravação',
+  'manual rapido de gravacao',
+]);
+
+function extractCopyableScriptText(allBlocks: DocBlock[], mainBlocks: DocBlock[]): string {
+  const hasExplicitScriptSection = allBlocks.some(
+    (b) => b.kind === 'section' && SCRIPT_START_HEADINGS.has(b.text.toLowerCase())
+  );
+
+  const collected: string[] = [];
+  if (hasExplicitScriptSection) {
+    let capturing = false;
+    for (const block of allBlocks) {
+      if (block.kind === 'section') {
+        const low = block.text.toLowerCase();
+        if (SCRIPT_START_HEADINGS.has(low)) {
+          capturing = true;
+          continue;
+        }
+        if (capturing && SCRIPT_STOP_HEADINGS.has(low)) {
+          break;
+        }
+        continue;
+      }
+      if (!capturing) continue;
+      if (block.kind === 'line' || block.kind === 'beat') {
+        const clean = cleanLineForCopy(block.text);
+        if (clean) {
+          collected.push(block.label ? `${block.label}: ${clean}` : clean);
+        }
+      }
+    }
+  } else {
+    for (const block of mainBlocks) {
+      if (block.kind === 'section') {
+        if (SCRIPT_STOP_HEADINGS.has(block.text.toLowerCase())) break;
+        continue;
+      }
+      if (block.kind === 'line' || block.kind === 'beat') {
+        const clean = cleanLineForCopy(block.text);
+        if (clean) {
+          collected.push(block.label ? `${block.label}: ${clean}` : clean);
+        }
+      }
+    }
+  }
+
+  return collected.join('\n\n').trim();
+}
+
+function extractCopyableCaptionText(allBlocks: DocBlock[]): string {
+  const collected: string[] = [];
+  let capturing = false;
+  for (const block of allBlocks) {
+    if (block.kind === 'section') {
+      const low = block.text.toLowerCase();
+      if (low === 'legenda') {
+        capturing = true;
+        continue;
+      }
+      if (capturing) break;
+      continue;
+    }
+    if (!capturing) continue;
+    if (block.kind === 'line' || block.kind === 'beat') {
+      const clean = cleanLineForCopy(block.text);
+      if (clean) {
+        collected.push(block.label ? `${block.label}: ${clean}` : clean);
+      }
+    }
+  }
+  return collected.join('\n\n').trim();
+}
+
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below for Safari / iOS clipboard restrictions
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
 }
 
 function formatLinkLabel(label: string, url: string): string {
@@ -453,10 +576,12 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
   const [bodySavePhase, setBodySavePhase] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [bodySavedFlash, setBodySavedFlash] = useState(false);
   const [bodyError, setBodyError] = useState('');
+  const [copiedTarget, setCopiedTarget] = useState<'script' | 'caption' | null>(null);
   const savingBody = bodySavePhase === 'saving';
   const mountedRef = useRef(true);
   const bodyCollapseTimerRef = useRef<number | null>(null);
   const bodyFlashTimerRef = useRef<number | null>(null);
+  const copyFlashTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -464,6 +589,7 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
       mountedRef.current = false;
       if (bodyCollapseTimerRef.current) window.clearTimeout(bodyCollapseTimerRef.current);
       if (bodyFlashTimerRef.current) window.clearTimeout(bodyFlashTimerRef.current);
+      if (copyFlashTimerRef.current) window.clearTimeout(copyFlashTimerRef.current);
     };
   }, []);
 
@@ -720,6 +846,25 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
   }, [blocks, parsed.lineComments]);
 
   const blocksToRender = isEditingBody ? blocks : mainBlocks;
+  const copyableScriptText = useMemo(
+    () => extractCopyableScriptText(blocks, mainBlocks),
+    [blocks, mainBlocks]
+  );
+  const copyableCaptionText = useMemo(
+    () => extractCopyableCaptionText(blocks),
+    [blocks]
+  );
+
+  const handleCopy = async (target: 'script' | 'caption') => {
+    const text = target === 'script' ? copyableScriptText : copyableCaptionText;
+    const ok = await copyTextToClipboard(text);
+    if (!ok || !mountedRef.current) return;
+    setCopiedTarget(target);
+    if (copyFlashTimerRef.current) window.clearTimeout(copyFlashTimerRef.current);
+    copyFlashTimerRef.current = window.setTimeout(() => {
+      if (mountedRef.current) setCopiedTarget(null);
+    }, 2400);
+  };
 
   return (
     <div
@@ -728,9 +873,9 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
         if (enableLineComments) e.stopPropagation();
       }}
     >
-      {(hasBeats || (canEditBody && onSaveBodyText)) && (
+      {(hasBeats || (canEditBody && onSaveBodyText) || Boolean(copyableScriptText)) && (
         <div
-          className={`px-3.5 py-2 mb-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${isEditingBody
+          className={`select-none px-3.5 py-2 mb-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${isEditingBody
             ? 'bg-[#FFF9E6] border-[#DFC77B]'
             : 'bg-[#F7F4EA] border-[#E4DEC9]'
             }`}
@@ -798,6 +943,34 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
               <span className="text-[11px] font-semibold text-[#263D1A] bg-[#C8DF8A] px-2.5 py-0.5 rounded-full">
                 Alterações salvas!
               </span>
+            )}
+
+            {!isEditingBody && Boolean(copyableScriptText) && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void handleCopy('script');
+                }}
+                title="Copiar roteiro completo com espaçamento pronto para gravação"
+                className={
+                  copiedTarget === 'script'
+                    ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#263D1A] text-[#C5F04A] text-[11.5px] font-semibold transition-colors cursor-pointer shadow-xs'
+                    : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-[#C9D2B5] hover:bg-[#EEF4DC] text-[#263D1A] text-[11.5px] font-semibold transition-colors cursor-pointer shadow-2xs'
+                }
+              >
+                {copiedTarget === 'script' ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    Roteiro copiado!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    Copiar roteiro
+                  </>
+                )}
+              </button>
             )}
 
             {canEditBody && onSaveBodyText && (
@@ -1063,7 +1236,7 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
                         title={
                           existingComment ? 'Editar comentário nesta fala' : 'Comentar nesta fala'
                         }
-                        className={`shrink-0 inline-flex items-center gap-1 px-1.5 py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${existingComment
+                        className={`select-none shrink-0 inline-flex items-center gap-1 px-1.5 py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${existingComment
                           ? 'bg-[#F7E39E] text-[#5C4200]'
                           : isEditing
                             ? 'bg-[#263D1A] text-white'
@@ -1228,15 +1401,42 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
         }
 
         if (block.kind === 'section') {
+          const isCaptionSection = block.text.toLowerCase() === 'legenda';
           return (
             <div
               key={idx}
-              className="pt-3 first:pt-0 pb-1 flex items-center gap-2"
+              className="select-none pt-3 first:pt-0 pb-1 flex items-center gap-2"
             >
               <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#E9EED8] text-[#263D1A] font-typewriter text-[10.5px] font-bold uppercase tracking-wider">
                 {block.text}
               </span>
               <span className="flex-1 h-px bg-[#E6DFCE]" />
+              {!isEditingBody && isCaptionSection && Boolean(copyableCaptionText) && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void handleCopy('caption');
+                  }}
+                  className={
+                    copiedTarget === 'caption'
+                      ? 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#263D1A] text-[#C5F04A] text-[10.5px] font-semibold transition-colors cursor-pointer'
+                      : 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-white border border-[#D4CBB6] hover:bg-[#EEF4DC] text-[#3B5728] text-[10.5px] font-semibold transition-colors cursor-pointer'
+                  }
+                >
+                  {copiedTarget === 'caption' ? (
+                    <>
+                      <Check className="w-3 h-3" />
+                      Legenda copiada!
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3 h-3" />
+                      Copiar legenda
+                    </>
+                  )}
+                </button>
+              )}
             </div>
           );
         }
@@ -1398,7 +1598,7 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
                     }
                   }}
                   title={existingComment ? 'Editar comentário nesta linha' : 'Comentar nesta linha'}
-                  className={`shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer ${existingComment
+                  className={`select-none shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer ${existingComment
                     ? 'bg-[#F7E39E] text-[#5C4200]'
                     : isEditing
                       ? 'bg-[#263D1A] text-white'
@@ -1422,7 +1622,7 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
 
             {/* Saved inline comment bubble directly underneath this line */}
             {existingComment && !isEditing && (
-              <div className="mt-2 pt-2 border-t border-dashed border-[#E6D49A] flex items-start justify-between gap-2">
+              <div className="select-none mt-2 pt-2 border-t border-dashed border-[#E6D49A] flex items-start justify-between gap-2">
                 <p className="text-xs text-[#594100] leading-snug">
                   <strong className="font-semibold">Comentário:</strong>{' '}
                   {existingComment.comment}
