@@ -415,7 +415,7 @@ export const INITIAL_BLINDSPOTS: BlindspotItem[] = [
     meetingDate: '07/12 e 28/09',
     fearTitle: 'Antecipação de caixa presencial + aviso da viagem de 30 dias em 2027',
     evidence: 'Em 07/12 ela planejou mandar mensagem de antecipação anual para a base de Floripa (incluindo aviso da viagem de 30 dias com 1 consulta online), mas essa entrega ainda não está rastreada.',
-    protectionAction: 'Incluir a mensagem de antecipação de caixa presencial nas entregas de dezembro para garantir fôlego financeiro imediato antes do Workshop 16/01.',
+    protectionAction: 'Incluir a mensagem de antecipação de caixa presencial nas entregas de dezembro para garantir fôlego financeiro imediato antes do Workshop 30/01.',
     severity: 'medio',
     resolved: false,
   },
@@ -497,20 +497,20 @@ export const INITIAL_ACTION_STEPS: ActionStepItem[] = [
   },
   {
     id: 'act-4',
-    phase: 'Workshop 16/01/2027 (Semana 1)',
-    title: 'Escrever anúncios do Workshop 16/01/2027, página de ingresso e alinhar oferta Mentoria PP (12x R$ 250) + Pediatria Pontual (R$ 3.200)',
+    phase: 'Workshop 30/01/2027 (Etapa 1 e 2)',
+    title: 'Escrever anúncios do Workshop 30/01/2027, página de ingresso e alinhar oferta do Grupo trimestral de gestantes (R$ 997)',
     owner: 'Lorena',
-    dueDate: '20/12/2026',
-    kpi: '6 criativos + página + 12 stories',
+    dueDate: '30/12/2026',
+    kpi: 'Anúncios + página + roteiro da aula',
     done: false,
   },
   {
     id: 'act-6',
-    phase: 'Captação (28/12 a 15/01)',
+    phase: 'Captação (14/01 a 29/01)',
     title: 'Rodar 2 semanas de captação paga + atendimento diário no Direct (meta 20 conversas por dia)',
     owner: 'Comercial',
-    dueDate: '15/01/2027',
-    kpi: '150+ gestantes inscritas · 20 DMs/dia',
+    dueDate: '29/01/2027',
+    kpi: '160+ gestantes inscritas · 20 DMs/dia',
     done: false,
   },
   {
@@ -533,11 +533,11 @@ export const INITIAL_ACTION_STEPS: ActionStepItem[] = [
   },
   {
     id: 'act-8',
-    phase: 'Dia D (16/01/2027)',
-    title: 'Workshop fechado ao vivo para gestantes (Zoom) + abertura do Grupo Mentoria 0 a 3 anos',
+    phase: 'Dia D (30/01/2027) e carrinho até 06/02',
+    title: 'Workshop fechado ao vivo para gestantes (Zoom) + abertura do Grupo trimestral (repescagem até 10/02)',
     owner: 'Fernanda',
-    dueDate: '16/01/2027',
-    kpi: 'Conversão 10 a 15% para o Grupo 0 a 3',
+    dueDate: '30/01/2027',
+    kpi: '30 a 50 famílias no Grupo trimestral',
     done: false,
   },
 ];
@@ -616,10 +616,10 @@ export const STORIES_GESTANTES_SEQUENCE: StoryFrame[] = [
   },
   {
     frame: 10,
-    stage: 'Ponte para o Workshop 16/01 (porta de entrada)',
+    stage: 'Ponte para o Workshop 30/01 (porta de entrada)',
     format: 'Card visual de convite + data marcada',
-    visualNote: 'Destaque visual para a data: Sábado, 16 de janeiro · Aula fechada ao vivo.',
-    copy: 'E antes de abrir as vagas do grupo, no sábado dia 16 de janeiro eu vou dar uma aula fechada ao vivo só para gestantes sobre o tema que define tudo no começo: as primeiras 48 horas da amamentação.',
+    visualNote: 'Destaque visual para a data: Sábado, 30 de janeiro · Aula fechada ao vivo.',
+    copy: 'E antes de abrir as vagas do grupo, no sábado dia 30 de janeiro eu vou dar uma aula fechada ao vivo só para gestantes sobre o tema que define tudo no começo: as primeiras 48 horas da amamentação.',
   },
   {
     frame: 11,
@@ -633,7 +633,7 @@ export const STORIES_GESTANTES_SEQUENCE: StoryFrame[] = [
     stage: 'CTA único (disparo para o comercial 1:1 no Direct)',
     format: 'Vídeo curto (10s) + caixinha ou palavra-chave no Direct',
     visualNote: 'Instrução clara: responder "GESTANTE" no direct (gera entrada quente imediata para a equipe comercial abordar no 1:1!).',
-    copy: 'Se tu está grávida e quer receber em primeira mão o convite da aula fechada de 16 de janeiro e os detalhes do grupo de acompanhamento, responde GESTANTE aqui nesse story que eu e minha equipe vamos te chamar no direct agora.',
+    copy: 'Se tu está grávida e quer receber em primeira mão o convite da aula fechada de 30 de janeiro e os detalhes do grupo de acompanhamento, responde GESTANTE aqui nesse story que eu vou anotar teu nome no direct agora.',
   },
 ];
 
@@ -643,7 +643,7 @@ export interface DirectLead {
   name: string;
   handle: string;
   origin: 'Novo seguidor' | 'Comentário orgânico' | 'Respondeu story' | 'Compradora curso' | 'Lead Workshop';
-  targetProduct: 'Curso amamentação (R$ 188)' | 'Consulta online / Express (R$ 800)' | 'Grupo de gestantes (0 a 3 anos)' | 'Workshop 16/01';
+  targetProduct: 'Curso amamentação (R$ 188)' | 'Consulta online / Express (R$ 800)' | 'Grupo de gestantes (0 a 3 anos)' | 'Workshop 30/01';
   contacted: boolean;
   replied: boolean;
   converted: boolean;
@@ -689,7 +689,7 @@ export const INITIAL_DIRECT_LEADS: DirectLead[] = [
     replied: true,
     converted: false,
     value: 0,
-    notes: '24 semanas, super interessada no grupo longitudinal. Aguardando link do Workshop 16/01.',
+    notes: '24 semanas, super interessada no grupo trimestral. Aguardando link do Workshop 30/01.',
   },
   {
     id: 'dl-4',
@@ -777,7 +777,7 @@ export const INITIAL_DIRECT_FLOWS: DirectFlowTemplate[] = [
   },
   {
     id: 'flow-grupo',
-    productLabel: 'Venda 1:1: Workshop 16/01 e Grupo de gestantes (0 a 3 anos)',
+    productLabel: 'Venda 1:1: Workshop 30/01 e Grupo trimestral de gestantes (R$ 997)',
     trigger: 'Respondeu "GESTANTE" no story ou já comprou o curso de amamentação na Hubla',
     approvalStatus: 'pendente',
     fernandaNote: '',
@@ -787,12 +787,12 @@ export const INITIAL_DIRECT_FLOWS: DirectFlowTemplate[] = [
         message: 'Oi, [Nome]! Que alegria receber tua mensagem! Você está de quantas semanas agora: é primeira ou segunda viagem?',
       },
       {
-        stepName: '2. Convite para a aula fechada 16/01',
-        message: 'Que momento perfeito! No sábado dia 16 de janeiro, a Fernanda vai dar uma aula fechada ao vivo no Zoom só para gestantes sobre "As primeiras 48 horas que definem a amamentação", e lá dentro vai abrir as primeiras vagas da turma piloto do Grupo de acompanhamento longitudinal (da gestação aos primeiros anos, com Hot Seat quinzenal ao vivo com ela).',
+        stepName: '2. Convite para a aula fechada 30/01',
+        message: 'Que momento perfeito! No sábado dia 30 de janeiro, a Fernanda vai dar uma aula fechada ao vivo no Zoom só para gestantes sobre "As primeiras 48 horas que definem a amamentação", e lá dentro vai abrir as primeiras vagas da turma piloto do Grupo trimestral de acompanhamento de gestantes (encontros quinzenais ao vivo + WhatsApp controlado).',
       },
       {
         stepName: '3. Envio de inscrição + lista prioritária',
-        message: 'Vou te mandar o link para garantir tua vaga na aula de 16/01 com valor simbólico de entrada (e quem já quiser entrar na lista prioritária do Grupo longitudinal já me avisa aqui que eu reservo prioridade!). Segue o link: [LINK_WORKSHOP]',
+        message: 'Vou te mandar o link para garantir tua vaga na aula de 30/01 com valor simbólico de entrada (e quem já quiser entrar na lista prioritária do Grupo trimestral já me avisa aqui que eu reservo prioridade!). Segue o link: [LINK_WORKSHOP]',
       },
     ],
   },
@@ -839,7 +839,7 @@ export const MATRICULA_QUESTIONS = [
     order: 7,
     block: 'Expectativa na maternidade',
     question: 'Qual é o seu maior medo específico para as primeiras 48 horas na maternidade e a primeira semana em casa?',
-    why: 'Alimenta a pauta exata da aula fechada de 16/01 e novos alertas do Botão vermelho na Mamaoca.',
+    why: 'Alimenta a pauta exata da aula fechada de 30/01 e novos alertas do Botão vermelho na Mamaoca.',
   },
   {
     order: 8,
@@ -1092,7 +1092,7 @@ export const INITIAL_ADS_MIRROR: AdMirrorRow[] = [
   {
     id: 'ad-4',
     adName: 'Carrossel objeções orgânico + comentários "gabaritei" (Humano)',
-    campaign: 'Workshop 16/01 · Captação Gestantes',
+    campaign: 'Workshop 30/01 · Captação Gestantes',
     status: 'em_criacao',
     spend: 0,
     impressions: 0,
@@ -1293,7 +1293,7 @@ export const WELCOME_DM_TEMPLATES = [
     id: 'w-3',
     title: 'Gatilho Story-Reply-to-DM oficial (sequência de stories)',
     channel: 'ManyChat · Resposta ao Story 12 com "GESTANTE"',
-    text: 'Oi, [Nome]! Que bom receber tua mensagem sobre o encontro das gestantes! No sábado 16/01 a Fernanda vai dar a aula fechada sobre as primeiras 48 horas da amamentação e apresentar o Grupo longitudinal 0 a 3 anos. De quantas semanas você está hoje?',
+    text: 'Oi, [Nome]! Que bom receber tua mensagem sobre o encontro das gestantes! No sábado 30/01 a Fernanda vai dar a aula fechada sobre as primeiras 48 horas da amamentação e apresentar o Grupo trimestral de acompanhamento. De quantas semanas você está hoje?',
   },
 ];
 
@@ -1355,112 +1355,406 @@ export const VSL_REWRITE_BLUEPRINT = {
   ],
 };
 
+export type WorkshopStage =
+  | 'Etapa 1 · Ponto de partida (20/12 a 23/12)'
+  | 'Etapa 2 · Convite pago e captação (24/12 a 29/01)'
+  | 'Etapa 3 · Preparação do evento e Dia D (18/01 a 30/01)'
+  | 'Etapa 4 · Carrinho aberto e repescagem (30/01 a 10/02)'
+  | 'Etapa 5 · Pós-workshop e entrega da turma (07/02 a 17/02)';
+
+export type WorkshopCategory =
+  | 'Estratégia'
+  | 'Copy'
+  | 'Infraestrutura'
+  | 'Design'
+  | 'Edição'
+  | 'Gravação'
+  | 'Conteúdo'
+  | 'Comercial'
+  | 'Evento ao vivo';
+
+export type WorkshopOwner = 'Matheus' | 'Lorena' | 'Fernanda' | 'Luiz';
+
 export interface WorkshopTask {
   id: string;
-  week: 'Semana 1 · Escrita (14/12 a 20/12)' | 'Semana 2 · Gravação e setup (21/12 a 27/12)' | 'Semanas 3 a 4 · Captação paga (28/12 a 15/01)' | 'Dia D e pós-evento (16/01 a 21/01)';
+  week: WorkshopStage;
+  category: WorkshopCategory;
   title: string;
-  owner: 'Lorena' | 'Matheus' | 'Fernanda' | 'Comercial';
+  owner: WorkshopOwner;
   dueDate: string;
   done: boolean;
 }
 
+export const WORKSHOP_STAGES: WorkshopStage[] = [
+  'Etapa 1 · Ponto de partida (20/12 a 23/12)',
+  'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+  'Etapa 3 · Preparação do evento e Dia D (18/01 a 30/01)',
+  'Etapa 4 · Carrinho aberto e repescagem (30/01 a 10/02)',
+  'Etapa 5 · Pós-workshop e entrega da turma (07/02 a 17/02)',
+];
+
 export const INITIAL_WORKSHOP_PLAN = {
-  eventDate: '2027-01-16',
-  eventTime: 'Sábado, 16 de janeiro de 2027 · 10h00 (BRT) · Zoom fechado',
+  eventDate: '2027-01-30',
+  eventTime: 'Sábado, 30 de janeiro de 2027 · Horário a confirmar (sugestão 10h BRT) · Zoom fechado',
+  cartCloseDate: '06/02/2027 (23h59)',
+  recoveryEndDate: '10/02/2027',
   theme: 'As primeiras 48 horas que definem a amamentação (sem boneco e sem intervenções desnecessárias)',
   ticketPrice: 37,
   adBudget: 2500,
   targetLeads: 160,
-  groupOfferName: 'Grupo longitudinal de gestantes (0 a 3 anos) + Hot Seat quinzenal',
-  groupOfferPrice: 1497,
-  targetGroupSales: 18,
+  groupOfferName: 'Grupo trimestral de gestantes (encontros quinzenais ao vivo + WhatsApp controlado)',
+  groupOfferPrice: 997,
+  targetGroupSales: 35,
   tasks: [
+    // ETAPA 1 · PONTO DE PARTIDA (20/12 a 23/12)
     {
-      id: 'ws-1',
-      week: 'Semana 1 · Escrita (14/12 a 20/12)',
-      title: 'Fechar tema, promessa do ingresso simbólico (R$ 29 a 47) e oferta do Grupo de gestantes (0 a 3 anos)',
+      id: 'mz-1',
+      week: 'Etapa 1 · Ponto de partida (20/12 a 23/12)',
+      category: 'Estratégia',
+      title: 'Construir briefing oficial do Workshop 30/01 e da oferta do Grupo trimestral (R$ 997, limite de 30 a 50 mães)',
       owner: 'Lorena',
-      dueDate: '15/12',
+      dueDate: '21/12',
       done: false,
     },
     {
-      id: 'ws-2',
-      week: 'Semana 1 · Escrita (14/12 a 20/12)',
-      title: 'Escrever 6 roteiros de anúncios focados em gestantes (1ª e 2ª viagem) + carrossel de objeções (humano)',
-      owner: 'Lorena',
-      dueDate: '18/12',
-      done: false,
-    },
-    {
-      id: 'ws-3',
-      week: 'Semana 1 · Escrita (14/12 a 20/12)',
-      title: 'Escrever página de inscrição do Workshop + mensagem de boas-vindas do grupo de WhatsApp',
-      owner: 'Lorena',
-      dueDate: '20/12',
-      done: false,
-    },
-    {
-      id: 'ws-4',
-      week: 'Semana 2 · Gravação e setup (21/12 a 27/12)',
-      title: 'Gravar os 6 anúncios do Workshop em bloco único numerado e enviar para edição',
-      owner: 'Fernanda',
+      id: 'mz-2',
+      week: 'Etapa 1 · Ponto de partida (20/12 a 23/12)',
+      category: 'Estratégia',
+      title: 'Fazer reunião de briefing com equipe e Fernanda (cravar horário do dia 30/01, nome oficial, ingresso e bônus)',
+      owner: 'Matheus',
       dueDate: '22/12',
       done: false,
     },
     {
-      id: 'ws-5',
-      week: 'Semana 2 · Gravação e setup (21/12 a 27/12)',
-      title: 'Subir página de checkout, pixel, UTMs dinâmicas (ad_id), Zoom e grupo silencioso de WhatsApp',
-      owner: 'Matheus',
-      dueDate: '26/12',
+      id: 'mz-3',
+      week: 'Etapa 1 · Ponto de partida (20/12 a 23/12)',
+      category: 'Copy',
+      title: 'Demandar todas as etapas de copy (anúncios, página, e-mails, roteiro do workshop, pitch e mensagens 1:1)',
+      owner: 'Lorena',
+      dueDate: '23/12',
       done: false,
     },
+
+    // ETAPA 2 · CONVITE PAGO E CAPTAÇÃO (24/12 a 29/01)
     {
-      id: 'ws-6',
-      week: 'Semana 2 · Gravação e setup (21/12 a 27/12)',
-      title: 'Aprovar slides da aula fechada e pitch do Grupo longitudinal com Hot Seat quinzenal',
-      owner: 'Fernanda',
-      dueDate: '27/12',
-      done: false,
-    },
-    {
-      id: 'ws-7',
-      week: 'Semanas 3 a 4 · Captação paga (28/12 a 15/01)',
-      title: 'Ligar tráfego pago (2 semanas cheias) otimizando por custo por gestante inscrita',
-      owner: 'Matheus',
+      id: 'mz-4',
+      week: 'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+      category: 'Design',
+      title: 'Criar identidade visual oficial do Workshop das primeiras 48h',
+      owner: 'Luiz',
       dueDate: '28/12',
       done: false,
     },
     {
-      id: 'ws-8',
-      week: 'Semanas 3 a 4 · Captação paga (28/12 a 15/01)',
-      title: 'Publicar sequência de 12 stories + 2 Reels de Autópsia da indústria convidando para 16/01',
+      id: 'mz-5',
+      week: 'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+      category: 'Infraestrutura',
+      title: 'Cadastrar produto do ingresso simbólico (R$ 37) na Hubla com checkout ativo',
+      owner: 'Matheus',
+      dueDate: '29/12',
+      done: false,
+    },
+    {
+      id: 'mz-6',
+      week: 'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+      category: 'Copy',
+      title: 'Escrever página de vendas do ingresso, página de obrigado e roteiros dos anúncios de captação',
+      owner: 'Lorena',
+      dueDate: '30/12',
+      done: false,
+    },
+    {
+      id: 'mz-7',
+      week: 'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+      category: 'Gravação',
+      title: 'Gravar anúncios de vendas em vídeo focados em gestantes (bloco único numerado)',
       owner: 'Fernanda',
+      dueDate: '04/01',
+      done: false,
+    },
+    {
+      id: 'mz-8',
+      week: 'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+      category: 'Infraestrutura',
+      title: 'Subir página de vendas do evento e página de obrigado (com link do grupo de WhatsApp, pixel e UTMs)',
+      owner: 'Matheus',
       dueDate: '06/01',
       done: false,
     },
     {
-      id: 'ws-9',
-      week: 'Semanas 3 a 4 · Captação paga (28/12 a 15/01)',
-      title: 'Abordar no 1:1 (Direct + WhatsApp) todas as inscritas e leads que responderam GESTANTE',
-      owner: 'Comercial',
+      id: 'mz-9',
+      week: 'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+      category: 'Estratégia',
+      title: 'Testar páginas, checkout Hubla, redirecionamento para WhatsApp e disparos de pixel',
+      owner: 'Matheus',
+      dueDate: '07/01',
+      done: false,
+    },
+    {
+      id: 'mz-10',
+      week: 'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+      category: 'Edição',
+      title: 'Editar criativos de vendas em vídeo e produzir criativos em imagem para o evento pago',
+      owner: 'Luiz',
+      dueDate: '08/01',
+      done: false,
+    },
+    {
+      id: 'mz-11',
+      week: 'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+      category: 'Design',
+      title: 'Criar artes de contagem regressiva e tiro de alerta (faltam 7 dias, 3 dias, amanhã e hoje)',
+      owner: 'Luiz',
+      dueDate: '11/01',
+      done: false,
+    },
+    {
+      id: 'mz-12',
+      week: 'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+      category: 'Copy',
+      title: 'Escrever roteiro do workshop (conteúdo 48h + pitch do Grupo trimestral) e mensagens de antecipação',
+      owner: 'Lorena',
+      dueDate: '12/01',
+      done: false,
+    },
+    {
+      id: 'mz-13',
+      week: 'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+      category: 'Estratégia',
+      title: 'Ligar tráfego pago de captação (2 semanas cheias) e atualizar bio e links das redes para 30/01',
+      owner: 'Matheus',
+      dueDate: '14/01',
+      done: false,
+    },
+    {
+      id: 'mz-14',
+      week: 'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+      category: 'Conteúdo',
+      title: 'Publicar sequência de stories de abertura orgânica e Reels convidando gestantes para 30/01',
+      owner: 'Fernanda',
       dueDate: '15/01',
       done: false,
     },
     {
-      id: 'ws-10',
-      week: 'Dia D e pós-evento (16/01 a 21/01)',
-      title: 'Conduzir Workshop ao vivo no Zoom (sábado 16/01 · 10h) + abrir vagas do Grupo 0 a 3 com condição de presentes',
-      owner: 'Fernanda',
+      id: 'mz-15',
+      week: 'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+      category: 'Comercial',
+      title: 'Inserir comercial nos grupos de WhatsApp e ativar automação de boas-vindas no Direct',
+      owner: 'Matheus',
       dueDate: '16/01',
       done: false,
     },
     {
-      id: 'ws-11',
-      week: 'Dia D e pós-evento (16/01 a 21/01)',
-      title: 'Rodada intensiva de fechamento 1:1 no WhatsApp/Direct com quem assistiu e ainda tem dúvidas',
-      owner: 'Comercial',
+      id: 'mz-16',
+      week: 'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+      category: 'Estratégia',
+      title: 'Fazer conferência e otimização diária dos criativos (CPA por gestante inscrita)',
+      owner: 'Matheus',
+      dueDate: '21/01',
+      done: false,
+    },
+    {
+      id: 'mz-17',
+      week: 'Etapa 2 · Convite pago e captação (24/12 a 29/01)',
+      category: 'Estratégia',
+      title: 'Coletar depoimentos e prints de mães do Método MAMAR para usar na abertura e nos slides',
+      owner: 'Lorena',
+      dueDate: '23/01',
+      done: false,
+    },
+
+    // ETAPA 3 · PREPARAÇÃO DO EVENTO E DIA D (18/01 a 30/01)
+    {
+      id: 'mz-18',
+      week: 'Etapa 3 · Preparação do evento e Dia D (18/01 a 30/01)',
+      category: 'Conteúdo',
+      title: 'Enviar conteúdo base da aula das primeiras 48h para diagramação dos slides',
+      owner: 'Fernanda',
+      dueDate: '18/01',
+      done: false,
+    },
+    {
+      id: 'mz-19',
+      week: 'Etapa 3 · Preparação do evento e Dia D (18/01 a 30/01)',
+      category: 'Design',
+      title: 'Criar identidade visual do Grupo trimestral de gestantes e personalizar checkout na Hubla',
+      owner: 'Luiz',
       dueDate: '20/01',
+      done: false,
+    },
+    {
+      id: 'mz-20',
+      week: 'Etapa 3 · Preparação do evento e Dia D (18/01 a 30/01)',
+      category: 'Infraestrutura',
+      title: 'Cadastrar produto do Grupo trimestral (R$ 997) na Hubla e subir página de obrigado',
+      owner: 'Matheus',
+      dueDate: '22/01',
+      done: false,
+    },
+    {
+      id: 'mz-21',
+      week: 'Etapa 3 · Preparação do evento e Dia D (18/01 a 30/01)',
+      category: 'Design',
+      title: 'Montar slides completos da aula e slides de apoio para o pitch com identidade visual da Fernanda',
+      owner: 'Luiz',
+      dueDate: '24/01',
+      done: false,
+    },
+    {
+      id: 'mz-22',
+      week: 'Etapa 3 · Preparação do evento e Dia D (18/01 a 30/01)',
+      category: 'Copy',
+      title: 'Escrever mensagens de abordagem 1:1 e sequência de e-mails e avisos de vendas (30/01 a 06/02)',
+      owner: 'Lorena',
+      dueDate: '25/01',
+      done: false,
+    },
+    {
+      id: 'mz-23',
+      week: 'Etapa 3 · Preparação do evento e Dia D (18/01 a 30/01)',
+      category: 'Comercial',
+      title: 'Preparação completa do comercial 1:1 (planilha de presentes, mapeamento de objeções e links)',
+      owner: 'Matheus',
+      dueDate: '27/01',
+      done: false,
+    },
+    {
+      id: 'mz-24',
+      week: 'Etapa 3 · Preparação do evento e Dia D (18/01 a 30/01)',
+      category: 'Infraestrutura',
+      title: 'Programar sala fechada do Zoom (link, gravação em nuvem, moderação de chat e teste de áudio)',
+      owner: 'Matheus',
+      dueDate: '28/01',
+      done: false,
+    },
+    {
+      id: 'mz-25',
+      week: 'Etapa 3 · Preparação do evento e Dia D (18/01 a 30/01)',
+      category: 'Edição',
+      title: 'Criar vídeo de contador regressivo (10 min) com depoimentos para abertura da sala do Zoom',
+      owner: 'Luiz',
+      dueDate: '29/01',
+      done: false,
+    },
+    {
+      id: 'mz-26',
+      week: 'Etapa 3 · Preparação do evento e Dia D (18/01 a 30/01)',
+      category: 'Evento ao vivo',
+      title: 'Ministrar Workshop das primeiras 48h ao vivo no Zoom (sábado 30/01) e abrir carrinho do Grupo trimestral',
+      owner: 'Fernanda',
+      dueDate: '30/01',
+      done: false,
+    },
+
+    // ETAPA 4 · CARRINHO ABERTO E REPESCAGEM (30/01 a 10/02)
+    {
+      id: 'mz-27',
+      week: 'Etapa 4 · Carrinho aberto e repescagem (30/01 a 10/02)',
+      category: 'Copy',
+      title: 'Construir 3 tipos de abordagem 1:1 (assistiu ao vivo, comprou e faltou, clicou no checkout)',
+      owner: 'Lorena',
+      dueDate: '31/01',
+      done: false,
+    },
+    {
+      id: 'mz-28',
+      week: 'Etapa 4 · Carrinho aberto e repescagem (30/01 a 10/02)',
+      category: 'Comercial',
+      title: 'Acompanhamento diário do comercial 1:1 (WhatsApp e Direct) com atualização da planilha de interessadas',
+      owner: 'Matheus',
+      dueDate: '01/02 a 06/02',
+      done: false,
+    },
+    {
+      id: 'mz-29',
+      week: 'Etapa 4 · Carrinho aberto e repescagem (30/01 a 10/02)',
+      category: 'Design',
+      title: 'Produzir artes pontuais de carrinho aberto, prova social e últimos dias de inscrição',
+      owner: 'Luiz',
+      dueDate: '02/02',
+      done: false,
+    },
+    {
+      id: 'mz-30',
+      week: 'Etapa 4 · Carrinho aberto e repescagem (30/01 a 10/02)',
+      category: 'Evento ao vivo',
+      title: 'Fazer aula de revisão e tira-dúvidas no Zoom para destravar gestantes indecisas',
+      owner: 'Fernanda',
+      dueDate: '04/02',
+      done: false,
+    },
+    {
+      id: 'mz-31',
+      week: 'Etapa 4 · Carrinho aberto e repescagem (30/01 a 10/02)',
+      category: 'Estratégia',
+      title: 'Agendar e anunciar a 1ª aula oficial do Grupo trimestral ainda com o carrinho aberto',
+      owner: 'Fernanda',
+      dueDate: '05/02',
+      done: false,
+    },
+    {
+      id: 'mz-32',
+      week: 'Etapa 4 · Carrinho aberto e repescagem (30/01 a 10/02)',
+      category: 'Comercial',
+      title: 'Fechar carrinho (06/02 às 23h59) e rodar repescagem de boletos, Pix e desistências até 10/02',
+      owner: 'Matheus',
+      dueDate: '06/02 a 10/02',
+      done: false,
+    },
+
+    // ETAPA 5 · PÓS-WORKSHOP E ENTREGA DA TURMA (07/02 a 17/02)
+    {
+      id: 'mz-33',
+      week: 'Etapa 5 · Pós-workshop e entrega da turma (07/02 a 17/02)',
+      category: 'Infraestrutura',
+      title: 'Subir gravação da aula do workshop na plataforma (Hubla) para as inscritas',
+      owner: 'Matheus',
+      dueDate: '07/02',
+      done: false,
+    },
+    {
+      id: 'mz-34',
+      week: 'Etapa 5 · Pós-workshop e entrega da turma (07/02 a 17/02)',
+      category: 'Infraestrutura',
+      title: 'Criar grupo oficial de WhatsApp das alunas do Grupo trimestral (com regras de janelas de dúvidas)',
+      owner: 'Matheus',
+      dueDate: '08/02',
+      done: false,
+    },
+    {
+      id: 'mz-35',
+      week: 'Etapa 5 · Pós-workshop e entrega da turma (07/02 a 17/02)',
+      category: 'Design',
+      title: 'Construir PDF de cronograma dos encontros quinzenais do trimestre para enviar às alunas',
+      owner: 'Luiz',
+      dueDate: '09/02',
+      done: false,
+    },
+    {
+      id: 'mz-36',
+      week: 'Etapa 5 · Pós-workshop e entrega da turma (07/02 a 17/02)',
+      category: 'Infraestrutura',
+      title: 'Ativar página de lista de espera da próxima turma e voltar alterações das redes sociais ao normal',
+      owner: 'Matheus',
+      dueDate: '11/02',
+      done: false,
+    },
+    {
+      id: 'mz-37',
+      week: 'Etapa 5 · Pós-workshop e entrega da turma (07/02 a 17/02)',
+      category: 'Estratégia',
+      title: 'Agendar entrega de bônus para primeiras compradoras (caso definido no pitch)',
+      owner: 'Fernanda',
+      dueDate: '12/02',
+      done: false,
+    },
+    {
+      id: 'mz-38',
+      week: 'Etapa 5 · Pós-workshop e entrega da turma (07/02 a 17/02)',
+      category: 'Estratégia',
+      title: 'Construir PDF de debriefing completo (CPA, comparecimento, conversão, receita e ajustes da próxima turma)',
+      owner: 'Matheus',
+      dueDate: '17/02',
       done: false,
     },
   ] as WorkshopTask[],

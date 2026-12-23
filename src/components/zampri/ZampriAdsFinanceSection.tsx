@@ -381,7 +381,7 @@ export const ZampriAdsPatternsSection: React.FC<{ client: Client; isAdmin: boole
                       {
                         id: `ad-${Date.now()}`,
                         adName: 'Novo criativo (editar título)',
-                        campaign: 'Workshop 16/01 · Captação',
+                        campaign: 'Workshop 30/01 · Captação',
                         status: 'ativo',
                         spend: 0,
                         impressions: 0,

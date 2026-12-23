@@ -76,7 +76,7 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
       'Curso amamentação (R$ 188)',
       'Consulta online / Express (R$ 800)',
       'Grupo de gestantes (0 a 3 anos)',
-      'Workshop 16/01',
+      'Workshop 30/01',
     ].map((prod) => {
       const subset = leads.filter((l) => l.targetProduct === prod);
       const c = subset.filter((l) => l.contacted).length;
@@ -122,7 +122,7 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
     }
     if (stats.replied > 0 && stats.convFromReplied < 25) {
       recs.push(
-        'Gargalo no fechamento após resposta: introduzir áudio curto de acolhimento + convite para o Workshop 16/01 (degrau de baixo atrito antes do Grupo 0 a 3).'
+        'Gargalo no fechamento após resposta: introduzir áudio curto de acolhimento + convite para o Workshop 30/01 (degrau de baixo atrito antes do Grupo trimestral).'
       );
     } else if (stats.converted > 0) {
       recs.push(
@@ -424,7 +424,7 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
                   <option value="Curso amamentação (R$ 188)">Curso amamentação</option>
                   <option value="Consulta online / Express (R$ 800)">Consulta online</option>
                   <option value="Grupo de gestantes (0 a 3 anos)">Grupo de gestantes</option>
-                  <option value="Workshop 16/01">Workshop 16/01</option>
+                  <option value="Workshop 30/01">Workshop 30/01</option>
                 </select>
                 <button
                   type="button"
@@ -483,7 +483,7 @@ export const ZampriSalesDirectSection: React.FC<ZampriSalesDirectSectionProps> =
                   <option value="Curso amamentação (R$ 188)">Curso amamentação (R$ 188)</option>
                   <option value="Consulta online / Express (R$ 800)">Consulta online / Express (R$ 800)</option>
                   <option value="Grupo de gestantes (0 a 3 anos)">Grupo de gestantes (0 a 3 anos)</option>
-                  <option value="Workshop 16/01">Workshop 16/01</option>
+                  <option value="Workshop 30/01">Workshop 30/01</option>
                 </select>
                 <input
                   type="text"

@@ -237,8 +237,8 @@ export const ZampriOverviewSection: React.FC<ZampriOverviewSectionProps> = ({
             <p className="text-[10px] uppercase tracking-wider text-[#D4D4D8] font-semibold">
               Próximo lançamento
             </p>
-            <p className="text-base font-extrabold text-white mt-0.5">Workshop 16/01/2027</p>
-            <p className="text-[11px] text-[#E4E4E7]">Gestantes → Mentoria 0 a 3 anos</p>
+            <p className="text-base font-extrabold text-white mt-0.5">Workshop 30/01/2027</p>
+            <p className="text-[11px] text-[#E4E4E7]">Gestantes → Grupo trimestral · R$ 997</p>
           </div>
           <div className="rounded-xl bg-black/45 border border-[#F59B0A]/40 p-3 flex items-center justify-between gap-2">
             <div>
