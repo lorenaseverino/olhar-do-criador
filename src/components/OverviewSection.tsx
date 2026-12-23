@@ -18,6 +18,9 @@ import {
   LaceCard,
   BrandCalendar,
   parseMilestonesFromNote,
+  type CalendarScriptDeadline,
+  type CalendarTeamGroup,
+  type CalendarTeamScheduleEntry,
 } from './StationeryUI';
 import { supabase } from '../lib/supabase';
 import conteudoIndiasLogo from '../assets/brand/conteudo-das-indias-logo.png';
@@ -56,11 +59,57 @@ const DEFAULT_FALLBACK_MILESTONES = [
     symbol: 'fone' as const,
   },
   {
-    dateLabel: 'Embarque',
-    dayNum: 23,
+    dateLabel: 'Levas 1 a 4',
+    dayNum: undefined,
     title:
-      '6 roteiros prontos e decupados + 4 roteiros vivos durante a viagem + 2 roteiros bônus de Natal',
+      '11 roteiros entregues progressivamente para a rota em Doha e na Índia',
     symbol: 'estatua' as const,
+  },
+];
+
+const ANA_CALENDAR_SCRIPT_DEADLINES: CalendarScriptDeadline[] = [
+  { dayNum: 17, dateLabel: '17/12', code: 'R01', symbol: 'costela' },
+  { dayNum: 18, dateLabel: '18/12', code: 'R02', symbol: 'costela' },
+  { dayNum: 20, dateLabel: '20/12', code: 'R03', symbol: 'costela' },
+  { dayNum: 23, dateLabel: '23/12', code: 'R04', symbol: 'costela' },
+  { dayNum: 25, dateLabel: '25/12', code: 'R05', symbol: 'costela' },
+  { dayNum: 27, dateLabel: '27/12', code: 'R06', symbol: 'costela' },
+  { dayNum: 29, dateLabel: '29/12', code: 'R07', symbol: 'costela' },
+  { dayNum: 30, dateLabel: '30/12', code: 'R08', symbol: 'costela' },
+  { dayNum: 31, dateLabel: '31/12', code: 'R09', symbol: 'costela' },
+  { dateLabel: '01/01', code: 'R10', symbol: 'costela' },
+  { dateLabel: '03 ou 04/01', code: 'R11', symbol: 'costela' },
+];
+
+const ANA_TEAM_CALENDAR_SCHEDULE: CalendarTeamScheduleEntry[] = [
+  { dayNum: 16, dateLabel: '16/12', label: 'Carrossel', symbol: 'asterisco' },
+  { dayNum: 17, dateLabel: '17/12', label: 'Reels delas (reciclado)', symbol: 'fone' },
+  { dayNum: 18, dateLabel: '18/12', label: 'Carrossel', symbol: 'asterisco' },
+  { dayNum: 19, dateLabel: '19/12', label: 'Reels delas (reciclado)', symbol: 'fone' },
+  { dayNum: 20, dateLabel: '20/12', label: 'Carrossel', symbol: 'asterisco' },
+  { dayNum: 21, dateLabel: '21/12', label: 'Reels delas (reciclado)', symbol: 'fone' },
+  { dayNum: 22, dateLabel: '22/12', label: 'Carrossel', symbol: 'asterisco' },
+  { dayNum: 23, dateLabel: '23/12', label: 'Reels delas (reciclado)', symbol: 'fone' },
+  { dayNum: 24, dateLabel: '24/12', label: 'Carrossel', symbol: 'asterisco' },
+  { dayNum: 25, dateLabel: '25/12', label: 'Reels delas (reciclado)', symbol: 'fone' },
+  { dayNum: 26, dateLabel: '26/12', label: 'Carrossel', symbol: 'asterisco' },
+  { dayNum: 27, dateLabel: '27/12', label: 'Reels delas (reciclado)', symbol: 'fone' },
+  { dayNum: 28, dateLabel: '28/12', label: 'Carrossel', symbol: 'asterisco' },
+  { dayNum: 29, dateLabel: '29/12', label: 'Reels delas (reciclado)', symbol: 'fone' },
+  { dayNum: 30, dateLabel: '30/12', label: 'Carrossel', symbol: 'asterisco' },
+  { dayNum: 31, dateLabel: '31/12', label: 'Reels delas (reciclado)', symbol: 'fone' },
+];
+
+const ANA_TEAM_GROUPS: CalendarTeamGroup[] = [
+  {
+    label: 'Reels delas',
+    daysText: '17, 19, 21, 23, 25, 27, 29 e 31/12 (e 02 e 04/01)',
+    symbol: 'fone',
+  },
+  {
+    label: 'Carrosséis',
+    daysText: '16, 18, 20, 22, 24, 26, 28 e 30/12 (e 01 e 03/01)',
+    symbol: 'asterisco',
   },
 ];
 
@@ -304,12 +353,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               key={card.id}
               type="button"
               onClick={() => onSelectSection(card.id)}
-              className="text-left group cursor-pointer flex"
+              className="text-left group cursor-pointer flex appearance-none bg-transparent border-0 p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5F04A] rounded-2xl"
             >
-              <LaceCard
-                compact
-                className="w-full p-3 flex flex-col justify-between transition-transform group-hover:-translate-y-0.5"
-              >
+              <div className="w-full p-3.5 sm:p-4 rounded-2xl bg-[#FBF8F1] hover:bg-white shadow-[0_10px_24px_rgba(16,28,10,0.22)] flex flex-col justify-between transition-all group-hover:-translate-y-0.5">
                 <div className="flex items-center justify-between mb-2">
                   <div className="p-1.5 rounded-lg bg-[#E9EDD8]">{card.icon}</div>
                   <span className="font-editorial text-xl font-medium text-[#263D1A]">
@@ -323,7 +369,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                   </div>
                   <p className="text-[11px] text-[#5C6752] mt-0.5 leading-snug">{card.desc}</p>
                 </div>
-              </LaceCard>
+              </div>
             </button>
           ))}
         </div>
@@ -434,7 +480,13 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               )}
             </div>
 
-            <BrandCalendar milestones={milestones} highlightRange={calendarHighlightRange} />
+            <BrandCalendar
+              milestones={milestones}
+              scriptDeadlines={isAna ? ANA_CALENDAR_SCRIPT_DEADLINES : undefined}
+              teamSchedule={isAna ? ANA_TEAM_CALENDAR_SCHEDULE : undefined}
+              teamGroups={isAna ? ANA_TEAM_GROUPS : undefined}
+              highlightRange={calendarHighlightRange}
+            />
 
             <div className="pt-4 border-t border-dashed border-[#D8CEB9] text-center">
               <p className="font-hand text-2xl text-[#4A6D38]">

@@ -36,6 +36,7 @@ import {
 } from '../lib/scriptSchedule';
 import { LaceCard } from './StationeryUI';
 import { FormattedScriptDoc } from './FormattedScriptDoc';
+import { ANA_DRIVE_FOLDER_URL } from './RecordingGuideSection';
 import { TinderMonsteraBadge } from './BrandMarks';
 import {
   TinderReviewDeck,
@@ -51,7 +52,7 @@ interface ScriptsSectionProps {
   isAdmin: boolean;
   scripts: ScriptItem[];
   onRefresh: () => void;
-  mode?: 'scripts' | 'carousels' | 'youtube' | 'ads';
+  mode?: 'scripts' | 'carousels' | 'youtube' | 'ads' | 'approve_queue' | 'record_queue' | 'segredinhos';
   initialTab?: ScriptsViewTab;
   focusScriptId?: number | null;
   currentAuthorName?: string;
@@ -78,10 +79,10 @@ const ANA_CATEGORIES = [
 ];
 
 const ANA_PRODUCTION_SCHEDULE = [
-  { code: 'R01', title: 'Piloto: abertura do Caminho das Índias', record: '15 e 16/12 (casa e aeroporto)', edit: '15 e 16/12', post: '16/12', note: 'Leva 1 · liberado' },
-  { code: 'R02', title: 'Catar: deserto sem imposto e Copa vs. Brasil', record: '16 a 18/12 (Doha)', edit: '17 e 18/12', post: '18/12', note: 'Dia Nacional do Catar' },
-  { code: 'R03', title: 'Valentino (Sheikha Moza)', record: '17 a 19/12 (Doha)', edit: '19 e 20/12', post: '20/12', note: 'Leva 1' },
-  { code: 'R04', title: 'Mehendi: o ritual da noiva na Índia', record: '22/12 (Nova Délhi)', edit: '22 e 23/12', post: '23/12', note: 'Leva 2 (entrega 19/12)' },
+  { code: 'R01', title: 'Piloto: abertura do Caminho das Índias', record: '15 e 16/12 (gravado)', edit: '16 e 17/12', post: '17/12', note: 'Leva 1 · posta hoje' },
+  { code: 'R02', title: 'Catar: deserto sem imposto e Copa vs. Brasil', record: '17/12 (Doha)', edit: '17 e 18/12', post: '18/12', note: 'Dia Nacional do Catar · grava hoje' },
+  { code: 'R03', title: 'Valentino: modéstia ostensiva e Sheikha Moza', record: '17/12 (Doha)', edit: '18 e 19/12', post: '20/12', note: 'Leva 1 · grava hoje' },
+  { code: 'R04', title: 'O Sári e a Gangue do Sári Rosa', record: '22/12 (Nova Délhi)', edit: '22 e 23/12', post: '23/12', note: 'Leva 2 · gravar 22/12' },
   { code: 'R05', title: 'Natal: São Tomé e o Natal na Índia', record: '24/12 (Udaipur)', edit: '24 e 25/12 (prioridade!)', post: '25/12', note: 'Timing crítico Natal' },
   { code: 'R06', title: 'Rolls-Royce', record: '24 a 26/12 (Udaipur)', edit: '26 e 27/12', post: '27/12', note: 'Leva 2' },
   { code: 'R07', title: 'Calça Chanel', record: '26 a 28/12 (Jodhpur)', edit: '28 e 29/12', post: '29/12', note: 'Leva 3 (entrega 23/12)' },
@@ -178,6 +179,7 @@ const NATALIA_CATEGORIES = [
 const ADS_CATEGORIES = ['Anúncio'];
 const CAROUSEL_CATEGORIES = ['Carrossel'];
 const YOUTUBE_CATEGORIES = ['YouTube'];
+const SEGREDINHOS_CATEGORIES = ['Segredinhos Sujos'];
 
 function extractRecordingCue(bodyText: string): string {
   if (!bodyText) return '';
@@ -220,7 +222,10 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
   const isAdsMode = mode === 'ads';
   const isCarouselsMode = mode === 'carousels';
   const isYoutubeMode = mode === 'youtube';
-  const isSingleCategoryMode = isAdsMode || isCarouselsMode || isYoutubeMode;
+  const isApproveQueueMode = mode === 'approve_queue';
+  const isRecordQueueMode = mode === 'record_queue';
+  const isSegredinhosMode = mode === 'segredinhos';
+  const isSingleCategoryMode = isAdsMode || isCarouselsMode || isYoutubeMode || isSegredinhosMode;
   const authorLabel = currentAuthorName || (isAdmin ? 'Lorena Severino' : client.name);
 
   const categoriesList = isAdsMode
@@ -229,11 +234,13 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       ? CAROUSEL_CATEGORIES
       : isYoutubeMode
         ? YOUTUBE_CATEGORIES
-        : isDiandra
-          ? DIANDRA_CATEGORIES
-          : isNatalia
-            ? NATALIA_CATEGORIES
-            : ANA_CATEGORIES;
+        : isSegredinhosMode
+          ? SEGREDINHOS_CATEGORIES
+          : isDiandra
+            ? DIANDRA_CATEGORIES
+            : isNatalia
+              ? NATALIA_CATEGORIES
+              : ANA_CATEGORIES;
 
   const pendingItems = useMemo(
     () => scripts.filter((s) => s.status === 'aprovacao'),
@@ -250,11 +257,28 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     return 'list';
   };
 
+  const resolveSegredinhosSmartTab = (): ScriptsViewTab => {
+    if (pendingItems.length > 0) return 'tinder';
+    if (toRecordItems.length > 0) return 'record';
+    return 'list';
+  };
+
   const resolvedInitialTab =
     isAna && initialTab === 'tinder' ? resolveAnaSmartTab() : initialTab;
 
   const defaultTab: ScriptsViewTab =
-    resolvedInitialTab ?? (isDiandra ? 'tinder' : isAna ? resolveAnaSmartTab() : 'list');
+    resolvedInitialTab ??
+    (isRecordQueueMode
+      ? 'record'
+      : isApproveQueueMode
+        ? 'tinder'
+        : isSegredinhosMode
+          ? resolveSegredinhosSmartTab()
+          : isDiandra
+            ? 'tinder'
+            : isAna
+              ? resolveAnaSmartTab()
+              : 'list');
 
   const [viewMode, setViewMode] = useState<ScriptsViewTab>(defaultTab);
   const autoPickedAnaRef = useRef(false);
@@ -267,14 +291,28 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
   const [actionError, setActionError] = useState<string | null>(null);
   const [recordingBusyId, setRecordingBusyId] = useState<number | null>(null);
   const [showProductionCalendar, setShowProductionCalendar] = useState(false);
+  const [expandedBodyIds, setExpandedBodyIds] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     autoPickedAnaRef.current = false;
-    setViewMode(resolvedInitialTab ?? (isDiandra ? 'tinder' : isAna ? resolveAnaSmartTab() : 'list'));
+    setViewMode(
+      resolvedInitialTab ??
+      (isRecordQueueMode
+        ? 'record'
+        : isApproveQueueMode
+          ? 'tinder'
+          : isSegredinhosMode
+            ? resolveSegredinhosSmartTab()
+            : isDiandra
+              ? 'tinder'
+              : isAna
+                ? resolveAnaSmartTab()
+                : 'list')
+    );
     setFilterCat('all');
     setFilterStatus('all');
     setRecordCatFilter('all');
-  }, [client.id, mode, isDiandra, isAna, resolvedInitialTab]);
+  }, [client.id, mode, isDiandra, isAna, isApproveQueueMode, isRecordQueueMode, isSegredinhosMode, resolvedInitialTab]);
 
   useEffect(() => {
     if (!isAna || initialTab || autoPickedAnaRef.current || scripts.length === 0) return;
@@ -384,7 +422,9 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
         ? 'Carrossel'
         : isYoutubeMode
           ? 'YouTube'
-          : form.category;
+          : isSegredinhosMode
+            ? 'Segredinhos Sujos'
+            : form.category;
 
     const resolvedBodyText = upsertScheduleInBody(form.body_text, {
       recordDate: form.recordDate,
@@ -564,6 +604,8 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
   const stats = useMemo(
     () => ({
       pending: scripts.filter((s) => s.status === 'aprovacao').length,
+      inProduction: scripts.filter((s) => s.status === 'em_producao').length,
+      idea: scripts.filter((s) => s.status === 'ideia').length,
       approved: scripts.filter((s) => s.status === 'aprovado').length,
       recorded: scripts.filter((s) => s.status === 'gravado').length,
       posted: scripts.filter((s) => s.status === 'postado').length,
@@ -573,50 +615,126 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
     [scripts]
   );
 
+  const jumpToStatus = (st: ScriptStatus) => {
+    if (st === 'aprovacao' && !isAna) {
+      setViewMode('tinder');
+      setFilterStatus('all');
+      return;
+    }
+    if (st === 'aprovado') {
+      setViewMode('record');
+      setFilterStatus('all');
+      return;
+    }
+    setViewMode('list');
+    setFilterStatus(st);
+  };
+
+  const diandraDocShortcut = isDiandra
+    ? mode === 'scripts' || isSegredinhosMode
+      ? {
+        href: 'https://docs.google.com/document/d/1TAJR5NUMxnKVVEjVYqCdb7zpPuA4T07CGETwFOQleVA/edit',
+        label: 'Google Doc de Reels',
+      }
+      : isCarouselsMode
+        ? {
+          href: 'https://docs.google.com/document/d/1pYGIG4DnDdfJ1BKxgwbCK6FReuoZ017NsfpxHZxJTrw/edit',
+          label: 'Google Doc de Carrosséis',
+        }
+        : isYoutubeMode
+          ? {
+            href: 'https://docs.google.com/document/d/1LlmFJG4adA_ou4uAd6h3kpAQ64iP_mGHj2KIHYr6KB4/edit',
+            label: 'Google Doc de YouTube',
+          }
+          : isAdsMode
+            ? {
+              href: 'https://docs.google.com/document/d/1b6OIO8Of_0vSYxZpy_zovJEZkaz2cXIb68nabYaXrdc/edit',
+              label: 'Google Doc de Anúncios',
+            }
+            : null
+    : null;
+
+  const hasExtraHeaderStatuses =
+    stats.inProduction > 0 ||
+    stats.recorded > 0 ||
+    stats.posted > 0 ||
+    stats.adjust > 0 ||
+    stats.rejected > 0;
+
   return (
-    <div className="space-y-6 max-w-[860px] mx-auto">
-      <LaceCard compact className="px-5 py-4 space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+    <div className="space-y-5 max-w-[860px] mx-auto">
+      <LaceCard compact className="px-5 py-3.5 space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex-1 min-w-[240px]">
             <span className="font-hand text-xl text-[#4A6D38] leading-none">
-              {isAdsMode
-                ? 'Tráfego pago & hooks de conversão'
-                : isCarouselsMode
-                  ? 'Narrativa visual & salvamentos'
-                  : isYoutubeMode
-                    ? 'Vídeos longos & profundidade'
-                    : 'Aprovação rápida, fila de câmera e arquivo'}
+              {isSegredinhosMode
+                ? 'Foco de hoje · só Segredinhos Sujos'
+                : isApproveQueueMode
+                  ? 'Fila unificada de aprovação'
+                  : isRecordQueueMode
+                    ? 'Fila pronta de câmera'
+                    : isAdsMode
+                      ? 'Tráfego pago & hooks de conversão'
+                      : isCarouselsMode
+                        ? 'Narrativa visual & salvamentos'
+                        : isYoutubeMode
+                          ? 'Vídeos longos & profundidade'
+                          : 'Aprovação rápida, fila de câmera e arquivo'}
             </span>
-            <h1 className="font-editorial text-3xl text-[#1E2817] leading-tight">
-              {isAdsMode
-                ? 'Anúncios'
-                : isCarouselsMode
-                  ? 'Carrosséis'
-                  : isYoutubeMode
-                    ? 'YouTube'
-                    : isDiandra
-                      ? 'Reels'
-                      : 'Roteiros'}
+            <h1 className="font-editorial text-2xl sm:text-3xl text-[#1E2817] leading-tight">
+              {isSegredinhosMode
+                ? 'Segredinhos Sujos'
+                : isApproveQueueMode
+                  ? 'Para aprovar'
+                  : isRecordQueueMode
+                    ? 'Para gravar'
+                    : isAdsMode
+                      ? 'Anúncios'
+                      : isCarouselsMode
+                        ? 'Carrosséis'
+                        : isYoutubeMode
+                          ? 'YouTube'
+                          : isDiandra
+                            ? 'Reels'
+                            : 'Roteiros'}
             </h1>
-            <p className="text-xs text-[#55614A] mt-0.5">
-              {isAdsMode
-                ? 'Anúncios (Remessas 1 e 2) no Modo Tinder, prontos para aprovar, comentar e gravar.'
-                : isCarouselsMode
-                  ? 'Carrosséis no Modo Tinder para aprovar, comentar por linha e acompanhar o status.'
-                  : isYoutubeMode
-                    ? 'Roteiros de YouTube no Modo Tinder para aprovar, comentar e levar para a gravação.'
-                    : isDiandra
-                      ? 'Reels no Modo Tinder para aprovar, acessar os já aprovados para gravar e consultar todo o histórico postado.'
-                      : `Roteiros de ${client.project_name} com aprovação rápida e link direto do Docs.`}
+            <p className="text-xs text-[#55614A] mt-0.5 leading-relaxed">
+              {isSegredinhosMode
+                ? 'Os Segredinhos Sujos ativos separados em um só lugar: aprove no Tinder, grave os liberados ou veja a lista completa.'
+                : isApproveQueueMode
+                  ? 'Reels, Carrosséis e YouTube esperando sua aprovação no Modo Tinder, tudo em um só lugar.'
+                  : isRecordQueueMode
+                    ? 'Todos os roteiros já aprovados por você e prontos para gravar. Assim que gravar, clique em Já gravei.'
+                    : isAdsMode
+                      ? 'Anúncios (Remessas 1 e 2) no Modo Tinder, prontos para aprovar, comentar e gravar.'
+                      : isCarouselsMode
+                        ? 'Carrosséis no Modo Tinder para aprovar, comentar por linha e acompanhar o status.'
+                        : isYoutubeMode
+                          ? 'Roteiros de YouTube no Modo Tinder para aprovar, comentar e levar para a gravação.'
+                          : isDiandra
+                            ? 'Reels no Modo Tinder para aprovar, acessar os já aprovados para gravar e consultar todo o histórico postado.'
+                            : `Roteiros de ${client.project_name} com aprovação rápida e link direto do Docs.`}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {diandraDocShortcut && (
+              <a
+                href={diandraDocShortcut.href}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EEF3DF] hover:bg-[#E1EBC9] border border-[#C6D59F] text-[#263D1A] text-xs font-semibold transition-colors"
+              >
+                {isAdsMode && <Megaphone className="w-3.5 h-3.5 text-[#4A6D38]" />}
+                {diandraDocShortcut.label}
+                <ExternalLink className="w-3 h-3 text-[#4A6D38]" />
+              </a>
+            )}
             {isAdmin && (
               <button
                 type="button"
                 onClick={openNew}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold cursor-pointer"
               >
                 <Plus className="w-4 h-4 text-[#C5F04A]" />
                 {isAdsMode
@@ -625,42 +743,41 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                     ? 'Novo carrossel'
                     : isYoutubeMode
                       ? 'Novo YouTube'
-                      : isDiandra
-                        ? 'Novo Reel'
-                        : 'Novo roteiro'}
+                      : isSegredinhosMode
+                        ? 'Novo Segredinho'
+                        : isDiandra
+                          ? 'Novo Reel'
+                          : 'Novo roteiro'}
               </button>
             )}
           </div>
         </div>
 
         {/* Clear Workflow Tabs: (Tinder for non-Ana) | Para Gravar / Aprovados | Todos */}
-        {scripts.length > 0 && (
-          <div className="pt-2.5 border-t border-dashed border-[#D8CEB9]">
+        {scripts.length > 0 && !isApproveQueueMode && !isRecordQueueMode && (
+          <div className="pt-2.5 border-t border-dashed border-[#D8CEB9] flex flex-wrap items-center justify-between gap-2.5">
             <div
-              className={`w-full sm:w-auto grid ${
-                isAna ? 'grid-cols-2' : 'grid-cols-3'
-              } sm:inline-flex rounded-xl bg-[#ECE6D5] p-1 border border-[#D4CBB6] gap-1`}
+              className={`w-full sm:w-auto grid ${isAna ? 'grid-cols-2' : 'grid-cols-3'
+                } sm:inline-flex rounded-xl bg-[#ECE6D5] p-1 border border-[#D4CBB6] gap-1`}
             >
               {!isAna && (
                 <button
                   type="button"
                   onClick={() => setViewMode('tinder')}
-                  className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
-                    viewMode === 'tinder'
-                      ? 'bg-[#9E1F24] text-[#FAF6EC] shadow-xs'
-                      : 'text-[#3F4A36] hover:text-[#1E2817]'
-                  }`}
+                  className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${viewMode === 'tinder'
+                    ? 'bg-[#9E1F24] text-[#FAF6EC] shadow-xs'
+                    : 'text-[#3F4A36] hover:text-[#1E2817]'
+                    }`}
                 >
                   <TinderMonsteraBadge className="w-4 h-4" />
                   <span className="truncate">Tinder</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-                      viewMode === 'tinder'
-                        ? 'bg-white/20 text-white'
-                        : stats.pending > 0
-                          ? 'bg-[#9E1F24] text-white'
-                          : 'bg-[#D8D1BE] text-[#4E5A45]'
-                    }`}
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${viewMode === 'tinder'
+                      ? 'bg-white/20 text-white'
+                      : stats.pending > 0
+                        ? 'bg-[#9E1F24] text-white'
+                        : 'bg-[#D8D1BE] text-[#4E5A45]'
+                      }`}
                   >
                     {stats.pending}
                   </span>
@@ -670,11 +787,10 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
               <button
                 type="button"
                 onClick={() => setViewMode('record')}
-                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
-                  viewMode === 'record'
-                    ? 'bg-[#263D1A] text-[#C5F04A] shadow-xs'
-                    : 'text-[#3F4A36] hover:text-[#1E2817]'
-                }`}
+                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${viewMode === 'record'
+                  ? 'bg-[#263D1A] text-[#C5F04A] shadow-xs'
+                  : 'text-[#3F4A36] hover:text-[#1E2817]'
+                  }`}
               >
                 {isCarouselsMode ? (
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -683,13 +799,12 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                 )}
                 <span className="truncate">{isCarouselsMode ? 'Aprovados' : 'Gravar'}</span>
                 <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-                    viewMode === 'record'
-                      ? 'bg-[#C5F04A] text-[#1D3014]'
-                      : stats.approved > 0
-                        ? 'bg-[#263D1A] text-[#FAF6EC]'
-                        : 'bg-[#D8D1BE] text-[#4E5A45]'
-                  }`}
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${viewMode === 'record'
+                    ? 'bg-[#C5F04A] text-[#1D3014]'
+                    : stats.approved > 0
+                      ? 'bg-[#263D1A] text-[#FAF6EC]'
+                      : 'bg-[#D8D1BE] text-[#4E5A45]'
+                    }`}
                 >
                   {stats.approved}
                 </span>
@@ -697,76 +812,60 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
 
               <button
                 type="button"
-                onClick={() => setViewMode('list')}
-                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
-                  viewMode === 'list'
-                    ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
-                    : 'text-[#3F4A36] hover:text-[#1E2817]'
-                }`}
+                onClick={() => {
+                  setViewMode('list');
+                  setFilterStatus('all');
+                }}
+                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${viewMode === 'list' && filterStatus === 'all'
+                  ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
+                  : 'text-[#3F4A36] hover:text-[#1E2817]'
+                  }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">Todos ({scripts.length})</span>
               </button>
             </div>
-          </div>
-        )}
 
-        {/* Direct Doc shortcuts for Diandra */}
-        {isDiandra && mode === 'scripts' && (
-          <div className="pt-2.5 border-t border-dashed border-[#D8CEB9] flex flex-wrap items-center gap-2">
-            <a
-              href="https://docs.google.com/document/d/1TAJR5NUMxnKVVEjVYqCdb7zpPuA4T07CGETwFOQleVA/edit"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold"
-            >
-              Abrir Google Doc completo de Reels
-              <ExternalLink className="w-3 h-3 text-[#C5F04A]" />
-            </a>
-          </div>
-        )}
-
-        {isDiandra && isCarouselsMode && (
-          <div className="pt-2.5 border-t border-dashed border-[#D8CEB9] flex flex-wrap items-center gap-2">
-            <a
-              href="https://docs.google.com/document/d/1pYGIG4DnDdfJ1BKxgwbCK6FReuoZ017NsfpxHZxJTrw/edit"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold"
-            >
-              Abrir Google Doc completo de Carrosséis
-              <ExternalLink className="w-3 h-3 text-[#C5F04A]" />
-            </a>
-          </div>
-        )}
-
-        {isDiandra && isYoutubeMode && (
-          <div className="pt-2.5 border-t border-dashed border-[#D8CEB9] flex flex-wrap items-center gap-2">
-            <a
-              href="https://docs.google.com/document/d/1LlmFJG4adA_ou4uAd6h3kpAQ64iP_mGHj2KIHYr6KB4/edit"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold"
-            >
-              Abrir Google Doc completo de YouTube
-              <ExternalLink className="w-3 h-3 text-[#C5F04A]" />
-            </a>
-          </div>
-        )}
-
-        {/* Direct Ads Doc shortcut for Diandra */}
-        {isAdsMode && isDiandra && (
-          <div className="pt-2.5 border-t border-dashed border-[#D8CEB9] flex flex-wrap items-center gap-2">
-            <a
-              href="https://docs.google.com/document/d/1b6OIO8Of_0vSYxZpy_zovJEZkaz2cXIb68nabYaXrdc/edit"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold"
-            >
-              <Megaphone className="w-3.5 h-3.5 text-[#C5F04A]" />
-              Abrir Google Doc completo de Anúncios
-              <ExternalLink className="w-3 h-3" />
-            </a>
+            {/* Extra status shortcuts only when there are statuses beyond Para aprovar / Para gravar */}
+            {hasExtraHeaderStatuses && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-typewriter text-[10px] uppercase tracking-wider font-bold text-[#5C6851] mr-0.5">
+                  Status:
+                </span>
+                {(
+                  [
+                    ['aprovacao', 'Para aprovar', stats.pending],
+                    ['em_producao', 'Em produção', stats.inProduction],
+                    ['aprovado', isCarouselsMode ? 'Aprovados' : 'Para gravar', stats.approved],
+                    ['gravado', isCarouselsMode ? 'Finalizados' : 'Gravados', stats.recorded],
+                    ['postado', 'Postados', stats.posted],
+                    ['ajustar', 'Para ajustar', stats.adjust],
+                    ['reprovado', 'Reprovados', stats.rejected],
+                  ] as [ScriptStatus, string, number][]
+                )
+                  .filter(([, , cnt]) => cnt > 0)
+                  .map(([stKey, label, cnt]) => {
+                    const isActive =
+                      (stKey === 'aprovacao' && viewMode === 'tinder') ||
+                      (stKey === 'aprovado' && viewMode === 'record') ||
+                      (viewMode === 'list' && filterStatus === stKey);
+                    return (
+                      <button
+                        key={stKey}
+                        type="button"
+                        onClick={() => jumpToStatus(stKey)}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${isActive
+                          ? 'bg-[#263D1A] text-[#C5F04A] border-[#263D1A] shadow-2xs'
+                          : `${STATUS_META[stKey].badge} border-black/10 hover:opacity-85`
+                          }`}
+                      >
+                        <span>{label}</span>
+                        <span className="font-bold">({cnt})</span>
+                      </button>
+                    );
+                  })}
+              </div>
+            )}
           </div>
         )}
       </LaceCard>
@@ -1058,15 +1157,19 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
           key={`${client.id}-${mode}`}
           items={tinderCards}
           emptyTitle={
-            isAdsMode
-              ? 'Todos os anúncios revisados!'
-              : isCarouselsMode
-                ? 'Todos os carrosséis revisados!'
-                : isYoutubeMode
-                  ? 'Todos os roteiros de YouTube revisados!'
-                  : isDiandra
-                    ? 'Todos os Reels revisados!'
-                    : 'Todos os roteiros revisados!'
+            isSegredinhosMode
+              ? 'Todos os Segredinhos Sujos revisados!'
+              : isApproveQueueMode
+                ? 'Tudo aprovado por aqui!'
+                : isAdsMode
+                  ? 'Todos os anúncios revisados!'
+                  : isCarouselsMode
+                    ? 'Todos os carrosséis revisados!'
+                    : isYoutubeMode
+                      ? 'Todos os roteiros de YouTube revisados!'
+                      : isDiandra
+                        ? 'Todos os Reels revisados!'
+                        : 'Todos os roteiros revisados!'
           }
           emptySubtitle={
             stats.approved > 0
@@ -1088,31 +1191,43 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
       ) : viewMode === 'record' ? (
         /* TAB 2: PARA GRAVAR / APROVADOS */
         <div className="space-y-4">
-          <div className="rounded-2xl bg-[#1F3115]/90 border border-[#617D47]/60 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#E4EAD0]">
-            <div className="flex items-center gap-2">
-              <Clapperboard className="w-4 h-4 text-[#C5F04A] shrink-0" />
-              {isCarouselsMode ? (
-                <span>
-                  <strong className="text-white">Aprovados para produção:</strong> carrosséis já aprovados e liberados para design e publicação. Quando finalizar, clique em <strong className="text-[#C5F04A]">Já finalizei</strong>.
-                </span>
-              ) : (
-                <span>
-                  <strong className="text-white">Fila de Câmera:</strong> tudo que está aqui já foi aprovado e está pronto para gravar. Assim que terminar um vídeo, clique em <strong className="text-[#C5F04A]">Já gravei</strong>.
-                </span>
+          {(!isRecordQueueMode || isAna) && (
+            <div className="rounded-2xl bg-[#1F3115]/90 border border-[#617D47]/60 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#E4EAD0]">
+              <div className="flex items-center gap-2">
+                <Clapperboard className="w-4 h-4 text-[#C5F04A] shrink-0" />
+                {isCarouselsMode ? (
+                  <span>
+                    <strong className="text-white">Aprovados para produção:</strong> carrosséis já aprovados e liberados para design e publicação. Quando finalizar, clique em <strong className="text-[#C5F04A]">Já finalizei</strong>.
+                  </span>
+                ) : (
+                  <span>
+                    <strong className="text-white">Fila de Câmera:</strong> tudo que está aqui já foi aprovado e está pronto para gravar. Assim que terminar um vídeo, clique em <strong className="text-[#C5F04A]">Já gravei</strong>.
+                  </span>
+                )}
+              </div>
+              {isAna && (
+                <a
+                  href={ANA_DRIVE_FOLDER_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#C5F04A] hover:bg-[#b8e23f] text-[#1D3014] text-[11px] font-bold shrink-0 transition-colors"
+                >
+                  Abrir pasta do Drive (subir vídeos)
+                  <ExternalLink className="w-3 h-3" />
+                </a>
               )}
             </div>
-          </div>
+          )}
 
           {toRecordItems.length > 1 && !isSingleCategoryMode && (
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
                 onClick={() => setRecordCatFilter('all')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
-                  recordCatFilter === 'all'
-                    ? 'bg-[#263D1A] text-[#C5F04A]'
-                    : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
-                }`}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${recordCatFilter === 'all'
+                  ? 'bg-[#263D1A] text-[#C5F04A]'
+                  : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
+                  }`}
               >
                 Todos para gravar ({toRecordItems.length})
               </button>
@@ -1121,11 +1236,10 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                   key={cat}
                   type="button"
                   onClick={() => setRecordCatFilter(cat)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
-                    recordCatFilter === cat
-                      ? 'bg-[#263D1A] text-[#C5F04A]'
-                      : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
-                  }`}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${recordCatFilter === cat
+                    ? 'bg-[#263D1A] text-[#C5F04A]'
+                    : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
+                    }`}
                 >
                   {cat}
                 </button>
@@ -1177,8 +1291,8 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                     className="p-5 sm:p-6 space-y-4 ring-1 ring-[#7E9A46]/35"
                   >
                     <div id={`script-card-${item.id}`} className="space-y-3">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2.5">
+                        <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
                           {item.code && (
                             <span className="px-2.5 py-0.5 rounded bg-[#263D1A] text-[#FAF6EC] font-typewriter text-xs font-bold">
                               {item.code}
@@ -1196,7 +1310,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                           })()}
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
                           {isAdmin && (
                             <button
                               type="button"
@@ -1244,31 +1358,55 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                         </div>
                       )}
 
-                      {item.body_text && (
-                        <div
-                          className={`p-4 sm:p-5 rounded-2xl bg-white border border-[#DED5C2] ${
-                            item.body_text.includes('| --- | --- | --- |')
-                              ? 'max-h-[760px]'
-                              : 'max-h-[480px]'
-                          } overflow-y-auto shadow-inner`}
-                        >
-                          <FormattedScriptDoc
-                            bodyText={item.body_text}
-                            clientNotes={currentNote}
-                            enableLineComments
-                            canEditBody={isAdmin}
-                            hideFirstFormatLine={Boolean(cue)}
-                            hideScheduleLine={Boolean(extractScriptSchedule(item.body_text))}
-                            onSaveBodyText={(nextBody) => handleSaveBodyText(item.id, nextBody)}
-                            onNotesChange={(next) =>
-                              setNoteDrafts((p) => ({ ...p, [item.id]: next }))
-                            }
-                            onSaveNotes={(next) => {
-                              void handleSaveNoteDirect(item.id, next);
-                            }}
-                          />
-                        </div>
-                      )}
+                      {item.body_text && (() => {
+                        const isLongBody = item.body_text.length > 3800 && !item.body_text.includes('| --- | --- | --- |');
+                        const isExpanded = Boolean(expandedBodyIds[item.id]);
+                        return (
+                          <div className="space-y-2">
+                            <div
+                              className={`p-4 sm:p-6 rounded-2xl bg-white border border-[#DED5C2] shadow-xs ${isLongBody && !isExpanded ? 'max-h-[620px] overflow-y-auto' : ''
+                                }`}
+                            >
+                              <FormattedScriptDoc
+                                bodyText={item.body_text}
+                                clientNotes={currentNote}
+                                enableLineComments
+                                canEditBody={isAdmin}
+                                hideFirstFormatLine={Boolean(cue)}
+                                hideScheduleLine={Boolean(extractScriptSchedule(item.body_text))}
+                                onSaveBodyText={(nextBody) => handleSaveBodyText(item.id, nextBody)}
+                                onNotesChange={(next) =>
+                                  setNoteDrafts((p) => ({ ...p, [item.id]: next }))
+                                }
+                                onSaveNotes={(next) => {
+                                  void handleSaveNoteDirect(item.id, next);
+                                }}
+                              />
+                            </div>
+                            {isLongBody && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedBodyIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
+                                }
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#263D1A] hover:underline cursor-pointer"
+                              >
+                                {isExpanded ? (
+                                  <>
+                                    <ChevronUp className="w-3.5 h-3.5" />
+                                    Recolher roteiro longo
+                                  </>
+                                ) : (
+                                  <>
+                                    <ChevronDown className="w-3.5 h-3.5" />
+                                    Ver roteiro completo sem cortes
+                                  </>
+                                )}
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -1322,6 +1460,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
             const statusEntries = (
               [
                 ['aprovacao', `Para aprovar (${stats.pending})`, stats.pending],
+                ['em_producao', `Em produção (${stats.inProduction})`, stats.inProduction],
                 [
                   'aprovado',
                   isCarouselsMode
@@ -1343,7 +1482,7 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
             ).filter(([stKey, , count]) => count > 0 || filterStatus === stKey);
 
             const showCategoryBar = !isSingleCategoryMode && uniqueCategories.length > 1;
-            const showStatusBar = statusEntries.length > 1;
+            const showStatusBar = statusEntries.length > 1 && !hasExtraHeaderStatuses;
 
             if (!showCategoryBar && !showStatusBar) return null;
 
@@ -1357,11 +1496,10 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => setFilterCat('all')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer shadow-xs ${
-                        filterCat === 'all'
-                          ? 'bg-[#263D1A] text-[#FAF6EC]'
-                          : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer shadow-xs ${filterCat === 'all'
+                        ? 'bg-[#263D1A] text-[#FAF6EC]'
+                        : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
+                        }`}
                     >
                       Todas
                     </button>
@@ -1370,11 +1508,10 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                         key={cat}
                         type="button"
                         onClick={() => setFilterCat(cat)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer shadow-xs ${
-                          filterCat === cat
-                            ? 'bg-[#263D1A] text-[#FAF6EC]'
-                            : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
-                        }`}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer shadow-xs ${filterCat === cat
+                          ? 'bg-[#263D1A] text-[#FAF6EC]'
+                          : 'bg-[#FAF6EC]/90 border border-[#D5CBB5] text-[#394531]'
+                          }`}
                       >
                         {cat}
                       </button>
@@ -1390,11 +1527,10 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => setFilterStatus('all')}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${
-                        filterStatus === 'all'
-                          ? 'bg-[#1F3115] text-[#C5F04A]'
-                          : 'bg-white/75 border border-[#D5CBB5] text-[#4E5A45]'
-                      }`}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${filterStatus === 'all'
+                        ? 'bg-[#1F3115] text-[#C5F04A]'
+                        : 'bg-white/75 border border-[#D5CBB5] text-[#4E5A45]'
+                        }`}
                     >
                       Todos ({scripts.length})
                     </button>
@@ -1403,11 +1539,10 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                         key={stKey}
                         type="button"
                         onClick={() => setFilterStatus(stKey)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${
-                          filterStatus === stKey
-                            ? 'bg-[#1F3115] text-[#C5F04A]'
-                            : 'bg-white/75 border border-[#D5CBB5] text-[#4E5A45]'
-                        }`}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${filterStatus === stKey
+                          ? 'bg-[#1F3115] text-[#C5F04A]'
+                          : 'bg-white/75 border border-[#D5CBB5] text-[#4E5A45]'
+                          }`}
                       >
                         {label}
                       </button>
@@ -1451,38 +1586,37 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
               )}
             </LaceCard>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-              {filtered.map((item, idx) => {
+            <div className="space-y-5">
+              {filtered.map((item) => {
                 const st = STATUS_META[item.status] || STATUS_META.em_producao;
                 const currentNote = noteDrafts[item.id] ?? item.client_notes ?? '';
-                const isOddLast = filtered.length % 2 === 1 && idx === filtered.length - 1;
                 const hasDecupagemTable = item.body_text.includes('| --- | --- | --- |');
+                const isLongBody = item.body_text.length > 3800 && !hasDecupagemTable;
+                const isExpanded = Boolean(expandedBodyIds[item.id]);
                 const isHighlighted = focusScriptId === item.id;
 
                 return (
                   <LaceCard
                     key={item.id}
                     compact
-                    className={`p-4 sm:p-5 flex flex-col justify-between gap-4 ${
-                      hasDecupagemTable
-                        ? 'md:col-span-2 w-full'
-                        : isOddLast
-                          ? 'md:col-span-2 md:w-[calc(50%-0.625rem)] md:mx-auto w-full'
-                          : ''
-                    } ${isHighlighted ? 'ring-2 ring-[#9E1F24]' : ''}`}
+                    className={`p-5 sm:p-6 flex flex-col justify-between gap-4 ${isHighlighted ? 'ring-2 ring-[#9E1F24]' : ''
+                      }`}
                   >
                     <div id={`script-card-${item.id}`} className="space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2.5">
+                        <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
                           {item.code && (
-                            <span className="px-2 py-0.5 rounded bg-[#263D1A] text-[#FAF6EC] font-typewriter text-[11px] font-bold">
+                            <span className="px-2.5 py-0.5 rounded bg-[#263D1A] text-[#FAF6EC] font-typewriter text-xs font-bold">
                               {item.code}
                             </span>
                           )}
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${st.badge}`}
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${st.badge}`}
                           >
                             {getStatusLabel(item.status)}
+                          </span>
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#EFEAD9] text-[#4E5A45] text-[11px] font-semibold">
+                            {item.category}
                           </span>
                           {(() => {
                             const fmt = extractScriptFormatBadge(item.body_text);
@@ -1490,34 +1624,49 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                           })()}
                         </div>
 
-                        {isAdmin && (
-                          <div className="flex items-center gap-1 shrink-0">
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {item.status === 'aprovado' && (
                             <button
                               type="button"
-                              onClick={() => openEdit(item)}
-                              className="p-1.5 rounded-lg text-[#4A6D38] hover:bg-[#ECE5D4] cursor-pointer"
+                              disabled={recordingBusyId === item.id}
+                              onClick={() => void handleMarkRecorded(item)}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold cursor-pointer shadow-xs"
                             >
-                              <Pencil className="w-3.5 h-3.5" />
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              {recordingBusyId === item.id
+                                ? 'Salvando...'
+                                : isCarouselsMode
+                                  ? 'Já finalizei'
+                                  : 'Já gravei'}
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(item.id)}
-                              className="p-1.5 rounded-lg text-[#6B7664] hover:text-red-700 hover:bg-red-50 cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        )}
+                          )}
+                          {isAdmin && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => openEdit(item)}
+                                title="Editar card"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EFEAD9] hover:bg-[#E2DBCA] text-[#263D1A] text-xs font-semibold cursor-pointer"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                                <span className="hidden sm:inline">Editar</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(item.id)}
+                                title="Excluir"
+                                className="p-1.5 rounded-lg text-[#6B7664] hover:text-red-700 hover:bg-red-50 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </div>
 
-                      <div>
-                        <p className="font-typewriter text-[10.5px] text-[#69745E] uppercase">
-                          {item.category}
-                        </p>
-                        <h3 className="font-editorial text-xl text-[#1E2817] leading-snug mt-0.5">
-                          {item.title}
-                        </h3>
-                      </div>
+                      <h3 className="font-editorial text-2xl sm:text-[26px] text-[#1E2817] leading-snug">
+                        {item.title}
+                      </h3>
 
                       {(() => {
                         const schedule = extractScriptSchedule(item.body_text);
@@ -1527,97 +1676,59 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                       })()}
 
                       {item.body_text && (
-                        <div
-                          className={`${
-                            hasDecupagemTable ? 'p-4 sm:p-5 max-h-[600px]' : 'p-3.5 max-h-72'
-                          } rounded-xl bg-white/95 border border-[#DED5C2] overflow-y-auto`}
-                        >
-                          <FormattedScriptDoc
-                            bodyText={item.body_text}
-                            clientNotes={currentNote}
-                            enableLineComments
-                            canEditBody={isAdmin}
-                            hideScheduleLine={Boolean(extractScriptSchedule(item.body_text))}
-                            onSaveBodyText={(nextBody) => handleSaveBodyText(item.id, nextBody)}
-                            compact={!hasDecupagemTable}
-                            onNotesChange={(next) =>
-                              setNoteDrafts((p) => ({ ...p, [item.id]: next }))
-                            }
-                            onSaveNotes={(next) => {
-                              void handleSaveNoteDirect(item.id, next);
-                            }}
-                          />
+                        <div className="space-y-2">
+                          <div
+                            className={`p-4 sm:p-6 rounded-2xl bg-white border border-[#DED5C2] shadow-xs ${isLongBody && !isExpanded ? 'max-h-[600px] overflow-y-auto' : ''
+                              }`}
+                          >
+                            <FormattedScriptDoc
+                              bodyText={item.body_text}
+                              clientNotes={currentNote}
+                              enableLineComments
+                              canEditBody={isAdmin}
+                              hideScheduleLine={Boolean(extractScriptSchedule(item.body_text))}
+                              onSaveBodyText={(nextBody) => handleSaveBodyText(item.id, nextBody)}
+                              onNotesChange={(next) =>
+                                setNoteDrafts((p) => ({ ...p, [item.id]: next }))
+                              }
+                              onSaveNotes={(next) => {
+                                void handleSaveNoteDirect(item.id, next);
+                              }}
+                            />
+                          </div>
+                          {isLongBody && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedBodyIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
+                              }
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#263D1A] hover:underline cursor-pointer"
+                            >
+                              {isExpanded ? (
+                                <>
+                                  <ChevronUp className="w-3.5 h-3.5" />
+                                  Recolher roteiro longo
+                                </>
+                              ) : (
+                                <>
+                                  <ChevronDown className="w-3.5 h-3.5" />
+                                  Ver roteiro completo sem cortes
+                                </>
+                              )}
+                            </button>
+                          )}
                         </div>
                       )}
 
-                      {/* Quick action bar */}
-                      {item.status !== 'postado' && (
-                        <div className="grid grid-cols-3 gap-1.5 pt-1">
-                          <button
-                            type="button"
-                            onClick={() => void handleQuickDecision(item.id, 'approve')}
-                            className={`inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${
-                              item.status === 'aprovado'
-                                ? 'bg-[#263D1A] text-[#C5F04A] border-[#263D1A]'
-                                : 'bg-[#EEF4DC] hover:bg-[#DFEBBF] text-[#1D3014] border-[#C5D69E]'
-                            }`}
-                          >
-                            <Check className="w-3.5 h-3.5" />
-                            Aprovar
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleQuickDecision(item.id, 'adjust')}
-                            className={`inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${
-                              item.status === 'ajustar'
-                                ? 'bg-amber-600 text-white border-amber-600'
-                                : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200'
-                            }`}
-                          >
-                            <Pencil className="w-3 h-3" />
-                            Ajustar
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleQuickDecision(item.id, 'reject')}
-                            className={`inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer border transition-colors ${
-                              item.status === 'reprovado'
-                                ? 'bg-[#9E1F24] text-white border-[#9E1F24]'
-                                : 'bg-[#FCE7E8] hover:bg-[#F7D3D5] text-[#8B181D] border-[#E6B3B6]'
-                            }`}
-                          >
-                            <X className="w-3.5 h-3.5" />
-                            Reprovar
-                          </button>
-                        </div>
-                      )}
-
-                      {item.status === 'aprovado' && (
-                        <button
-                          type="button"
-                          disabled={recordingBusyId === item.id}
-                          onClick={() => void handleMarkRecorded(item)}
-                          className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold cursor-pointer"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          {recordingBusyId === item.id
-                            ? 'Salvando...'
-                            : isCarouselsMode
-                              ? 'Marcar carrossel como finalizado'
-                              : isAdsMode
-                                ? 'Já gravei este anúncio'
-                                : 'Já gravei este vídeo'}
-                        </button>
-                      )}
-
-                      {(item.docs_url || item.design_url) && (
-                        <div className="flex flex-wrap gap-2">
+                      {/* Action bar + Docs / Design links */}
+                      <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                        <div className="flex flex-wrap items-center gap-2">
                           {item.docs_url && (
                             <a
                               href={item.docs_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold transition-colors"
                             >
                               Abrir no Docs
                               <ExternalLink className="w-3.5 h-3.5 text-[#C5F04A]" />
@@ -1628,14 +1739,52 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                               href={item.design_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#9E1F24] hover:bg-[#82171B] text-[#FAF6EC] text-xs font-semibold transition-colors"
                             >
                               Abrir Design
                               <ExternalLink className="w-3.5 h-3.5 text-[#F8D08B]" />
                             </a>
                           )}
                         </div>
-                      )}
+
+                        {item.status !== 'postado' && (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => void handleQuickDecision(item.id, 'approve')}
+                              className={`inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors ${item.status === 'aprovado'
+                                ? 'bg-[#263D1A] text-[#C5F04A] border-[#263D1A]'
+                                : 'bg-[#EEF4DC] hover:bg-[#DFEBBF] text-[#1D3014] border-[#C5D69E]'
+                                }`}
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              Aprovar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleQuickDecision(item.id, 'adjust')}
+                              className={`inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors ${item.status === 'ajustar'
+                                ? 'bg-amber-600 text-white border-amber-600'
+                                : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200'
+                                }`}
+                            >
+                              <Pencil className="w-3 h-3" />
+                              Ajustar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleQuickDecision(item.id, 'reject')}
+                              className={`inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors ${item.status === 'reprovado'
+                                ? 'bg-[#9E1F24] text-white border-[#9E1F24]'
+                                : 'bg-[#FCE7E8] hover:bg-[#F7D3D5] text-[#8B181D] border-[#E6B3B6]'
+                                }`}
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              Reprovar
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     {/* Client Notes */}
@@ -1643,13 +1792,14 @@ export const ScriptsSection: React.FC<ScriptsSectionProps> = ({
                       <CollapsibleNoteBox
                         id={`script-note-${item.id}`}
                         label={isAna ? 'Notas · Ana Eliza e Camila' : `Comentários de ${client.name}`}
-                        value={stripCheckedMetaFromNotes(currentNote)}
+                        value={stripCheckedMetaFromNotes(currentNote, true)}
                         onChange={(next) =>
                           setNoteDrafts((p) => ({
                             ...p,
                             [item.id]: mergeVisibleNotesWithChecked(
                               next,
-                              p[item.id] ?? item.client_notes ?? ''
+                              p[item.id] ?? item.client_notes ?? '',
+                              true
                             ),
                           }))
                         }

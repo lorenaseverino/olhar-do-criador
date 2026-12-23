@@ -17,6 +17,7 @@ import { LaceCard } from './StationeryUI';
 import { FormattedScriptDoc } from './FormattedScriptDoc';
 import { AudioNoteRecorder } from './AudioNoteRecorder';
 import { RadarMatrixBlock } from './RadarMatrixBlock';
+import { CollapsibleNoteBox } from './CollapsibleNoteBox';
 import {
   countLineComments,
   parseClientNotes,
@@ -167,12 +168,13 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
     await handlePersistNotes(merged);
   };
 
-  const handlePersistQuickText = async () => {
-    if (!current || savingQuickText) return;
+  const handlePersistQuickText = async (): Promise<boolean> => {
+    if (!current || savingQuickText) return false;
     setSavingQuickText(true);
     const merged = serializeReactionWithAudio(parsedAudio.audioPaths, quickTextDraft);
-    await handlePersistNotes(merged);
+    const ok = await handlePersistNotes(merged);
     setSavingQuickText(false);
+    return ok;
   };
 
   const handlePersistAudioPaths = async (nextAudioPaths: string[]): Promise<boolean> => {
@@ -366,7 +368,7 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
   const rejectOpacity = flyOut === 'left' ? 1 : Math.min(1, Math.max(0, (-dragX - 30) / 90));
 
   return (
-    <div className="space-y-4 max-w-[720px] mx-auto">
+    <div className="space-y-4 max-w-[840px] mx-auto">
       {/* Progress bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#FAF6EC]">
         <span className="inline-flex items-center gap-2 font-medium bg-[#1F3115]/85 border border-[#617D47]/60 px-3 py-1 rounded-full">
@@ -384,7 +386,7 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
         {nextCard && (
           <div
             aria-hidden="true"
-            className="hidden sm:block absolute inset-x-4 top-4 bottom-0 rounded-2xl bg-[#F2ECD9]/75 border border-[#D4CBB6] scale-[0.97] translate-y-2 pointer-events-none"
+            className="hidden sm:block absolute inset-x-8 top-6 bottom-5 rounded-2xl bg-[#F2ECD9]/75 border border-[#D4CBB6] pointer-events-none"
           />
         )}
 
@@ -437,11 +439,10 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
                   </span>
                   {current.originBadge && (
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                        current.originTone === 'instagram'
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${current.originTone === 'instagram'
                           ? 'bg-[#F9E3E4] text-[#8B181D] border border-[#E5B8BA]'
                           : 'bg-[#F2EFE4] text-[#3F4A36] border border-[#D8CEB9]'
-                      }`}
+                        }`}
                     >
                       {current.originBadge}
                     </span>
@@ -507,57 +508,63 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
             )}
 
             {/* Clean Doc-Style Readable Body with Per-Line Comments */}
-            {current.body && (
-              <div className="space-y-2">
-                {enableLineComments && (
-                  <div className="flex items-center justify-between gap-2 px-1">
-                    <span className="text-[11px] text-[#5D6A53] inline-flex items-center gap-1.5">
-                      <MessageSquare className="w-3.5 h-3.5 text-[#7E9A46]" />
-                      Clique em qualquer linha do texto para comentar direto nela
-                    </span>
-                    {current.body.length > 520 && (
-                      <button
-                        type="button"
-                        onClick={() => setExpanded((p) => !p)}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#355A24] hover:text-[#1D3014] cursor-pointer shrink-0"
-                      >
-                        {expanded ? (
-                          <>
-                            <ChevronUp className="w-3.5 h-3.5" />
-                            Recolher
-                          </>
-                        ) : (
-                          <>
-                            <ChevronDown className="w-3.5 h-3.5" />
-                            Expandir tudo
-                          </>
-                        )}
-                      </button>
-                    )}
-                  </div>
-                )}
+            {current.body && (() => {
+              const isVeryLongBody = current.body.length > 3800;
+              return (
+                <div className="space-y-2">
+                  {(enableLineComments || isVeryLongBody) && (
+                    <div className="flex items-center justify-between gap-2 px-1">
+                      {enableLineComments ? (
+                        <span className="text-[11px] text-[#5D6A53] inline-flex items-center gap-1.5">
+                          <MessageSquare className="w-3.5 h-3.5 text-[#7E9A46]" />
+                          Clique em qualquer linha do texto para comentar direto nela
+                        </span>
+                      ) : (
+                        <span />
+                      )}
+                      {isVeryLongBody && (
+                        <button
+                          type="button"
+                          onClick={() => setExpanded((p) => !p)}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#355A24] hover:text-[#1D3014] cursor-pointer shrink-0"
+                        >
+                          {expanded ? (
+                            <>
+                              <ChevronUp className="w-3.5 h-3.5" />
+                              Recolher
+                            </>
+                          ) : (
+                            <>
+                              <ChevronDown className="w-3.5 h-3.5" />
+                              Expandir roteiro inteiro
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  )}
 
-                <div
-                  className={`rounded-2xl bg-white border border-[#DED6C3] p-4 sm:p-5 overflow-y-auto shadow-inner transition-all ${
-                    expanded ? 'max-h-[70vh]' : 'max-h-[380px]'
-                  }`}
-                >
-                  <FormattedScriptDoc
-                    bodyText={current.body}
-                    clientNotes={textOnlyNotes}
-                    enableLineComments={enableLineComments}
-                    onNotesChange={(nextText) => {
-                      setQuickTextDraft(nextText);
-                      setLiveNotesMap((prev) => ({
-                        ...prev,
-                        [current.id]: serializeReactionWithAudio(parsedAudio.audioPaths, nextText),
-                      }));
-                    }}
-                    onSaveNotes={handlePersistTextNotes}
-                  />
+                  <div
+                    className={`rounded-2xl bg-white border border-[#DED6C3] p-4 sm:p-6 shadow-xs transition-all ${isVeryLongBody && !expanded ? 'max-h-[68vh] overflow-y-auto' : ''
+                      }`}
+                  >
+                    <FormattedScriptDoc
+                      bodyText={current.body}
+                      clientNotes={textOnlyNotes}
+                      enableLineComments={enableLineComments}
+                      onNotesChange={(nextText) => {
+                        setQuickTextDraft(nextText);
+                        setLiveNotesMap((prev) => ({
+                          ...prev,
+                          [current.id]: serializeReactionWithAudio(parsedAudio.audioPaths, nextText),
+                        }));
+                      }}
+                      onSaveNotes={handlePersistTextNotes}
+                    />
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Extra box after body (structured Casa Vorus Matrix on Radar VIDI) */}
             {extraAfterBody && current.extraText && (
@@ -581,65 +588,29 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
 
             {/* Direct Written Opinion Box directly on Tinder card (Radar VIDI) */}
             {enableQuickTextNote && (
-              <div
-                className="rounded-xl bg-[#FAF8F1] border border-[#DED5BF] p-3 space-y-2"
-                onPointerDown={(e) => e.stopPropagation()}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor={`tinder-quick-note-${current.id}`}
-                    className="text-[11.5px] font-semibold text-[#2E3C23] inline-flex items-center gap-1.5"
-                  >
-                    <MessageSquare className="w-3.5 h-3.5 text-[#4A6D38]" />
-                    Sua opinião por escrito
-                  </label>
-                  <span className="text-[11px] font-semibold text-[#16A34A] inline-flex items-center gap-1">
-                    {justSavedNote ? (
-                      <>
-                        <Cloud className="w-3.5 h-3.5" />
-                        Salvo na nuvem
-                      </>
-                    ) : (
-                      <span className="text-[#6B7664] font-normal">Salva na nuvem ao sair ou clicar em Salvar</span>
-                    )}
-                  </span>
-                </div>
-                <textarea
-                  id={`tinder-quick-note-${current.id}`}
-                  rows={2}
-                  value={quickTextDraft}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setQuickTextDraft(val);
-                    setLiveNotesMap((prev) => ({
-                      ...prev,
-                      [current.id]: serializeReactionWithAudio(parsedAudio.audioPaths, val),
-                    }));
-                  }}
-                  onBlur={() => {
-                    const currentSerialized = serializeReactionWithAudio(
-                      parsedAudio.audioPaths,
-                      quickTextDraft
-                    );
-                    if (currentSerialized !== (current.existingNote ?? '')) {
-                      void handlePersistQuickText();
-                    }
-                  }}
-                  placeholder={quickTextPlaceholder}
-                  className="w-full p-2.5 rounded-xl bg-white border border-[#D4CBB6] text-xs sm:text-sm text-[#1E2817] focus:outline-none focus:border-[#4A6D38]"
-                />
-                <div className="flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    disabled={savingQuickText}
-                    onClick={() => void handlePersistQuickText()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#263D1A] hover:bg-[#1D3014] disabled:opacity-50 text-[#FAF6EC] text-xs font-semibold cursor-pointer"
-                  >
-                    <Check className="w-3.5 h-3.5 text-[#C5F04A]" />
-                    {savingQuickText ? 'Salvando...' : 'Salvar texto'}
-                  </button>
-                </div>
-              </div>
+              <CollapsibleNoteBox
+                key={`tinder-note-${current.id}`}
+                id={`tinder-quick-note-${current.id}`}
+                label="Sua opinião por escrito"
+                value={quickTextDraft}
+                onChange={(val) => {
+                  setQuickTextDraft(val);
+                  setLiveNotesMap((prev) => ({
+                    ...prev,
+                    [current.id]: serializeReactionWithAudio(parsedAudio.audioPaths, val, true),
+                  }));
+                }}
+                onSave={() => handlePersistQuickText()}
+                placeholder={quickTextPlaceholder}
+                addLabel="Escrever sua opinião por escrito"
+                emptyHint="Toque para digitar"
+                saveLabel="Salvar texto"
+                rows={2}
+                maxRows={5}
+                tone="deck"
+                stopPointerPropagation
+                externalSaved={justSavedNote}
+              />
             )}
 
             {saveError && (
@@ -752,11 +723,10 @@ export const TinderReviewDeck: React.FC<TinderReviewDeckProps> = ({
                         : 'Pedir ajuste (comente nas linhas acima ou clique aqui)'
                     }
                     aria-label={adjustLabel}
-                    className={`relative w-11 h-11 sm:w-13 sm:h-13 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer ${
-                      lineCommentCount > 0
+                    className={`relative w-11 h-11 sm:w-13 sm:h-13 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer ${lineCommentCount > 0
                         ? 'bg-[#F59E0B] hover:bg-[#D97706] text-white shadow-md shadow-[#F59E0B]/35 ring-4 ring-[#F59E0B]/20'
                         : 'bg-white hover:bg-[#FEF8E3] border-2 border-[#E5C16A] text-[#B47408] shadow-xs'
-                    }`}
+                      }`}
                   >
                     <Pencil className="w-4 h-4 sm:w-5 sm:h-5" />
                     {lineCommentCount > 0 && (

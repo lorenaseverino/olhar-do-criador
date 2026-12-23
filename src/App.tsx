@@ -6,7 +6,6 @@ import {
   Sparkles,
   KeyRound,
   RefreshCw,
-  Bell,
   FileText,
   Layers,
   Youtube,
@@ -26,7 +25,6 @@ import type {
   KickoffAnswer,
   KickoffQuestion,
   NavSection,
-  NotificationItem,
   ReferenceItem,
   ScriptItem,
 } from './types';
@@ -35,13 +33,14 @@ import { AuthScreen } from './components/AuthScreen';
 import { Sidebar } from './components/Sidebar';
 import { OverviewSection } from './components/OverviewSection';
 import { EditorialEmbroideryHome } from './components/EditorialEmbroideryHome';
-import { NotificationsSection } from './components/NotificationsSection';
+import { CarolPanelSection } from './components/CarolPanelSection';
 import { MetricsCommercialSection } from './components/MetricsCommercialSection';
 import { ChecklistSection } from './components/ChecklistSection';
 import { ProjectDocsSection } from './components/ProjectDocsSection';
 import { KickoffSection } from './components/KickoffSection';
 import { CurationsSection } from './components/CurationsSection';
 import { ScriptsSection, type ScriptsViewTab } from './components/ScriptsSection';
+import { RecordingGuideSection } from './components/RecordingGuideSection';
 import { FeedbacksSection } from './components/FeedbacksSection';
 import { IdeaBoxSection } from './components/IdeaBoxSection';
 import { ReferencesSection } from './components/ReferencesSection';
@@ -87,7 +86,6 @@ export const App: React.FC = () => {
   const [answersMap, setAnswersMap] = useState<Record<number, KickoffAnswer>>({});
   const [curations, setCurations] = useState<CurationItem[]>([]);
   const [scripts, setScripts] = useState<ScriptItem[]>([]);
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>([]);
   const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([]);
   const [references, setReferences] = useState<ReferenceItem[]>([]);
@@ -129,7 +127,7 @@ export const App: React.FC = () => {
     setIsAdmin(adminFlag);
     setAdminDisplayName(
       (adminRow as { user_id: string; display_name?: string | null } | null)?.display_name?.trim() ||
-        'Lorena Severino'
+      'Lorena Severino'
     );
     setCollaborators((collabRows as ClientCollaborator[] | null) ?? []);
 
@@ -168,6 +166,7 @@ export const App: React.FC = () => {
       setActiveSection(adminFlag ? 'checklist' : 'overview');
     } else if (
       preferredClient?.slug === 'fernanda-lima' ||
+      preferredClient?.slug === 'carol-mez' ||
       preferredClient?.project_name?.toLowerCase().includes('zampri')
     ) {
       setActiveSection('overview');
@@ -201,11 +200,20 @@ export const App: React.FC = () => {
       selectedClient?.handle?.toLowerCase().includes('fernandalima') ||
       selectedClient?.project_name?.toLowerCase().includes('zampri');
 
+    const isSelectedCarolMez = selectedClient?.slug === 'carol-mez';
+
     if (
       isCollaborator &&
       (activeSection === 'kickoff' ||
         activeSection === 'feedbacks' ||
         activeSection === 'checklist')
+    ) {
+      setActiveSection('overview');
+    } else if (
+      isSelectedCarolMez &&
+      activeSection !== 'overview' &&
+      activeSection !== 'curations' &&
+      activeSection !== 'lorena_hq'
     ) {
       setActiveSection('overview');
     } else if (
@@ -240,7 +248,6 @@ export const App: React.FC = () => {
         setAnswersMap({});
         setCurations([]);
         setScripts([]);
-        setNotifications([]);
         setReferences([]);
         setFeedbacks([]);
         setChecklistItems([]);
@@ -249,7 +256,7 @@ export const App: React.FC = () => {
         setCalendarPosts([]);
         setIdeaBoxItems([]);
       }
-      const [cRes, sRes, nRes, rRes, qRes, aRes, fRes, chRes, mRes, gRes, calRes, ideaRes] = await Promise.all([
+      const [cRes, sRes, rRes, qRes, aRes, fRes, chRes, mRes, gRes, calRes, ideaRes] = await Promise.all([
         supabase
           .from('curations')
           .select('*')
@@ -263,12 +270,6 @@ export const App: React.FC = () => {
           .order('sort_order', { ascending: true })
           .order('id', { ascending: true }),
         supabase
-          .from('notifications')
-          .select('*')
-          .eq('client_id', clientId)
-          .order('created_at', { ascending: false })
-          .limit(120),
-        supabase
           .from('references_items')
           .select('*')
           .eq('client_id', clientId)
@@ -277,29 +278,29 @@ export const App: React.FC = () => {
         restrictSensitive
           ? Promise.resolve({ data: [] })
           : supabase
-              .from('kickoff_questions')
-              .select('*')
-              .eq('client_id', clientId)
-              .order('question_order', { ascending: true }),
+            .from('kickoff_questions')
+            .select('*')
+            .eq('client_id', clientId)
+            .order('question_order', { ascending: true }),
         restrictSensitive
           ? Promise.resolve({ data: [] })
           : supabase.from('kickoff_answers').select('*').eq('client_id', clientId),
         restrictSensitive
           ? Promise.resolve({ data: [] })
           : supabase
-              .from('feedback_items')
-              .select('*')
-              .eq('client_id', clientId)
-              .order('sort_order', { ascending: true })
-              .order('created_at', { ascending: false }),
+            .from('feedback_items')
+            .select('*')
+            .eq('client_id', clientId)
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: false }),
         restrictSensitive || skipChecklist
           ? Promise.resolve({ data: [] })
           : supabase
-              .from('checklist_items')
-              .select('*')
-              .eq('client_id', clientId)
-              .order('sort_order', { ascending: true })
-              .order('id', { ascending: true }),
+            .from('checklist_items')
+            .select('*')
+            .eq('client_id', clientId)
+            .order('sort_order', { ascending: true })
+            .order('id', { ascending: true }),
         supabase
           .from('content_metrics')
           .select('*')
@@ -340,7 +341,6 @@ export const App: React.FC = () => {
 
       setCurations((cRes.data as CurationItem[] | null) ?? []);
       setScripts((sRes.data as ScriptItem[] | null) ?? []);
-      setNotifications((nRes.data as NotificationItem[] | null) ?? []);
       setReferences((rRes.data as ReferenceItem[] | null) ?? []);
       setFeedbacks((fRes.data as FeedbackItem[] | null) ?? []);
       setChecklistItems((chRes.data as ChecklistItem[] | null) ?? []);
@@ -360,7 +360,7 @@ export const App: React.FC = () => {
         isCollaborator,
         true,
         (selectedClient.slug === 'diandra-santos' || selectedClient.slug === 'fernanda-lima') &&
-          !isAdmin
+        !isAdmin
       );
     }
   }, [selectedClient?.id, selectedClient?.slug, isCollaborator, isAdmin, loadClientData]);
@@ -378,10 +378,6 @@ export const App: React.FC = () => {
   const safeScripts = useMemo(
     () => (selectedClientId ? scripts.filter((s) => s.client_id === selectedClientId) : []),
     [scripts, selectedClientId]
-  );
-  const safeNotifications = useMemo(
-    () => (selectedClientId ? notifications.filter((n) => n.client_id === selectedClientId) : []),
-    [notifications, selectedClientId]
   );
   const safeFeedbacks = useMemo(
     () => (selectedClientId ? feedbacks.filter((f) => f.client_id === selectedClientId) : []),
@@ -553,12 +549,13 @@ export const App: React.FC = () => {
   );
 
   const isDiandraClient = selectedClient?.slug === 'diandra-santos';
+  const isCarolMezClient = selectedClient?.slug === 'carol-mez';
   const isFernandaZampri =
     selectedClient?.slug === 'fernanda-lima' ||
     selectedClient?.handle?.toLowerCase().includes('fernandalima') ||
     selectedClient?.project_name?.toLowerCase().includes('zampri');
   const usesFourFormatRoteiros = isDiandraClient || isFernandaZampri;
-  const skipChecklistForClient = usesFourFormatRoteiros && !isAdmin;
+  const skipChecklistForClient = (usesFourFormatRoteiros || isCarolMezClient) && !isAdmin;
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -601,17 +598,40 @@ export const App: React.FC = () => {
     [safeScripts, usesFourFormatRoteiros]
   );
 
+  const diandraSegredinhosScripts = useMemo(
+    () =>
+      organicScripts.filter(
+        (s) =>
+          s.category === 'Segredinhos Sujos' &&
+          s.status !== 'postado' &&
+          s.status !== 'reprovado'
+      ),
+    [organicScripts]
+  );
+
+  const diandraApproveQueueScripts = useMemo(
+    () => [...organicScripts, ...carouselScripts, ...youtubeScripts],
+    [organicScripts, carouselScripts, youtubeScripts]
+  );
+
+  const diandraRecordQueueScripts = useMemo(
+    () => [...organicScripts, ...youtubeScripts, ...adScripts],
+    [organicScripts, youtubeScripts, adScripts]
+  );
+
   const counts = useMemo(() => {
     const answeredKickoff = safeQuestions.filter(
       (q) => (answersMap[q.id]?.answer_text ?? '').trim().length > 0
     ).length;
     const scriptsToApprove = organicScripts.filter((s) => s.status === 'aprovacao').length;
     const scriptsToRecord = organicScripts.filter((s) => s.status === 'aprovado').length;
+    const segredinhosActive = diandraSegredinhosScripts.filter(
+      (s) => s.status === 'aprovacao' || s.status === 'aprovado' || s.status === 'ajustar'
+    ).length;
     const carouselsToApprove = carouselScripts.filter((s) => s.status === 'aprovacao').length;
     const youtubeToApprove = youtubeScripts.filter((s) => s.status === 'aprovacao').length;
-    const unreadNotifications = safeNotifications.filter((n) => !n.is_read).length;
+    const youtubeToRecord = youtubeScripts.filter((s) => s.status === 'aprovado').length;
     return {
-      unreadNotifications,
       projectDocs: projectDocs.length,
       answeredKickoff,
       totalKickoff: safeQuestions.length,
@@ -619,10 +639,12 @@ export const App: React.FC = () => {
       scripts: organicScripts.length,
       scriptsToApprove,
       scriptsToRecord,
+      segredinhosActive,
       carousels: carouselScripts.length,
       carouselsToApprove,
       youtube: youtubeScripts.length,
       youtubeToApprove,
+      youtubeToRecord,
       ads: adScripts.length,
       feedbacks: safeFeedbacks.length,
       ideasNew: safeIdeaBoxItems.filter((i) => i.status === 'nova').length,
@@ -630,12 +652,12 @@ export const App: React.FC = () => {
       references: creativeReferences.length,
     };
   }, [
-    safeNotifications,
     projectDocs.length,
     safeQuestions,
     answersMap,
     safeCurations.length,
     organicScripts,
+    diandraSegredinhosScripts,
     carouselScripts,
     youtubeScripts,
     adScripts.length,
@@ -736,7 +758,6 @@ export const App: React.FC = () => {
             setAnswersMap({});
             setCurations([]);
             setScripts([]);
-            setNotifications([]);
             setReferences([]);
             setFeedbacks([]);
             setChecklistItems([]);
@@ -782,17 +803,15 @@ export const App: React.FC = () => {
 
       {/* Main Content Area */}
       <div
-        className={`flex-1 lg:pl-64 min-w-0 w-full flex flex-col relative z-20 ${
-          isFernandaZampri ? 'xl:pr-[240px]' : ''
-        }`}
+        className={`flex-1 lg:pl-[268px] min-w-0 w-full flex flex-col relative z-20 ${isFernandaZampri ? 'xl:pr-[240px]' : ''
+          }`}
       >
         {/* Mobile top bar */}
         <header
-          className={`lg:hidden sticky top-0 z-30 px-4 py-3 flex items-center justify-between shadow-sm ${
-            isFernandaZampri
+          className={`lg:hidden sticky top-0 z-30 px-4 py-3 flex items-center justify-between shadow-sm ${isFernandaZampri
               ? 'bg-[#000114] text-white border-b border-white/10'
               : 'bg-[#293E1D] text-[#FAF6EC]'
-          }`}
+            }`}
         >
           <button
             type="button"
@@ -819,74 +838,17 @@ export const App: React.FC = () => {
               </>
             )}
           </div>
-          <button
-            type="button"
-            onClick={() => setActiveSection('notifications')}
-            className="relative p-2 rounded-xl hover:bg-white/10 cursor-pointer"
-            aria-label="Abrir notificações"
-          >
-            <Bell
-              className={`w-5 h-5 ${isFernandaZampri ? 'text-[#F59B0A]' : 'text-[#D2DF98]'}`}
-            />
-            {counts.unreadNotifications > 0 && (
-              <span
-                className={`absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full text-white text-[9.5px] font-bold flex items-center justify-center ${
-                  isFernandaZampri ? 'bg-[#F5400A]' : 'bg-[#E53935]'
-                }`}
-              >
-                {counts.unreadNotifications > 99 ? '99+' : counts.unreadNotifications}
-              </span>
-            )}
-          </button>
+          <div className="w-9" aria-hidden="true" />
         </header>
 
         <main
-          className={`flex-1 w-full mx-auto px-4 sm:px-7 py-6 sm:py-9 ${
-            isFernandaZampri ? 'max-w-[780px]' : 'max-w-4xl'
-          }`}
+          className={`flex-1 w-full mx-auto px-4 sm:px-7 py-6 sm:py-9 ${isFernandaZampri
+              ? 'max-w-[780px]'
+              : isDiandraClient && activeSection === 'overview'
+                ? 'max-w-6xl'
+                : 'max-w-4xl'
+            }`}
         >
-          {/* Desktop top-right Notification Bell */}
-          {selectedClient && usesFourFormatRoteiros && activeSection !== 'lorena_hq' && (
-            <div className="hidden lg:flex items-center justify-end mb-4">
-              <button
-                type="button"
-                onClick={() => setActiveSection('notifications')}
-                className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
-                  isFernandaZampri
-                    ? activeSection === 'notifications'
-                      ? 'bg-[#000114] text-white border-[#000114]'
-                      : 'bg-white hover:bg-[#F9F9F9] text-[#000114] border-[#E4E4E7]'
-                    : activeSection === 'notifications'
-                      ? 'bg-[#263D1A] text-[#FAF6EC] border-[#263D1A]'
-                      : 'bg-[#FAF6EC]/95 hover:bg-white text-[#263D1A] border-[#D8CEB9]'
-                }`}
-                aria-label="Abrir notificações"
-              >
-                <Bell
-                  className={`w-4 h-4 ${
-                    isFernandaZampri
-                      ? activeSection === 'notifications'
-                        ? 'text-[#F59B0A]'
-                        : 'text-[#F5400A]'
-                      : activeSection === 'notifications'
-                        ? 'text-[#C5F04A]'
-                        : 'text-[#4A6D38]'
-                  }`}
-                />
-                <span>Notificações</span>
-                {counts.unreadNotifications > 0 && (
-                  <span
-                    className={`min-w-[18px] h-[18px] px-1.5 rounded-full text-white text-[10px] font-bold inline-flex items-center justify-center ${
-                      isFernandaZampri ? 'bg-[#F5400A]' : 'bg-[#C82829]'
-                    }`}
-                  >
-                    {counts.unreadNotifications > 99 ? '99+' : counts.unreadNotifications}
-                  </span>
-                )}
-              </button>
-            </div>
-          )}
-
           {/* Unified Roteiros 4-format horizontal tabs */}
           {selectedClient &&
             usesFourFormatRoteiros &&
@@ -896,11 +858,10 @@ export const App: React.FC = () => {
               activeSection === 'ads') && (
               <div className="max-w-[840px] mx-auto mb-5">
                 <div
-                  className={`grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl border shadow-2xs ${
-                    isFernandaZampri
+                  className={`grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl border shadow-2xs ${isFernandaZampri
                       ? 'bg-white border-[#E4E4E7]'
                       : 'bg-[#FAF6EC]/95 border-[#D8CEB9]'
-                  }`}
+                    }`}
                 >
                   {(
                     [
@@ -945,15 +906,14 @@ export const App: React.FC = () => {
                           setScriptsInitialTab(undefined);
                           setActiveSection(tab.id);
                         }}
-                        className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                          isFernandaZampri
+                        className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${isFernandaZampri
                             ? active
                               ? 'bg-[#000114] text-white shadow-xs'
                               : 'text-[#323232] hover:bg-[#F4F4F6]'
                             : active
                               ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
                               : 'text-[#3D4B33] hover:bg-[#EFEAD9]'
-                        }`}
+                          }`}
                       >
                         <span
                           className={
@@ -971,8 +931,7 @@ export const App: React.FC = () => {
                         <span>{tab.label}</span>
                         {badgeNum > 0 && (
                           <span
-                            className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none ${
-                              isFernandaZampri
+                            className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none ${isFernandaZampri
                                 ? tab.pending > 0
                                   ? 'bg-[#F5400A] text-white'
                                   : active
@@ -985,7 +944,7 @@ export const App: React.FC = () => {
                                   : active
                                     ? 'bg-white/15 text-[#FAF6EC]'
                                     : 'bg-[#E6EAD2] text-[#3C4A32]'
-                            }`}
+                              }`}
                           >
                             {badgeNum}
                           </span>
@@ -1000,9 +959,8 @@ export const App: React.FC = () => {
             <LorenaBrandHubSection />
           ) : loadingWorkspace || loadingClientData ? (
             <div
-              className={`py-24 flex flex-col items-center gap-3 ${
-                isFernandaZampri ? 'text-[#F5400A]' : 'text-[#4A6D38]'
-              }`}
+              className={`py-24 flex flex-col items-center gap-3 ${isFernandaZampri ? 'text-[#F5400A]' : 'text-[#4A6D38]'
+                }`}
             >
               <Loader2 className="w-7 h-7 animate-spin" />
               <span className="text-sm">
@@ -1084,6 +1042,20 @@ export const App: React.FC = () => {
                     client={selectedClient}
                     isAdmin={isAdmin}
                     calendarPosts={safeCalendarPosts}
+                    scripts={safeScripts}
+                    onOpenScript={(script) => {
+                      const targetSection: NavSection =
+                        script.category === 'Carrossel'
+                          ? 'carousels'
+                          : script.category === 'YouTube'
+                            ? 'youtube'
+                            : script.category === 'Anúncio'
+                              ? 'ads'
+                              : 'scripts';
+                      setFocusScriptId(script.id);
+                      setScriptsInitialTab(undefined);
+                      setActiveSection(targetSection);
+                    }}
                     onRefresh={() =>
                       void loadClientData(
                         selectedClient.id,
@@ -1092,6 +1064,24 @@ export const App: React.FC = () => {
                         skipChecklistForClient
                       )
                     }
+                    onSelectSection={(sec) => {
+                      setFocusScriptId(null);
+                      setScriptsInitialTab(undefined);
+                      setActiveSection(sec);
+                    }}
+                    onClientUpdated={(updated) => {
+                      setSelectedClient(updated);
+                      setClients((prev) =>
+                        prev.map((c) => (c.id === updated.id ? updated : c))
+                      );
+                    }}
+                  />
+                ) : isCarolMezClient ? (
+                  <CarolPanelSection
+                    key={selectedClient.id}
+                    client={selectedClient}
+                    isAdmin={isAdmin}
+                    curations={safeCurations}
                     onSelectSection={(sec) => {
                       setFocusScriptId(null);
                       setScriptsInitialTab(undefined);
@@ -1194,39 +1184,6 @@ export const App: React.FC = () => {
                 />
               )}
 
-              {activeSection === 'notifications' && (
-                <NotificationsSection
-                  key={selectedClient.id}
-                  client={selectedClient}
-                  isAdmin={isAdmin}
-                  notifications={safeNotifications}
-                  onRefresh={() =>
-                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
-                  }
-                  onClientUpdated={(updated) => {
-                    setSelectedClient(updated);
-                    setClients((prev) =>
-                      prev.map((c) => (c.id === updated.id ? updated : c))
-                    );
-                  }}
-                  onOpenScript={(scriptId) => {
-                    if (!scriptId) return;
-                    const target = safeScripts.find((s) => s.id === scriptId);
-                    setFocusScriptId(scriptId);
-                    setScriptsInitialTab(target?.status === 'aprovado' ? 'record' : 'list');
-                    if (target?.category === 'Anúncio') {
-                      setActiveSection('ads');
-                    } else if (usesFourFormatRoteiros && target?.category === 'Carrossel') {
-                      setActiveSection('carousels');
-                    } else if (usesFourFormatRoteiros && target?.category === 'YouTube') {
-                      setActiveSection('youtube');
-                    } else {
-                      setActiveSection('scripts');
-                    }
-                  }}
-                />
-              )}
-
               {activeSection === 'metrics' && (
                 <MetricsCommercialSection
                   key={selectedClient.id}
@@ -1295,6 +1252,53 @@ export const App: React.FC = () => {
                 />
               )}
 
+              {activeSection === 'diandra_segredinhos' && isDiandraClient && (
+                <ScriptsSection
+                  key={`${selectedClient.id}-diandra-segredinhos`}
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  scripts={diandraSegredinhosScripts}
+                  mode="segredinhos"
+                  focusScriptId={focusScriptId}
+                  currentAuthorName={currentAuthorName}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
+                  }
+                />
+              )}
+
+              {activeSection === 'diandra_approve' && isDiandraClient && (
+                <ScriptsSection
+                  key={`${selectedClient.id}-diandra-approve`}
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  scripts={diandraApproveQueueScripts}
+                  mode="approve_queue"
+                  initialTab="tinder"
+                  focusScriptId={focusScriptId}
+                  currentAuthorName={currentAuthorName}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
+                  }
+                />
+              )}
+
+              {activeSection === 'diandra_record' && isDiandraClient && (
+                <ScriptsSection
+                  key={`${selectedClient.id}-diandra-record`}
+                  client={selectedClient}
+                  isAdmin={isAdmin}
+                  scripts={diandraRecordQueueScripts}
+                  mode="record_queue"
+                  initialTab="record"
+                  focusScriptId={focusScriptId}
+                  currentAuthorName={currentAuthorName}
+                  onRefresh={() =>
+                    void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
+                  }
+                />
+              )}
+
               {activeSection === 'scripts' && (
                 <ScriptsSection
                   key={`${selectedClient.id}-scripts`}
@@ -1308,6 +1312,13 @@ export const App: React.FC = () => {
                   onRefresh={() =>
                     void loadClientData(selectedClient.id, isCollaborator, false, skipChecklistForClient)
                   }
+                />
+              )}
+
+              {activeSection === 'recording_guide' && (
+                <RecordingGuideSection
+                  key={`${selectedClient.id}-recording-guide`}
+                  client={selectedClient}
                 />
               )}
 

@@ -79,35 +79,6 @@ export interface ScriptItem {
   updated_at: string;
 }
 
-export type NotificationSource = 'google_docs' | 'olhar_do_criador' | 'clickup' | 'sistema';
-export type NotificationEventType =
-  | 'comentario'
-  | 'aprovacao'
-  | 'ajuste'
-  | 'reprovacao'
-  | 'gravado'
-  | 'novo_roteiro'
-  | 'sync';
-
-export interface NotificationItem {
-  id: number;
-  client_id: number;
-  script_id: number | null;
-  script_code: string;
-  script_title: string;
-  docs_url: string;
-  docs_tab_id: string;
-  source: NotificationSource;
-  event_type: NotificationEventType;
-  author_name: string;
-  quote_text: string;
-  message: string;
-  external_id: string | null;
-  synced_to_docs: boolean;
-  is_read: boolean;
-  created_at: string;
-}
-
 export type CurationStatus =
   | 'pesquisa'
   | 'proposta'
@@ -292,13 +263,16 @@ export interface IdeaBoxItem {
 export type NavSection =
   | 'lorena_hq'
   | 'overview'
-  | 'notifications'
   | 'metrics'
   | 'checklist'
   | 'project'
   | 'kickoff'
   | 'curations'
+  | 'diandra_segredinhos'
+  | 'diandra_approve'
+  | 'diandra_record'
   | 'scripts'
+  | 'recording_guide'
   | 'carousels'
   | 'youtube'
   | 'ads'

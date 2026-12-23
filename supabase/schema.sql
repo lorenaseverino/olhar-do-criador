@@ -531,6 +531,12 @@ create policy "references_items_select"
         and c.user_id = (select auth.uid())
     )
     or exists (
+      select 1 from public.client_collaborators cc
+      where cc.client_id = references_items.client_id
+        and cc.user_id = (select auth.uid())
+        and (cc.can_view_contracts or lower(references_items.category) <> 'contrato')
+    )
+    or exists (
       select 1 from public.admin_users au
       where au.user_id = (select auth.uid())
     )

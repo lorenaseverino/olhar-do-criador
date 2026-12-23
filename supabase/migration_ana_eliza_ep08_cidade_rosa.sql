@@ -1,0 +1,31 @@
+/* Upsert do Roteiro R08 (Cidade Rosa · Jaipur) com 3 Hooks A/B + Curadoria */
+do $$
+declare
+  v_ana_id bigint;
+  v_existing_id bigint;
+  v_body text := E'**Cronograma:** grava 28 a 30/12 (Jaipur) | edita 29 e 30/12 | posta 30/12\n\n**Formato:** falado e andando em Jaipur (beira do lago do Jal Mahal, ruas da Cidade Rosa, Forte Amber / Palácio dos Espelhos, hotel Alsisar Haveli e jantar no Jamavar) + inserts de joias Cartier e raio-X do palácio submerso.\n\n### Hooks para Teste A/B\n\n| Fala / Hook | O que gravar (Ana) | O que fazer na edição (Editor) |\n| --- | --- | --- |\n| **Hook 1:** Esse palácio atrás de mim foi construído com rapadura. | Gravar na beira do lago apontando para o Jal Mahal atrás de você. | Texto seco "CONSTRUÍDO COM RAPADURA" na tela. |\n| **Hook 2:** Aqui nessa cidade é proibido por lei pintar a sua própria casa de outra cor que não seja rosa. | Gravar andando numa rua com fachadas terracota e bordas brancas da Cidade Rosa. | Versão Teste 2: trocar só a abertura e emendar em "Eu tô em Jaipur...". |\n| **Hook 3:** Sabe a expressão "para inglês ver"? Essa cidade inteira foi pintada de rosa literalmente para um príncipe inglês ver... e virou lei até hoje. | Gravar falando direto para a câmera na frente de uma fachada rosa em Jaipur. | Versão Teste 3: trocar só a abertura, espelhar alguns cortes e ajustar o volume da trilha para não acusar duplicata no Reels de Teste. |\n\n### Roteiro e Decupagem\n\n| Roteiro | O que gravar (Ana) | O que fazer na edição (Editor) |\n| --- | --- | --- |\n| Eu tô em Jaipur, a primeira cidade planejada da Índia... e o que existe atrás dos muros daqui vai destruir tudo o que o algoritmo já te mostrou sobre esse país. | Gravar andando pelas ruas rosa de Jaipur ou entrando no hotel Alsisar Haveli. | Alternar ruas de Jaipur com takes bonitos do Alsisar Haveli. |\n| Esse é mais um episódio de Caminho das Índias, minha série te mostrando a Índia de verdade. | Voice over. | Abertura curta de Caminho das Índias com esse voice over por cima, volume menor para dar para ouvir ela falando. |\n| Primeiro, que é dessa cidade que a Cartier e grandes joalherias de Paris tiram pedras lapidadas à mão há gerações. Porque quando o marajá desenhou Jaipur em 1727, ele trouxe para cá os maiores arquitetos, lapidadores e artesãos do país inteiro. | Gravar falando andando no hotel Alsisar Haveli ou numa loja/ateliê de pedras em Jaipur, fazendo um close nas mãos de um artesão se conseguir. | Inserir fotos de joias da Cartier inspiradas na Índia, como a linha Tutti Frutti, e destacar "1727" na tela. |\n| Segundo, o próprio rosa das fachadas não é capricho: em 1876, a cidade inteira foi pintada nesse tom terracota, a cor da hospitalidade, para receber o Príncipe de Gales. Feito de terra natural e cal para a parede respirar no calor do deserto, com essas bordas brancas desenhadas à mão, o visual deu tão certo que no ano seguinte virou lei manter tudo rosa até hoje. | Gravar andando nas ruas da Cidade Rosa mostrando as bordas brancas nas fachadas. Se filmar o Hawa Mahal, atravessar a rua em movimento ou filmar de uma janela, nunca parada de costas num rooftop. | Cortes dinâmicos das fachadas terracota + destaque "LEI DO ROSA · 1877" na tela. |\n| Terceiro, olha o nível de engenharia que eles deixaram aqui: esse palácio no meio do lago, o Jal Mahal, parece uma casa de um andar, mas tem 4 andares inteiros escondidos debaixo dessa água há 300 anos, sem vazar uma gota, vedados com uma massa de cal, pó de tijolo e rapadura. | Gravar na beira do lago mostrando o Jal Mahal atrás de você. | Close no Jal Mahal + animação simples de raio-X mostrando "4 ANDARES SUBMERSOS" debaixo da água. |\n| E no Palácio dos Espelhos, no Forte Amber, eles lapidaram e incrustaram milhares de espelhos curvos à mão no teto e nas paredes, para que uma única vela acesa transforme o salão inteiro num céu estrelado. | Gravar andando por dentro do Palácio dos Espelhos no Forte Amber, de preferência entre 8h e 8h30 para pegar mais vazio, subindo a câmera para o teto. | Manter em tela cheia e fazer corte suave para os espelhos ou luz de velas do jantar no Jamavar. |\n| A Índia rara e cara existe, mas se esconde atrás de muros bem altos. | Gravar elegante andando pelo hotel Alsisar Haveli ou à luz de velas no Jamavar. | Intercalar um segundo de trânsito/poeira do lado de fora do muro cortando para a Ana em tela cheia no hotel/jantar. |\n| E no próximo episódio eu vou para o Taj Mahal descobrir o que o Jorge Ben não contou sobre a mais linda história de amor... spoiler: não foi bem assim. | Fechar olhando com sorriso irônico para a câmera na hora de "spoiler: não foi bem assim". | Subir 2 segundos da música "Taj Mahal" (Jorge Ben Jor) em "mais linda história de amor", cortar seco com efeito de disco arranhando e voltar na Ana em tela cheia. |\n\n### Legenda\n\nA Índia estava em 197º lugar na minha lista de países para visitar... e agora eu tô aqui encantada com uma cidade inteira pintada de rosa.\n\nConsegui te encantar também? O que está achando da série?\n\nPróximo episódio já é no Taj Mahal... e já adianto que o Jorge Ben deixou umas partes bem importantes de fora.';
+begin
+  select id into v_ana_id from public.clients where slug = 'ana-eliza' limit 1;
+  if v_ana_id is null then raise exception 'Cliente ana-eliza não encontrado'; end if;
+
+  select id into v_existing_id from public.scripts where client_id = v_ana_id and code = 'R08' limit 1;
+  if v_existing_id is not null then
+    update public.scripts
+    set title = 'Cidade Rosa (Jaipur)',
+        category = 'Lente Rara & Cara',
+        body_text = v_body,
+        docs_url = '',
+        status = 'aprovado',
+        remessa = 'Leva 3',
+        global_number = 8,
+        sort_order = 8
+    where id = v_existing_id;
+  else
+    insert into public.scripts (client_id, code, title, category, body_text, docs_url, status, client_notes, remessa, global_number, sort_order)
+    values (v_ana_id, 'R08', 'Cidade Rosa (Jaipur)', 'Lente Rara & Cara', v_body, '', 'aprovado', '', 'Leva 3', 8, 8);
+  end if;
+
+  update public.curations
+  set summary = replace(summary, 'Entrega da Lorena: 23/12 (Leva 3)', 'Entrega da Lorena: Leva 3 · já liberado em Roteiros')
+  where client_id = v_ana_id and (title like 'Roteiro 8%' or sort_order = 8);
+end $$;

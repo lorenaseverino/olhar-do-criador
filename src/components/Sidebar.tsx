@@ -2,7 +2,6 @@ import React from 'react';
 import {
   LayoutDashboard,
   CalendarDays,
-  Bell,
   BarChart3,
   FolderOpen,
   ClipboardList,
@@ -26,6 +25,10 @@ import {
   Rocket,
   MessageSquare,
   Eye,
+  Clapperboard,
+  ClipboardCheck,
+  Video,
+  Flame,
 } from 'lucide-react';
 import type { Client, NavSection } from '../types';
 import { MonsteraPenIcon, ZampriMark } from './BrandMarks';
@@ -42,7 +45,6 @@ interface SidebarProps {
   activeSection: NavSection;
   onSelectSection: (section: NavSection) => void;
   counts: {
-    unreadNotifications: number;
     projectDocs: number;
     answeredKickoff: number;
     totalKickoff: number;
@@ -50,10 +52,12 @@ interface SidebarProps {
     scripts: number;
     scriptsToApprove: number;
     scriptsToRecord: number;
+    segredinhosActive: number;
     carousels: number;
     carouselsToApprove: number;
     youtube: number;
     youtubeToApprove: number;
+    youtubeToRecord: number;
     ads: number;
     feedbacks: number;
     ideasNew: number;
@@ -84,6 +88,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile,
 }) => {
   const isDiandra = selectedClient?.slug === 'diandra-santos';
+  const isCarolMez = selectedClient?.slug === 'carol-mez';
   const isFernandaZampri =
     selectedClient?.slug === 'fernanda-lima' ||
     selectedClient?.handle?.toLowerCase().includes('fernandalima') ||
@@ -91,6 +96,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const totalRoteirosToApprove =
     counts.scriptsToApprove + counts.carouselsToApprove + counts.youtubeToApprove;
+  const totalRoteirosToRecord = counts.scriptsToRecord + counts.youtubeToRecord;
 
   const isRoteirosActive =
     (isDiandra || isFernandaZampri) &&
@@ -109,47 +115,61 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const navItems: SidebarNavItem[] = isFernandaZampri
     ? [
+      {
+        id: 'overview',
+        label: 'Evolução e passos',
+        icon: <Target className="w-4 h-4" />,
+      },
+      {
+        id: 'zampri_positioning',
+        label: 'Posicionamento 2027',
+        icon: <Compass className="w-4 h-4" />,
+      },
+      {
+        id: 'zampri_launch',
+        label: 'Workshop 16/01/2027',
+        icon: <Rocket className="w-4 h-4" />,
+      },
+      {
+        id: 'zampri_sales',
+        label: 'Comercial',
+        icon: <MessageSquare className="w-4 h-4" />,
+      },
+      {
+        id: 'zampri_ads',
+        label: 'Anúncios e métricas',
+        icon: <BarChart3 className="w-4 h-4" />,
+      },
+      {
+        id: 'zampri_spy',
+        label: 'Spy',
+        icon: <Eye className="w-4 h-4" />,
+      },
+      {
+        id: 'zampri_finance',
+        label: 'Financeiro',
+        icon: <Wallet className="w-4 h-4" />,
+        badge: '4',
+      },
+    ]
+    : isCarolMez
+      ? [
         {
           id: 'overview',
-          label: 'Evolução e passos',
+          label: 'Painel de controle',
           icon: <Target className="w-4 h-4" />,
         },
         {
-          id: 'zampri_positioning',
-          label: 'Posicionamento 2027',
+          id: 'curations',
+          label: 'Artigos Substack',
           icon: <Compass className="w-4 h-4" />,
-        },
-        {
-          id: 'zampri_launch',
-          label: 'Workshop 16/01/2027',
-          icon: <Rocket className="w-4 h-4" />,
-        },
-        {
-          id: 'zampri_sales',
-          label: 'Comercial',
-          icon: <MessageSquare className="w-4 h-4" />,
-        },
-        {
-          id: 'zampri_ads',
-          label: 'Anúncios e métricas',
-          icon: <BarChart3 className="w-4 h-4" />,
-        },
-        {
-          id: 'zampri_spy',
-          label: 'Spy',
-          icon: <Eye className="w-4 h-4" />,
-        },
-        {
-          id: 'zampri_finance',
-          label: 'Financeiro',
-          icon: <Wallet className="w-4 h-4" />,
-          badge: '4',
+          badge: counts.curations > 0 ? String(counts.curations) : undefined,
         },
       ]
-    : isDiandra
-    ? [
-        ...(isAdmin
-          ? [
+      : isDiandra
+        ? [
+          ...(isAdmin
+            ? [
               {
                 id: 'checklist' as NavSection,
                 label: 'Entregas da semana',
@@ -158,42 +178,59 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 privateOnly: true,
               },
             ]
-          : []),
-        {
-          id: 'project',
-          label: 'Nossos links',
-          icon: <FolderOpen className="w-4 h-4" />,
-        },
-        {
-          id: 'overview',
-          label: 'Calendário editorial',
-          icon: <CalendarDays className="w-4 h-4" />,
-        },
-        {
-          id: 'ideas',
-          label: 'Caixa de ideias',
-          icon: <Lightbulb className="w-4 h-4" />,
-          badge: counts.ideasNew > 0 ? String(counts.ideasNew) : undefined,
-        },
-        {
-          id: 'scripts',
-          label: 'Roteiros',
-          icon: <FileText className="w-4 h-4" />,
-          badge: totalRoteirosToApprove > 0 ? String(totalRoteirosToApprove) : undefined,
-        },
-        {
-          id: 'curations',
-          label: 'Radar VIDI',
-          icon: <Compass className="w-4 h-4" />,
-          badge: counts.curations > 0 ? String(counts.curations) : undefined,
-        },
-        {
-          id: 'metrics',
-          label: 'Métricas e comercial',
-          icon: <BarChart3 className="w-4 h-4" />,
-        },
-        ...(!isCollaborator
-          ? [
+            : []),
+          {
+            id: 'project',
+            label: 'Nossos links',
+            icon: <FolderOpen className="w-4 h-4" />,
+          },
+          {
+            id: 'overview',
+            label: 'Calendário editorial',
+            icon: <CalendarDays className="w-4 h-4" />,
+          },
+          {
+            id: 'ideas',
+            label: 'Caixa de ideias',
+            icon: <Lightbulb className="w-4 h-4" />,
+            badge: counts.ideasNew > 0 ? String(counts.ideasNew) : undefined,
+          },
+          {
+            id: 'diandra_segredinhos',
+            label: 'Segredinhos Sujos',
+            icon: <Flame className="w-4 h-4" />,
+            badge: counts.segredinhosActive > 0 ? String(counts.segredinhosActive) : undefined,
+          },
+          {
+            id: 'diandra_approve',
+            label: 'Para aprovar',
+            icon: <ClipboardCheck className="w-4 h-4" />,
+            badge: totalRoteirosToApprove > 0 ? String(totalRoteirosToApprove) : undefined,
+          },
+          {
+            id: 'diandra_record',
+            label: 'Para gravar',
+            icon: <Video className="w-4 h-4" />,
+            badge: totalRoteirosToRecord > 0 ? String(totalRoteirosToRecord) : undefined,
+          },
+          {
+            id: 'scripts',
+            label: 'Roteiros',
+            icon: <FileText className="w-4 h-4" />,
+          },
+          {
+            id: 'curations',
+            label: 'Radar VIDI',
+            icon: <Compass className="w-4 h-4" />,
+            badge: counts.curations > 0 ? String(counts.curations) : undefined,
+          },
+          {
+            id: 'metrics',
+            label: 'Métricas e comercial',
+            icon: <BarChart3 className="w-4 h-4" />,
+          },
+          ...(!isCollaborator
+            ? [
               {
                 id: 'feedbacks' as NavSection,
                 label: 'Feedbacks',
@@ -201,22 +238,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 badge: counts.feedbacks > 0 ? String(counts.feedbacks) : undefined,
               },
             ]
-          : []),
-      ]
-    : [
-        {
-          id: 'overview',
-          label: 'Visão geral',
-          icon: <LayoutDashboard className="w-4 h-4" />,
-        },
-        {
-          id: 'notifications',
-          label: 'Notificações',
-          icon: <Bell className="w-4 h-4" />,
-          badge: counts.unreadNotifications > 0 ? String(counts.unreadNotifications) : undefined,
-        },
-        ...(!isCollaborator && counts.checklistOpen > 0
-          ? [
+            : []),
+        ]
+        : [
+          {
+            id: 'overview',
+            label: 'Visão geral',
+            icon: <LayoutDashboard className="w-4 h-4" />,
+          },
+          ...(!isCollaborator && counts.checklistOpen > 0
+            ? [
               {
                 id: 'checklist' as NavSection,
                 label: 'Checklist e semana',
@@ -224,15 +255,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 badge: String(counts.checklistOpen),
               },
             ]
-          : []),
-        {
-          id: 'project',
-          label: 'Projeto',
-          icon: <FolderOpen className="w-4 h-4" />,
-          badge: counts.projectDocs > 0 ? String(counts.projectDocs) : undefined,
-        },
-        ...(!isCollaborator
-          ? [
+            : []),
+          {
+            id: 'project',
+            label: 'Projeto',
+            icon: <FolderOpen className="w-4 h-4" />,
+            badge: counts.projectDocs > 0 ? String(counts.projectDocs) : undefined,
+          },
+          ...(!isCollaborator
+            ? [
               {
                 id: 'kickoff' as NavSection,
                 label: 'Kickoff',
@@ -243,21 +274,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : undefined,
               },
             ]
-          : []),
-        {
-          id: 'curations',
-          label: 'Curadoria',
-          icon: <Compass className="w-4 h-4" />,
-          badge: counts.curations > 0 ? String(counts.curations) : undefined,
-        },
-        {
-          id: 'scripts',
-          label: 'Roteiros',
-          icon: <FileText className="w-4 h-4" />,
-          badge: counts.scripts > 0 ? String(counts.scripts) : undefined,
-        },
-        ...(counts.ads > 0
-          ? [
+            : []),
+          {
+            id: 'curations',
+            label: 'Curadoria',
+            icon: <Compass className="w-4 h-4" />,
+            badge: counts.curations > 0 ? String(counts.curations) : undefined,
+          },
+          {
+            id: 'scripts',
+            label: 'Roteiros',
+            icon: <FileText className="w-4 h-4" />,
+            badge: counts.scripts > 0 ? String(counts.scripts) : undefined,
+          },
+          ...(selectedClient?.slug === 'ana-eliza'
+            ? [
+              {
+                id: 'recording_guide' as NavSection,
+                label: 'Dicas de gravação',
+                icon: <Clapperboard className="w-4 h-4" />,
+              },
+            ]
+            : []),
+          ...(counts.ads > 0
+            ? [
               {
                 id: 'ads' as NavSection,
                 label: 'Anúncios',
@@ -265,9 +305,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 badge: String(counts.ads),
               },
             ]
-          : []),
-        ...(!isCollaborator && counts.feedbacks > 0
-          ? [
+            : []),
+          ...(!isCollaborator && counts.feedbacks > 0
+            ? [
               {
                 id: 'feedbacks' as NavSection,
                 label: 'Feedbacks',
@@ -275,64 +315,65 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 badge: String(counts.feedbacks),
               },
             ]
-          : []),
-        {
-          id: 'references',
-          label: 'Referências',
-          icon: <Bookmark className="w-4 h-4" />,
-          badge: counts.references > 0 ? String(counts.references) : undefined,
-        },
-      ];
+            : []),
+          {
+            id: 'references',
+            label: 'Referências',
+            icon: <Bookmark className="w-4 h-4" />,
+            badge: counts.references > 0 ? String(counts.references) : undefined,
+          },
+        ];
 
   const archiveItems: SidebarNavItem[] = isFernandaZampri
     ? [
-        {
-          id: 'scripts',
-          label: 'Roteiros',
-          icon: <FileText className="w-4 h-4" />,
-          badge: totalRoteirosToApprove > 0 ? String(totalRoteirosToApprove) : undefined,
-        },
-        {
-          id: 'project',
-          label: 'Nossos links',
-          icon: <FolderOpen className="w-4 h-4" />,
-        },
-        {
-          id: 'zampri_improvements',
-          label: 'Melhorias',
-          icon: <Sparkles className="w-4 h-4" />,
-        },
-      ]
-    : isDiandra
-    ? [
-        {
-          id: 'references',
-          label: 'Referências',
-          icon: <Bookmark className="w-4 h-4" />,
-          badge: counts.references > 0 ? String(counts.references) : undefined,
-        },
-        ...(!isCollaborator
-          ? [
+      {
+        id: 'scripts',
+        label: 'Roteiros',
+        icon: <FileText className="w-4 h-4" />,
+        badge: totalRoteirosToApprove > 0 ? String(totalRoteirosToApprove) : undefined,
+      },
+      {
+        id: 'project',
+        label: 'Nossos links',
+        icon: <FolderOpen className="w-4 h-4" />,
+      },
+      {
+        id: 'zampri_improvements',
+        label: 'Melhorias',
+        icon: <Sparkles className="w-4 h-4" />,
+      },
+    ]
+    : isCarolMez
+      ? []
+      : isDiandra
+        ? [
+          {
+            id: 'references',
+            label: 'Referências',
+            icon: <Bookmark className="w-4 h-4" />,
+            badge: counts.references > 0 ? String(counts.references) : undefined,
+          },
+          ...(!isCollaborator
+            ? [
               {
                 id: 'kickoff' as NavSection,
                 label: 'Kickoff',
                 icon: <ClipboardList className="w-4 h-4" />,
               },
             ]
-          : []),
-      ]
-    : [];
+            : []),
+        ]
+        : [];
 
   const sidebarContent = (
     <aside
-      className={`h-full w-64 flex flex-col shadow-2xl select-none ${
-        isFernandaZampri
-          ? 'bg-zampri-sidebar text-[#F9F9F9] border-r border-white/10'
-          : 'bg-forest-grid text-[#FAF6EC] border-r border-[#3B572B]'
-      }`}
+      className={`h-full w-[268px] flex flex-col shadow-2xl select-none ${isFernandaZampri
+        ? 'bg-zampri-sidebar text-[#F9F9F9] border-r border-white/10'
+        : 'bg-forest-grid text-[#FAF6EC] border-r border-[#3B572B]'
+        }`}
     >
       {/* Brand header */}
-      <div className="px-5 pt-6 pb-5 border-b border-white/12 flex items-start justify-between">
+      <div className="px-4 pt-4 pb-3.5 border-b border-white/12 flex items-start justify-between">
         <div className="flex items-center gap-2.5">
           {isFernandaZampri ? (
             <>
@@ -372,19 +413,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Client context / Admin switcher */}
       <div
-        className={`px-4 py-4 border-b ${
-          isFernandaZampri ? 'border-white/10' : 'border-dashed border-[#A4B05B]/25'
-        }`}
+        className={`px-3.5 py-3 border-b ${isFernandaZampri ? 'border-white/10' : 'border-dashed border-[#A4B05B]/25'
+          }`}
       >
         {isAdmin ? (
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
               <span
-                className={`text-[10px] uppercase tracking-wider flex items-center gap-1.5 ${
-                  isFernandaZampri
-                    ? 'font-semibold text-[#F59B0A]'
-                    : 'font-typewriter text-[#C5D18C]'
-                }`}
+                className={`text-[10px] uppercase tracking-wider flex items-center gap-1.5 ${isFernandaZampri
+                  ? 'font-semibold text-[#F59B0A]'
+                  : 'font-typewriter text-[#C5D18C]'
+                  }`}
               >
                 <ShieldCheck
                   className={`w-3.5 h-3.5 ${isFernandaZampri ? 'text-[#F5400A]' : 'text-[#D2DF98]'}`}
@@ -397,11 +436,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onOpenNewClientModal();
                   onCloseMobile();
                 }}
-                className={`inline-flex items-center gap-0.5 text-[11px] font-medium underline underline-offset-2 cursor-pointer ${
-                  isFernandaZampri
-                    ? 'text-white hover:text-[#F59B0A]'
-                    : 'text-[#FAF6EC] hover:text-[#D2DF98]'
-                }`}
+                className={`inline-flex items-center gap-0.5 text-[11px] font-medium underline underline-offset-2 cursor-pointer ${isFernandaZampri
+                  ? 'text-white hover:text-[#F59B0A]'
+                  : 'text-[#FAF6EC] hover:text-[#D2DF98]'
+                  }`}
               >
                 <Plus className="w-3 h-3" />
                 Novo
@@ -415,26 +453,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   const found = clients.find((c) => c.id === Number(e.target.value));
                   if (found) onSelectClient(found);
                 }}
-                className={`w-full appearance-none rounded-xl px-3 py-2 pr-8 text-xs font-medium focus:outline-none cursor-pointer ${
-                  isFernandaZampri
-                    ? 'bg-white/8 border border-white/15 text-white focus:border-[#F5400A]'
-                    : 'bg-[#1F3115]/90 border border-[#617D47] text-[#FAF6EC] focus:border-[#BCC97D]'
-                }`}
+                className={`w-full appearance-none rounded-xl px-3 py-2 pr-8 text-xs font-medium truncate focus:outline-none cursor-pointer ${isFernandaZampri
+                  ? 'bg-white/8 border border-white/15 text-white focus:border-[#F5400A]'
+                  : 'bg-[#1F3115]/90 border border-[#617D47] text-[#FAF6EC] focus:border-[#BCC97D]'
+                  }`}
               >
-                {clients.map((c) => (
-                  <option
-                    key={c.id}
-                    value={c.id}
-                    className={isFernandaZampri ? 'bg-[#000114] text-white' : 'bg-[#1F3115] text-[#FAF6EC]'}
-                  >
-                    {c.name} · {c.project_name}
-                  </option>
-                ))}
+                {clients.map((c) => {
+                  const shortProject =
+                    c.project_name && c.project_name.length > 14
+                      ? c.project_name.split('·')[0].trim()
+                      : c.project_name;
+                  const optionLabel = shortProject ? `${c.name} · ${shortProject}` : c.name;
+                  return (
+                    <option
+                      key={c.id}
+                      value={c.id}
+                      className={isFernandaZampri ? 'bg-[#000114] text-white' : 'bg-[#1F3115] text-[#FAF6EC]'}
+                    >
+                      {optionLabel}
+                    </option>
+                  );
+                })}
               </select>
               <ChevronDown
-                className={`w-3.5 h-3.5 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 ${
-                  isFernandaZampri ? 'text-[#F59B0A]' : 'text-[#BCC97D]'
-                }`}
+                className={`w-3.5 h-3.5 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 ${isFernandaZampri ? 'text-[#F59B0A]' : 'text-[#BCC97D]'
+                  }`}
               />
             </div>
 
@@ -444,24 +487,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onSelectSection('lorena_hq');
                 onCloseMobile();
               }}
-              className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
-                activeSection === 'lorena_hq'
-                  ? isFernandaZampri
-                    ? 'bg-[#F5400A] text-white border-[#F5400A] shadow-sm'
-                    : 'bg-[#C5F04A] text-[#1A2C12] border-[#C5F04A] shadow-sm'
-                  : isFernandaZampri
-                    ? 'bg-white/6 text-[#E4E4E7] border-white/12 hover:bg-white/12 hover:text-white'
-                    : 'bg-[#1A2C12]/70 text-[#E6EBD9] border-[#506B39] hover:bg-[#2E4920] hover:text-white'
-              }`}
+              className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${activeSection === 'lorena_hq'
+                ? isFernandaZampri
+                  ? 'bg-[#F5400A] text-white border-[#F5400A] shadow-sm'
+                  : 'bg-[#C5F04A] text-[#1A2C12] border-[#C5F04A] shadow-sm'
+                : isFernandaZampri
+                  ? 'bg-white/6 text-[#E4E4E7] border-white/12 hover:bg-white/12 hover:text-white'
+                  : 'bg-[#1A2C12]/70 text-[#E6EBD9] border-[#506B39] hover:bg-[#2E4920] hover:text-white'
+                }`}
             >
               <span className="flex items-center gap-2 min-w-0">
                 {isFernandaZampri ? (
                   <ZampriMark className="w-4 h-4 shrink-0" />
                 ) : (
                   <MonsteraPenIcon
-                    className={`w-4 h-4 shrink-0 ${
-                      activeSection === 'lorena_hq' ? 'text-[#1A2C12]' : 'text-[#C5F04A]'
-                    }`}
+                    className={`w-4 h-4 shrink-0 ${activeSection === 'lorena_hq' ? 'text-[#1A2C12]' : 'text-[#C5F04A]'
+                      }`}
                   />
                 )}
                 <span className="truncate">
@@ -469,15 +510,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </span>
               </span>
               <Lock
-                className={`w-3 h-3 shrink-0 ${
-                  activeSection === 'lorena_hq'
-                    ? isFernandaZampri
-                      ? 'text-white/80'
-                      : 'text-[#1A2C12]/70'
-                    : isFernandaZampri
-                      ? 'text-[#F59B0A]'
-                      : 'text-[#A4B05B]'
-                }`}
+                className={`w-3 h-3 shrink-0 ${activeSection === 'lorena_hq'
+                  ? isFernandaZampri
+                    ? 'text-white/80'
+                    : 'text-[#1A2C12]/70'
+                  : isFernandaZampri
+                    ? 'text-[#F59B0A]'
+                    : 'text-[#A4B05B]'
+                  }`}
                 aria-label="Só admin vê"
               />
             </button>
@@ -485,16 +525,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ) : selectedClient ? (
           <div className="px-1.5">
             <p
-              className={`text-[10px] uppercase tracking-wider ${
-                isFernandaZampri ? 'font-bold text-[#F59B0A]' : 'font-typewriter text-[#BCC97D]'
-              }`}
+              className={`text-[10px] uppercase tracking-wider ${isFernandaZampri ? 'font-bold text-[#F59B0A]' : 'font-typewriter text-[#BCC97D]'
+                }`}
             >
               {isFernandaZampri ? 'Portal da operação' : 'O seu oásis criativo'}
             </p>
             <p
-              className={`text-lg leading-snug mt-0.5 ${
-                isFernandaZampri ? 'font-extrabold text-white' : 'font-editorial text-[#FAF6EC]'
-              }`}
+              className={`text-lg leading-snug mt-0.5 ${isFernandaZampri ? 'font-extrabold text-white' : 'font-editorial text-[#FAF6EC]'
+                }`}
             >
               {selectedClient.project_name}
             </p>
@@ -506,7 +544,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Main Left Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      <nav className="flex-1 px-3 py-2.5 space-y-0.5 overflow-y-auto">
         {navItems.map((item) => {
           const isActive =
             item.id === 'scripts' && (isDiandra || isFernandaZampri)
@@ -520,27 +558,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onSelectSection(item.id);
                 onCloseMobile();
               }}
-              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-left transition-all cursor-pointer focus:outline-none ${
-                isActive
-                  ? isFernandaZampri
-                    ? 'bg-[#F5400A] text-white shadow-sm font-bold'
-                    : 'bg-[#C5F04A] text-[#1A2C12] shadow-sm font-semibold'
-                  : isFernandaZampri
-                    ? 'text-[#E4E4E7] hover:bg-white/10 hover:text-white'
-                    : 'text-[#E3E9DA] hover:bg-white/10 hover:text-white'
-              }`}
+              className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[13px] font-medium text-left transition-all cursor-pointer focus:outline-none ${isActive
+                ? isFernandaZampri
+                  ? 'bg-[#F5400A] text-white shadow-sm font-bold'
+                  : 'bg-[#C5F04A] text-[#1A2C12] shadow-sm font-semibold'
+                : isFernandaZampri
+                  ? 'text-[#E4E4E7] hover:bg-white/10 hover:text-white'
+                  : 'text-[#E3E9DA] hover:bg-white/10 hover:text-white'
+                }`}
             >
               <span className="flex items-center gap-2.5 min-w-0 text-left">
                 <span
-                  className={`shrink-0 ${
-                    isActive
-                      ? isFernandaZampri
-                        ? 'text-white'
-                        : 'text-[#1A2C12]'
-                      : isFernandaZampri
-                        ? 'text-[#F59B0A]'
-                        : 'text-[#A4B05B]'
-                  }`}
+                  className={`shrink-0 ${isActive
+                    ? isFernandaZampri
+                      ? 'text-white'
+                      : 'text-[#1A2C12]'
+                    : isFernandaZampri
+                      ? 'text-[#F59B0A]'
+                      : 'text-[#A4B05B]'
+                    }`}
                 >
                   {item.icon}
                 </span>
@@ -552,29 +588,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="inline-flex items-center gap-1 shrink-0">
                   {item.privateOnly && (
                     <Lock
-                      className={`w-3 h-3 ${
-                        isActive
-                          ? isFernandaZampri
-                            ? 'text-white/80'
-                            : 'text-[#1A2C12]/70'
-                          : isFernandaZampri
-                            ? 'text-[#F59B0A]'
-                            : 'text-[#A4B05B]'
-                      }`}
+                      className={`w-3 h-3 ${isActive
+                        ? isFernandaZampri
+                          ? 'text-white/80'
+                          : 'text-[#1A2C12]/70'
+                        : isFernandaZampri
+                          ? 'text-[#F59B0A]'
+                          : 'text-[#A4B05B]'
+                        }`}
                       aria-label="Só admin vê"
                     />
                   )}
                   {item.badge && (
                     <span
-                      className={`text-[10.5px] px-2 py-0.5 rounded-full font-poppins ${
-                        isActive
-                          ? isFernandaZampri
-                            ? 'bg-black/25 text-white font-bold'
-                            : 'bg-[#1A2C12]/15 text-[#1A2C12] font-semibold'
-                          : isFernandaZampri
-                            ? 'bg-[#F5400A]/25 text-[#F59B0A] font-bold'
-                            : 'bg-white/10 text-[#C9D4BD]'
-                      }`}
+                      className={`text-[10.5px] px-2 py-0.5 rounded-full font-poppins ${isActive
+                        ? isFernandaZampri
+                          ? 'bg-black/25 text-white font-bold'
+                          : 'bg-[#1A2C12]/15 text-[#1A2C12] font-semibold'
+                        : isFernandaZampri
+                          ? 'bg-[#F5400A]/25 text-[#F59B0A] font-bold'
+                          : 'bg-white/10 text-[#C9D4BD]'
+                        }`}
                     >
                       {item.badge}
                     </span>
@@ -587,16 +621,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {archiveItems.length > 0 && (
           <div
-            className={`pt-3 mt-3 border-t space-y-1 ${
-              isFernandaZampri ? 'border-white/10' : 'border-dashed border-[#A4B05B]/25'
-            }`}
+            className={`pt-2 mt-2 border-t space-y-0.5 ${isFernandaZampri ? 'border-white/10' : 'border-dashed border-[#A4B05B]/25'
+              }`}
           >
             <p
-              className={`px-3 pb-1 text-[9.5px] uppercase tracking-widest ${
-                isFernandaZampri
-                  ? 'font-bold text-[#A4A4A4]'
-                  : 'font-typewriter text-[#A4B05B]/80'
-              }`}
+              className={`px-3 pb-0.5 text-[9.5px] uppercase tracking-widest ${isFernandaZampri
+                ? 'font-bold text-[#A4A4A4]'
+                : 'font-typewriter text-[#A4B05B]/80'
+                }`}
             >
               {isFernandaZampri ? 'Apoio' : 'Arquivo'}
             </p>
@@ -613,60 +645,56 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onSelectSection(item.id);
                     onCloseMobile();
                   }}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[13px] font-medium text-left transition-all cursor-pointer focus:outline-none ${
-                    isActive
-                      ? isFernandaZampri
-                        ? 'bg-[#F5400A] text-white shadow-sm font-bold'
-                        : 'bg-[#C5F04A] text-[#1A2C12] shadow-sm font-semibold'
-                      : isFernandaZampri
-                        ? 'text-[#D4D4D8] hover:bg-white/10 hover:text-white'
-                        : 'text-[#CFD8C4] hover:bg-white/10 hover:text-white'
-                  }`}
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl text-[12.5px] font-medium text-left transition-all cursor-pointer focus:outline-none ${isActive
+                    ? isFernandaZampri
+                      ? 'bg-[#F5400A] text-white shadow-sm font-bold'
+                      : 'bg-[#C5F04A] text-[#1A2C12] shadow-sm font-semibold'
+                    : isFernandaZampri
+                      ? 'text-[#D4D4D8] hover:bg-white/10 hover:text-white'
+                      : 'text-[#CFD8C4] hover:bg-white/10 hover:text-white'
+                    }`}
                 >
                   <span className="flex items-center gap-2.5 min-w-0 text-left">
                     <span
-                      className={`shrink-0 ${
-                        isActive
-                          ? isFernandaZampri
-                            ? 'text-white'
-                            : 'text-[#1A2C12]'
-                          : isFernandaZampri
-                            ? 'text-[#F59B0A]'
-                            : 'text-[#A4B05B]'
-                      }`}
+                      className={`shrink-0 ${isActive
+                        ? isFernandaZampri
+                          ? 'text-white'
+                          : 'text-[#1A2C12]'
+                        : isFernandaZampri
+                          ? 'text-[#F59B0A]'
+                          : 'text-[#A4B05B]'
+                        }`}
                     >
                       {item.icon}
                     </span>
                     <span className={isFernandaZampri ? 'whitespace-nowrap' : 'truncate'}>
-                  {item.label}
-                </span>
+                      {item.label}
+                    </span>
                   </span>
                   {(item.badge || item.privateOnly) && (
                     <span className="inline-flex items-center gap-1 shrink-0">
                       {item.privateOnly && (
                         <Lock
-                          className={`w-3 h-3 ${
-                            isActive
-                              ? isFernandaZampri
-                                ? 'text-white/80'
-                                : 'text-[#1A2C12]/70'
-                              : isFernandaZampri
-                                ? 'text-[#F59B0A]'
-                                : 'text-[#A4B05B]'
-                          }`}
+                          className={`w-3 h-3 ${isActive
+                            ? isFernandaZampri
+                              ? 'text-white/80'
+                              : 'text-[#1A2C12]/70'
+                            : isFernandaZampri
+                              ? 'text-[#F59B0A]'
+                              : 'text-[#A4B05B]'
+                            }`}
                         />
                       )}
                       {item.badge && (
                         <span
-                          className={`text-[10.5px] px-2 py-0.5 rounded-full font-poppins ${
-                            isActive
-                              ? isFernandaZampri
-                                ? 'bg-black/25 text-white font-bold'
-                                : 'bg-[#1A2C12]/15 text-[#1A2C12] font-semibold'
-                              : isFernandaZampri
-                                ? 'bg-white/10 text-[#F59B0A]'
-                                : 'bg-white/10 text-[#C9D4BD]'
-                          }`}
+                          className={`text-[10.5px] px-2 py-0.5 rounded-full font-poppins ${isActive
+                            ? isFernandaZampri
+                              ? 'bg-black/25 text-white font-bold'
+                              : 'bg-[#1A2C12]/15 text-[#1A2C12] font-semibold'
+                            : isFernandaZampri
+                              ? 'bg-white/10 text-[#F59B0A]'
+                              : 'bg-white/10 text-[#C9D4BD]'
+                            }`}
                         >
                           {item.badge}
                         </span>
@@ -682,17 +710,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Footer / User controls */}
       <div
-        className={`p-3.5 border-t space-y-2 ${
-          isFernandaZampri
-            ? 'border-white/10 bg-black/40'
-            : 'border-dashed border-[#A4B05B]/30 bg-[#1D2E14]/55'
-        }`}
+        className={`p-3 border-t space-y-1.5 ${isFernandaZampri
+          ? 'border-white/10 bg-black/40'
+          : 'border-dashed border-[#A4B05B]/30 bg-[#1D2E14]/55'
+          }`}
       >
         <div className="px-1.5">
           <span
-            className={`text-[10px] uppercase tracking-wider ${
-              isFernandaZampri ? 'font-bold text-[#F59B0A]' : 'font-typewriter text-[#BCC97D]'
-            }`}
+            className={`text-[10px] uppercase tracking-wider ${isFernandaZampri ? 'font-bold text-[#F59B0A]' : 'font-typewriter text-[#BCC97D]'
+              }`}
           >
             {isAdmin
               ? 'Modo Direção (Admin)'
@@ -722,11 +748,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={onSignOut}
-            className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs text-[#E6EBD9] transition-colors cursor-pointer ${
-              isFernandaZampri
-                ? 'hover:bg-[#F5400A]/25 hover:text-[#F59B0A]'
-                : 'hover:bg-red-500/20 hover:text-red-200'
-            }`}
+            className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs text-[#E6EBD9] transition-colors cursor-pointer ${isFernandaZampri
+              ? 'hover:bg-[#F5400A]/25 hover:text-[#F59B0A]'
+              : 'hover:bg-red-500/20 hover:text-red-200'
+              }`}
           >
             <LogOut className="w-3.5 h-3.5" />
             Sair
@@ -738,7 +763,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      <div className="hidden lg:block fixed inset-y-0 left-0 z-30 w-64">
+      <div className="hidden lg:block fixed inset-y-0 left-0 z-30 w-[268px]">
         {sidebarContent}
       </div>
 

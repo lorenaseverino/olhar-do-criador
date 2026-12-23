@@ -13,6 +13,9 @@ import {
   Square,
   Pencil,
   Loader2,
+  ChevronDown,
+  ChevronUp,
+  FileText,
 } from 'lucide-react';
 import {
   parseClientNotes,
@@ -36,11 +39,27 @@ interface DocBlock {
   editorCue?: string;
 }
 
-const SECTION_HEADINGS = new Set([
+const BRIEFING_HEADINGS = new Set([
+  'teste',
+  'objetivo',
+  'linha editorial / quadro',
+  'linha editorial',
+  'direção criativa',
+  'direcao criativa',
+  'direção visual',
+  'direcao visual',
   'instruções especialista',
   'instrucoes especialista',
   'instruções editor',
   'instrucoes editor',
+  'justificativa',
+  'formato',
+  'referência',
+  'referencia',
+]);
+
+const SECTION_HEADINGS = new Set([
+  ...Array.from(BRIEFING_HEADINGS),
   'hooks do anúncio',
   'hooks do anuncio',
   'hooks para teste a/b',
@@ -319,12 +338,11 @@ function parseScriptToBlocks(rawText: string): DocBlock[] {
     if (
       (isHeading &&
         (/^(Reels|Carrossel|Anúncio)\s*\d*/i.test(plain) ||
-          /^\[R[x\d]+\s*(?:-\s*#?\d+)?\]/i.test(plain) ||
-          /^\[\s*\]\s*\+\s*lorena/i.test(plain) ||
           /^postado\s+sem$/i.test(plain))) ||
-      /^\[R[x\d]+\s*(?:-\s*#?\d+)?\]\s*\+\s*lorena/i.test(plain) ||
-      /^\[\s*\]\s*\+\s*lorena/i.test(plain) ||
-      /^R[x\d]+\s*-\s*#?\d+\s*\+\s*lorena/i.test(plain)
+      /^\[R[x\d]+\s*(?:-\s*#?\d+)?\]/i.test(plain) ||
+      /^\[[CY]\d+\s*(?:-\s*#?\d+)?\]/i.test(plain) ||
+      /^\[\s*\]\s*\+\s*\w+/i.test(plain) ||
+      /^R[x\d]+\s*-\s*#?\d+\s*\+/i.test(plain)
     ) {
       continue;
     }
@@ -423,6 +441,7 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
   const hasBeats = beatBlocks.length > 0;
 
   const [decupagemRole, setDecupagemRole] = useState<'ana' | 'editor'>('ana');
+  const [briefingOpen, setBriefingOpen] = useState(false);
   const [activeLineKey, setActiveLineKey] = useState<string | null>(null);
   const [draftText, setDraftText] = useState('');
   const [savingLine, setSavingLine] = useState<string | null>(null);
@@ -627,20 +646,94 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
     }
   };
 
+  const { briefingEntries, mainBlocks, briefingCommentCount } = useMemo(() => {
+    const entries: { title: string; items: DocBlock[] }[] = [];
+    const rest: DocBlock[] = [];
+    let inMain = false;
+    let currentEntry: { title: string; items: DocBlock[] } | null = null;
+
+    for (const block of blocks) {
+      if (!inMain) {
+        if (block.kind === 'section') {
+          const low = block.text.toLowerCase();
+          if (BRIEFING_HEADINGS.has(low)) {
+            currentEntry = { title: block.text, items: [] };
+            entries.push(currentEntry);
+            continue;
+          }
+          inMain = true;
+          rest.push(block);
+          continue;
+        }
+        if (block.kind === 'beat' || block.kind === 'alert') {
+          inMain = true;
+          rest.push(block);
+          continue;
+        }
+        if (currentEntry) {
+          currentEntry.items.push(block);
+          continue;
+        }
+        if (block.kind === 'line' && block.label) {
+          const lblLow = block.label.toLowerCase();
+          if (
+            lblLow.includes('linha') ||
+            lblLow === 'justificativa' ||
+            lblLow === 'formato' ||
+            lblLow === 'objetivo' ||
+            lblLow.includes('instruç') ||
+            lblLow.includes('referência') ||
+            lblLow.includes('inspiração')
+          ) {
+            entries.push({ title: block.label, items: [{ ...block, label: undefined }] });
+            continue;
+          }
+        }
+        inMain = true;
+        rest.push(block);
+      } else {
+        rest.push(block);
+      }
+    }
+
+    const nonEmptyEntries = entries.filter((e) => e.items.length > 0);
+    if (nonEmptyEntries.length === 0 || rest.length === 0) {
+      return {
+        briefingEntries: [] as { title: string; items: DocBlock[] }[],
+        mainBlocks: blocks,
+        briefingCommentCount: 0,
+      };
+    }
+
+    let commentCnt = 0;
+    for (const e of nonEmptyEntries) {
+      for (const it of e.items) {
+        if (it.lineKey && parsed.lineComments[it.lineKey]) commentCnt += 1;
+      }
+    }
+
+    return {
+      briefingEntries: nonEmptyEntries,
+      mainBlocks: rest,
+      briefingCommentCount: commentCnt,
+    };
+  }, [blocks, parsed.lineComments]);
+
+  const blocksToRender = isEditingBody ? blocks : mainBlocks;
+
   return (
     <div
-      className={`space-y-1.5 ${compact ? 'text-[12.5px]' : 'text-[13.5px] sm:text-[14px]'}`}
+      className={`space-y-2 ${compact ? 'text-[13.5px]' : 'text-[14.5px] sm:text-[15px]'}`}
       onPointerDown={(e) => {
         if (enableLineComments) e.stopPropagation();
       }}
     >
       {(hasBeats || (canEditBody && onSaveBodyText)) && (
         <div
-          className={`sticky -top-4 sm:-top-5 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 px-4 sm:px-5 py-2.5 mb-3 border-b flex flex-wrap items-center justify-between gap-2 ${
-            isEditingBody
-              ? 'bg-[#FFF9E6] border-[#DFC77B]'
-              : 'bg-[#F7F4EA] border-[#DFD7C4]'
-          }`}
+          className={`px-3.5 py-2 mb-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${isEditingBody
+            ? 'bg-[#FFF9E6] border-[#DFC77B]'
+            : 'bg-[#F7F4EA] border-[#E4DEC9]'
+            }`}
         >
           {hasBeats ? (
             <div className="inline-flex items-center p-0.5 rounded-lg bg-[#E9E4D4] border border-[#D8D0BC]">
@@ -650,16 +743,14 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
                   e.stopPropagation();
                   setDecupagemRole('ana');
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11.5px] font-semibold transition-all cursor-pointer ${
-                  decupagemRole === 'ana'
-                    ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
-                    : 'text-[#4B5842] hover:text-[#1E2817]'
-                }`}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11.5px] font-semibold transition-all cursor-pointer ${decupagemRole === 'ana'
+                  ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
+                  : 'text-[#4B5842] hover:text-[#1E2817]'
+                  }`}
               >
                 <Video
-                  className={`w-3.5 h-3.5 ${
-                    decupagemRole === 'ana' ? 'text-[#C5F04A]' : 'text-[#5A6B4F]'
-                  }`}
+                  className={`w-3.5 h-3.5 ${decupagemRole === 'ana' ? 'text-[#C5F04A]' : 'text-[#5A6B4F]'
+                    }`}
                 />
                 Visão Ana · Gravação
               </button>
@@ -669,16 +760,14 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
                   e.stopPropagation();
                   setDecupagemRole('editor');
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11.5px] font-semibold transition-all cursor-pointer ${
-                  decupagemRole === 'editor'
-                    ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
-                    : 'text-[#4B5842] hover:text-[#1E2817]'
-                }`}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11.5px] font-semibold transition-all cursor-pointer ${decupagemRole === 'editor'
+                  ? 'bg-[#263D1A] text-[#FAF6EC] shadow-xs'
+                  : 'text-[#4B5842] hover:text-[#1E2817]'
+                  }`}
               >
                 <Scissors
-                  className={`w-3.5 h-3.5 ${
-                    decupagemRole === 'editor' ? 'text-[#C5F04A]' : 'text-[#5A6B4F]'
-                  }`}
+                  className={`w-3.5 h-3.5 ${decupagemRole === 'editor' ? 'text-[#C5F04A]' : 'text-[#5A6B4F]'
+                    }`}
                 />
                 Visão Editor · Edição
               </button>
@@ -692,11 +781,10 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
           <div className="flex items-center gap-2 flex-wrap">
             {hasBeats && !isEditingBody && (
               <span
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-typewriter text-[10.5px] font-bold ${
-                  activeRoleBeats.length > 0 && completedCount === activeRoleBeats.length
-                    ? 'bg-[#263D1A] text-[#C5F04A]'
-                    : 'bg-[#E9EED8] text-[#263D1A]'
-                }`}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-typewriter text-[10.5px] font-bold ${activeRoleBeats.length > 0 && completedCount === activeRoleBeats.length
+                  ? 'bg-[#263D1A] text-[#C5F04A]'
+                  : 'bg-[#E9EED8] text-[#263D1A]'
+                  }`}
               >
                 <CheckSquare className="w-3 h-3" />
                 {completedCount}/{activeRoleBeats.length}{' '}
@@ -788,7 +876,87 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
         </div>
       )}
 
-      {blocks.map((block, idx) => {
+      {!isEditingBody && briefingEntries.length > 0 && (
+        <div className="mb-3 rounded-xl border border-[#DCE4CA] bg-[#F7F9F1] overflow-hidden">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setBriefingOpen((prev) => !prev);
+            }}
+            className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#EFF4E4] transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-2 min-w-0 flex-wrap">
+              <FileText className="w-3.5 h-3.5 text-[#4A6D38] shrink-0" />
+              <span className="font-typewriter text-[10.5px] font-bold uppercase tracking-wider text-[#263D1A]">
+                Briefing e direção
+              </span>
+              <span className="text-[11px] text-[#5D6B51] truncate">
+                {briefingEntries.map((e) => e.title).join(' · ')}
+              </span>
+              {briefingCommentCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold shrink-0">
+                  {briefingCommentCount} {briefingCommentCount === 1 ? 'comentário' : 'comentários'}
+                </span>
+              )}
+            </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#355A24] shrink-0">
+              {briefingOpen ? (
+                <>
+                  Ocultar
+                  <ChevronUp className="w-3.5 h-3.5" />
+                </>
+              ) : (
+                <>
+                  Ver briefing
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </>
+              )}
+            </span>
+          </button>
+
+          {briefingOpen && (
+            <div className="px-3.5 pb-3.5 pt-2 border-t border-dashed border-[#D3DEC0] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {briefingEntries.map((entry, eIdx) => {
+                const isWide =
+                  entry.title.toLowerCase().includes('editor') ||
+                  entry.title.toLowerCase().includes('direção') ||
+                  entry.title.toLowerCase().includes('direcao') ||
+                  entry.items.reduce((acc, it) => acc + it.text.length, 0) > 160;
+                return (
+                  <div
+                    key={`${entry.title}-${eIdx}`}
+                    className={`rounded-lg bg-white/90 border border-[#E2E8D4] px-3 py-2 space-y-1 ${isWide ? 'sm:col-span-2' : ''
+                      }`}
+                  >
+                    <span className="block font-typewriter text-[9.5px] font-bold uppercase tracking-wider text-[#4A6D38]">
+                      {entry.title}
+                    </span>
+                    <div className="space-y-1 text-[12.5px] text-[#2B3723] leading-relaxed">
+                      {entry.items.map((it, iIdx) => {
+                        const lk = it.lineKey;
+                        const existing = lk ? parsed.lineComments[lk] : undefined;
+                        return (
+                          <div key={lk || iIdx} className="space-y-1">
+                            <p>{renderInlineDocText(it.text)}</p>
+                            {existing && (
+                              <p className="text-[11px] text-[#594100] bg-[#FFFDF3] border border-[#E6D189] rounded px-2 py-1">
+                                <strong>Comentário:</strong> {existing.comment}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {blocksToRender.map((block, idx) => {
         if (block.kind === 'beat') {
           const lineKey = block.lineKey!;
           const beatNum = block.beatNumber!;
@@ -861,22 +1029,20 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
           return (
             <div
               key={lineKey}
-              className={`group rounded-xl border transition-colors ${
-                existingComment || isEditing
-                  ? 'bg-[#FFFDF3] border-[#E6D189]'
-                  : isChecked
-                    ? 'bg-[#F3F8E9] border-[#C9DBA4]'
-                    : 'bg-[#FCFBF7] border-[#E6DFCE] hover:border-[#C9D2B5]'
-              } px-3 py-2.5`}
+              className={`group rounded-xl border transition-colors ${existingComment || isEditing
+                ? 'bg-[#FFFDF3] border-[#E6D189]'
+                : isChecked
+                  ? 'bg-[#F3F8E9] border-[#C9DBA4]'
+                  : 'bg-[#FCFBF7] border-[#E6DFCE] hover:border-[#C9D2B5]'
+                } px-3 py-2.5`}
             >
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-start">
                 {/* Left column: exact script speech */}
                 <div className="sm:col-span-6 min-w-0">
                   <div className="flex items-start justify-between gap-2">
                     <div
-                      className={`flex-1 min-w-0 leading-relaxed text-[#1E2817] ${
-                        enableLineComments ? 'cursor-pointer' : ''
-                      }`}
+                      className={`flex-1 min-w-0 leading-relaxed text-[#1E2817] ${enableLineComments ? 'cursor-pointer' : ''
+                        }`}
                       onClick={() => {
                         if (enableLineComments && !isEditing) openLineComment(lineKey);
                       }}
@@ -897,13 +1063,12 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
                         title={
                           existingComment ? 'Editar comentário nesta fala' : 'Comentar nesta fala'
                         }
-                        className={`shrink-0 inline-flex items-center gap-1 px-1.5 py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
-                          existingComment
-                            ? 'bg-[#F7E39E] text-[#5C4200]'
-                            : isEditing
-                              ? 'bg-[#263D1A] text-white'
-                              : 'text-[#6A765F] sm:opacity-35 sm:group-hover:opacity-100 hover:bg-[#E7EBD5] hover:text-[#263D1A]'
-                        }`}
+                        className={`shrink-0 inline-flex items-center gap-1 px-1.5 py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${existingComment
+                          ? 'bg-[#F7E39E] text-[#5C4200]'
+                          : isEditing
+                            ? 'bg-[#263D1A] text-white'
+                            : 'text-[#6A765F] sm:opacity-35 sm:group-hover:opacity-100 hover:bg-[#E7EBD5] hover:text-[#263D1A]'
+                          }`}
                       >
                         {existingComment ? (
                           <MessageSquare className="w-3 h-3" />
@@ -927,11 +1092,10 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
                       className="w-full text-left flex items-start gap-2 group/chk cursor-pointer"
                     >
                       <span
-                        className={`mt-0.5 shrink-0 transition-colors ${
-                          isChecked
-                            ? 'text-[#263D1A]'
-                            : 'text-[#8B987C] group-hover/chk:text-[#263D1A]'
-                        }`}
+                        className={`mt-0.5 shrink-0 transition-colors ${isChecked
+                          ? 'text-[#263D1A]'
+                          : 'text-[#8B987C] group-hover/chk:text-[#263D1A]'
+                          }`}
                       >
                         {isChecked ? (
                           <CheckSquare className="w-4 h-4 fill-[#C8DF8A]" />
@@ -941,9 +1105,8 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
                       </span>
                       <span className="text-[12.5px] leading-relaxed">
                         <span
-                          className={`font-typewriter text-[9.5px] uppercase tracking-wider font-bold block mb-0.5 ${
-                            isChecked ? 'text-[#263D1A]' : 'text-[#6E8646]'
-                          }`}
+                          className={`font-typewriter text-[9.5px] uppercase tracking-wider font-bold block mb-0.5 ${isChecked ? 'text-[#263D1A]' : 'text-[#6E8646]'
+                            }`}
                         >
                           {decupagemRole === 'ana'
                             ? isChecked
@@ -954,11 +1117,10 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
                               : 'Edição'}
                         </span>
                         <span
-                          className={`transition-all ${
-                            isChecked
-                              ? 'line-through text-[#68785B]'
-                              : 'text-[#39492F]'
-                          }`}
+                          className={`transition-all ${isChecked
+                            ? 'line-through text-[#68785B]'
+                            : 'text-[#39492F]'
+                            }`}
                         >
                           {renderInlineDocText(activeCue)}
                         </span>
@@ -1083,6 +1245,10 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
         const existingComment = parsed.lineComments[lineKey];
         const isEditing = activeLineKey === lineKey;
         const isSavingThis = savingLine === lineKey;
+        const isYellowPrintLine =
+          !existingComment &&
+          !isEditing &&
+          block.text.toLowerCase().includes('grifar em amarelo');
 
         if (
           !isEditingBody &&
@@ -1195,19 +1361,19 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
         return (
           <div
             key={lineKey}
-            className={`group rounded-xl transition-colors ${
-              existingComment || isEditing
-                ? 'bg-[#FFFDF3] border border-[#E6D189] px-3 py-2'
+            className={`group rounded-xl transition-colors ${existingComment || isEditing
+              ? 'bg-[#FFFDF3] border border-[#E6D189] px-3 py-2'
+              : isYellowPrintLine
+                ? 'bg-[#FEF08A]/75 border border-[#EAB308]/45 border-l-4 border-l-[#D97706] px-3 py-2'
                 : enableLineComments
                   ? 'hover:bg-[#F5F2E8] px-2.5 py-1.5 border border-transparent'
                   : 'px-1 py-1'
-            }`}
+              }`}
           >
             <div className="flex items-start justify-between gap-2">
               <div
-                className={`flex-1 min-w-0 leading-relaxed text-[#222B1C] ${
-                  enableLineComments ? 'cursor-pointer' : ''
-                }`}
+                className={`flex-1 min-w-0 leading-relaxed text-[#222B1C] ${enableLineComments ? 'cursor-pointer' : ''
+                  }`}
                 onClick={() => {
                   if (enableLineComments && !isEditing) openLineComment(lineKey);
                 }}
@@ -1232,13 +1398,12 @@ export const FormattedScriptDoc: React.FC<FormattedScriptDocProps> = ({
                     }
                   }}
                   title={existingComment ? 'Editar comentário nesta linha' : 'Comentar nesta linha'}
-                  className={`shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer ${
-                    existingComment
-                      ? 'bg-[#F7E39E] text-[#5C4200]'
-                      : isEditing
-                        ? 'bg-[#263D1A] text-white'
-                        : 'text-[#6A765F] bg-[#EFEADD]/70 sm:bg-transparent sm:opacity-35 sm:group-hover:opacity-100 hover:bg-[#E7EBD5] hover:text-[#263D1A]'
-                  }`}
+                  className={`shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer ${existingComment
+                    ? 'bg-[#F7E39E] text-[#5C4200]'
+                    : isEditing
+                      ? 'bg-[#263D1A] text-white'
+                      : 'text-[#6A765F] bg-[#EFEADD]/70 sm:bg-transparent sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 hover:bg-[#E7EBD5] hover:text-[#263D1A]'
+                    }`}
                 >
                   {existingComment ? (
                     <>

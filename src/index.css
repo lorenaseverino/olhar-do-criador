@@ -20,18 +20,21 @@ body {
   width: 100%;
 }
 
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* Standardized, dreamy blurred green impressionist painting backdrop across the entire site */
 body {
   font-family: 'DM Sans', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--ink);
   background-color: #2f4521;
   background-image:
-    linear-gradient(
-      180deg,
+    linear-gradient(180deg,
       rgba(38, 61, 26, 0.34) 0%,
       rgba(45, 70, 31, 0.26) 45%,
-      rgba(26, 44, 18, 0.42) 100%
-    ),
+      rgba(26, 44, 18, 0.42) 100%),
     url('./assets/textures/meadow-green-blur.jpg');
   background-size: cover;
   background-position: center;
@@ -59,6 +62,7 @@ body {
 .lace-card {
   position: relative;
   border: 22px solid transparent;
+  background-color: transparent;
   border-image-source: url('./assets/textures/doily-frame.png');
   border-image-slice: 76 66 76 66 fill;
   border-image-width: 38px 34px 38px 34px;
@@ -69,11 +73,31 @@ body {
 .lace-card-sm {
   position: relative;
   border: 18px solid transparent;
+  background-color: transparent;
   border-image-source: url('./assets/textures/doily-frame.png');
   border-image-slice: 76 66 76 66 fill;
   border-image-width: 32px 28px 32px 28px;
   border-image-repeat: round;
   filter: drop-shadow(0 8px 18px rgba(16, 28, 10, 0.24));
+}
+
+@media (max-width: 768px) {
+
+  body,
+  .bg-meadow-canvas,
+  html[data-theme='zampri'] body {
+    background-attachment: scroll;
+  }
+
+  .lace-card {
+    border-image-width: 30px 26px 30px 26px;
+    border-width: 18px;
+  }
+
+  .lace-card-sm {
+    border-image-width: 26px 22px 26px 22px;
+    border-width: 15px;
+  }
 }
 
 /* Photographed square raw-linen hand-stitched patch frame (for Checklist & Notas) */
@@ -106,12 +130,10 @@ body {
 .bg-meadow-canvas {
   background-color: #2f4521;
   background-image:
-    linear-gradient(
-      180deg,
+    linear-gradient(180deg,
       rgba(38, 61, 26, 0.28) 0%,
       rgba(38, 61, 26, 0.22) 50%,
-      rgba(22, 37, 15, 0.42) 100%
-    ),
+      rgba(22, 37, 15, 0.42) 100%),
     url('./assets/textures/meadow-green-blur.jpg');
   background-size: cover;
   background-position: center;
@@ -122,13 +144,16 @@ body {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   background: rgba(164, 176, 91, 0.35);
   border-radius: 999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(197, 240, 74, 0.65);
 }
@@ -144,12 +169,10 @@ html[data-theme='zampri'] body {
   color: #18181b;
   background-color: #e8550c;
   background-image:
-    linear-gradient(
-      145deg,
+    linear-gradient(145deg,
       rgba(245, 155, 10, 0.22) 0%,
       rgba(245, 64, 10, 0.16) 45%,
-      rgba(0, 1, 20, 0.28) 100%
-    ),
+      rgba(0, 1, 20, 0.28) 100%),
     url('./assets/zampri/zampri-bg-orange.jpg');
   background-size: cover;
   background-position: center;
@@ -174,12 +197,10 @@ html[data-theme='zampri'] body {
 .zampri-hero-banner {
   background-color: #000114;
   background-image:
-    linear-gradient(
-      115deg,
+    linear-gradient(115deg,
       rgba(0, 1, 20, 0.90) 0%,
       rgba(0, 1, 20, 0.72) 55%,
-      rgba(245, 64, 10, 0.18) 100%
-    ),
+      rgba(245, 64, 10, 0.18) 100%),
     url('./assets/zampri/zampri-banner-waves.jpg');
   background-size: cover;
   background-position: center;
@@ -189,28 +210,34 @@ html[data-theme='zampri'] body {
 [data-theme='zampri'] .bg-\[\#263D1A\] {
   background-color: #000114 !important;
 }
+
 [data-theme='zampri'] .hover\:bg-\[\#1D3014\]:hover,
 [data-theme='zampri'] .bg-\[\#1D3014\] {
   background-color: #161830 !important;
 }
+
 [data-theme='zampri'] .bg-\[\#C5F04A\] {
   background-color: #f5400a !important;
   color: #ffffff !important;
 }
+
 [data-theme='zampri'] .bg-\[\#9E1F24\],
 [data-theme='zampri'] .bg-\[\#C82829\],
 [data-theme='zampri'] .bg-\[\#E53935\] {
   background-color: #f5400a !important;
   color: #ffffff !important;
 }
+
 [data-theme='zampri'] .bg-\[\#F9E3E4\],
 [data-theme='zampri'] .bg-\[\#FDECEC\] {
   background-color: #fff4e8 !important;
 }
+
 [data-theme='zampri'] .text-\[\#9E1F24\],
 [data-theme='zampri'] .text-\[\#8B181D\] {
   color: #d64505 !important;
 }
+
 [data-theme='zampri'] .bg-\[\#FAF6EC\],
 [data-theme='zampri'] .bg-\[\#FAF6EC\]\/90,
 [data-theme='zampri'] .bg-\[\#FAF6EC\]\/95,
@@ -219,6 +246,7 @@ html[data-theme='zampri'] body {
 [data-theme='zampri'] .bg-\[\#F8F5EB\] {
   background-color: #ffffff !important;
 }
+
 [data-theme='zampri'] .bg-\[\#ECE5D4\],
 [data-theme='zampri'] .bg-\[\#EFEAD9\],
 [data-theme='zampri'] .bg-\[\#EAECE2\],
@@ -226,20 +254,24 @@ html[data-theme='zampri'] body {
 [data-theme='zampri'] .bg-\[\#EEF4DC\] {
   background-color: #fff6ed !important;
 }
+
 [data-theme='zampri'] .text-\[\#263D1A\],
 [data-theme='zampri'] .text-\[\#1E2817\],
 [data-theme='zampri'] .text-\[\#1D3014\],
 [data-theme='zampri'] .text-\[\#1A2C12\] {
   color: #000114 !important;
 }
+
 [data-theme='zampri'] .text-\[\#4A6D38\],
 [data-theme='zampri'] .text-\[\#799349\],
 [data-theme='zampri'] .text-\[\#A4B05B\] {
   color: #f5400a !important;
 }
+
 [data-theme='zampri'] .text-\[\#C5F04A\] {
   color: #f59b0a !important;
 }
+
 [data-theme='zampri'] .text-\[\#55614A\],
 [data-theme='zampri'] .text-\[\#4E5A45\],
 [data-theme='zampri'] .text-\[\#6A765F\],
@@ -250,6 +282,7 @@ html[data-theme='zampri'] body {
 [data-theme='zampri'] .text-\[\#3F4A36\] {
   color: #52525b !important;
 }
+
 [data-theme='zampri'] .border-\[\#D4CBB6\],
 [data-theme='zampri'] .border-\[\#D5CBB5\],
 [data-theme='zampri'] .border-\[\#D8CEB9\],
@@ -259,21 +292,26 @@ html[data-theme='zampri'] body {
 [data-theme='zampri'] .border-\[\#D4D9C8\] {
   border-color: #ece6df !important;
 }
+
 [data-theme='zampri'] .border-\[\#4A6D38\],
 [data-theme='zampri'] .focus\:border-\[\#4A6D38\]:focus {
   border-color: #f5400a !important;
 }
+
 [data-theme='zampri'] .border-\[\#263D1A\] {
   border-color: #000114 !important;
 }
+
 [data-theme='zampri'] .stitched-inner {
   border: 1px solid #f0e4d7;
   background-color: #fffaf5;
 }
+
 [data-theme='zampri']::-webkit-scrollbar-thumb,
 html[data-theme='zampri'] ::-webkit-scrollbar-thumb {
   background: rgba(0, 1, 20, 0.35);
 }
+
 [data-theme='zampri']::-webkit-scrollbar-thumb:hover,
 html[data-theme='zampri'] ::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 1, 20, 0.65);
@@ -312,15 +350,15 @@ html[data-theme='zampri'] ::-webkit-scrollbar-thumb:hover {
   box-shadow: 0 14px 36px rgba(0, 1, 20, 0.16);
 }
 
-[data-theme='zampri'] .stitched-patch-card > div {
+[data-theme='zampri'] .stitched-patch-card>div {
   border: none;
   background: transparent;
   box-shadow: none;
 }
 
 /* Hide botanical wax seal in Zampri workspaces */
-[data-theme='zampri'] .lace-card > .absolute.-top-9,
-[data-theme='zampri'] .lace-card-sm > .absolute.-top-9 {
+[data-theme='zampri'] .lace-card>.absolute.-top-9,
+[data-theme='zampri'] .lace-card-sm>.absolute.-top-9 {
   display: none;
 }
 
@@ -339,12 +377,10 @@ html[data-theme='zampri'] ::-webkit-scrollbar-thumb:hover {
 .bg-zampri-auth {
   background-color: #e8550c;
   background-image:
-    linear-gradient(
-      140deg,
+    linear-gradient(140deg,
       rgba(245, 155, 10, 0.18) 0%,
       rgba(245, 64, 10, 0.15) 48%,
-      rgba(0, 1, 20, 0.42) 100%
-    ),
+      rgba(0, 1, 20, 0.42) 100%),
     url('./assets/zampri/zampri-bg-orange.jpg');
   background-size: cover;
   background-position: center;

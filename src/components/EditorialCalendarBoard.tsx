@@ -51,6 +51,28 @@ const MONTH_NAMES_PT = [
 const WEEKDAYS_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const WEEKDAYS_SINGLE = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
+const DIANDRA_WEEKDAY_FORMATS: Record<
+  number,
+  Array<{ profile: 'segueadi' | 'daily' | 'collab'; label: string }>
+> = {
+  0: [{ profile: 'daily', label: 'Carrossel de Visão de Mundo' }],
+  1: [
+    { profile: 'segueadi', label: 'Diva na Cadeira' },
+    { profile: 'daily', label: 'Substack' },
+  ],
+  2: [{ profile: 'collab', label: 'Pauta Quente (Collab)' }],
+  3: [
+    { profile: 'segueadi', label: 'Carrossel Técnico' },
+    { profile: 'daily', label: 'Substack' },
+  ],
+  4: [
+    { profile: 'segueadi', label: 'Segredinhos Sujos' },
+    { profile: 'daily', label: 'Formato Elástico (Teste Livre)' },
+  ],
+  5: [{ profile: 'daily', label: 'Mapa Mental (Analisando Marcas)' }],
+  6: [{ profile: 'daily', label: 'Substack' }],
+};
+
 const PROFILE_META: Record<
   CalendarProfile,
   {
@@ -72,7 +94,7 @@ const PROFILE_META: Record<
     barClass: 'bg-[#9E1F24]',
     dotStyle: { backgroundColor: '#9E1F24' },
     filterActiveClass: 'bg-[#9E1F24] text-white border-[#9E1F24]',
-    rhythmHint: '3 a 4 posts/sem (Diva na Cadeira, Segredinhos Sujos, Carrossel Cross-YT, Pautas Quentes)',
+    rhythmHint: 'Seg: Diva na Cadeira · Ter: Pauta Quente (Collab) · Qua: Carrossel Técnico · Qui: Segredinhos Sujos',
   },
   daily: {
     label: '@segueadi.daily',
@@ -82,7 +104,7 @@ const PROFILE_META: Record<
     barClass: 'bg-[#E0A300]',
     dotStyle: { backgroundColor: '#E0A300' },
     filterActiveClass: 'bg-[#D99B00] text-white border-[#D99B00]',
-    rhythmHint: '1 post/dia (3x Substack, Mapa Mental, Visão de Mundo, Collab e Elástico · bastidores de mentoria como extra sob demanda)',
+    rhythmHint: 'Seg/Qua/Sáb: Substack · Ter: Pauta Quente (Collab) · Qui: Formato Elástico · Sex: Mapa Mental · Dom: Visão de Mundo',
   },
   collab: {
     label: 'Collab (@segueadi + Daily)',
@@ -820,18 +842,58 @@ export const EditorialCalendarBoard: React.FC<EditorialCalendarBoardProps> = ({
       )}
 
       {/* Visual Monthly Grid */}
-      <div className="rounded-2xl stitched-inner p-3 sm:p-4 space-y-2">
-        <div className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center">
-          {WEEKDAYS_SHORT.map((wd, idx) => (
-            <div key={wd} className="py-1">
-              <span className="hidden sm:inline font-typewriter text-[10px] uppercase tracking-wider font-bold text-[#6B7661]">
-                {wd}
-              </span>
-              <span className="sm:hidden font-typewriter text-[10px] font-bold text-[#6B7661]">
-                {WEEKDAYS_SINGLE[idx]}
-              </span>
-            </div>
-          ))}
+      <div className="rounded-2xl stitched-inner p-3 sm:p-4 space-y-2.5">
+        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+          {WEEKDAYS_SHORT.map((wd, idx) => {
+            const isDiandra =
+              client.slug === 'diandra-santos' ||
+              (client.handle || '').toLowerCase().includes('segueadi');
+            const fixedFormats = isDiandra
+              ? (DIANDRA_WEEKDAY_FORMATS[idx] || []).filter((f) => {
+                  if (profileFilter === 'all') return true;
+                  if (profileFilter === 'segueadi') return f.profile === 'segueadi' || f.profile === 'collab';
+                  if (profileFilter === 'daily') return f.profile === 'daily' || f.profile === 'collab';
+                  if (profileFilter === 'collab') return f.profile === 'collab';
+                  return false;
+                })
+              : [];
+
+            return (
+              <div
+                key={wd}
+                className="rounded-xl bg-[#EAF4E2] border border-[#BED8A8] px-1.5 py-2 sm:px-2 sm:py-2.5 flex flex-col justify-start gap-1.5 min-h-[44px] sm:min-h-[86px]"
+              >
+                <div className="text-center border-b border-[#CBE1B8] pb-1">
+                  <span className="hidden sm:inline font-typewriter text-[11px] uppercase tracking-wider font-extrabold text-[#1E4B15]">
+                    {wd}
+                  </span>
+                  <span className="sm:hidden font-typewriter text-[10px] font-extrabold text-[#1E4B15]">
+                    {WEEKDAYS_SINGLE[idx]}
+                  </span>
+                </div>
+
+                {fixedFormats.length > 0 && (
+                  <div className="hidden sm:flex flex-col gap-1.5">
+                    {fixedFormats.map((fmt) => (
+                      <div
+                        key={`${idx}-${fmt.profile}-${fmt.label}`}
+                        className="flex items-start gap-1.5 text-left"
+                        title={`${PROFILE_META[fmt.profile].label} · ${fmt.label}`}
+                      >
+                        <span
+                          className="w-2.5 h-2.5 rounded-full shrink-0 mt-0.5 ring-1 ring-black/15"
+                          style={PROFILE_META[fmt.profile].dotStyle}
+                        />
+                        <span className="text-[12px] lg:text-[13px] font-bold leading-[1.2] text-[#1B5E14] break-words">
+                          {fmt.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         <div className="grid grid-cols-7 gap-1 sm:gap-1.5">

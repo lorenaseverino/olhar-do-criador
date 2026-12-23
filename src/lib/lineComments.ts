@@ -102,20 +102,38 @@ export function serializeClientNotes(
   return lines.join('\n');
 }
 
-export function stripCheckedMetaFromNotes(raw?: string | null): string {
+export function stripCheckedMetaFromNotes(
+  raw?: string | null,
+  preserveWhitespace = false
+): string {
   if (!raw) return '';
-  return raw
+  const filtered = raw
     .split('\n')
-    .filter((line) => !CHECKED_BEATS_REGEX.test(line.trim()))
-    .join('\n')
-    .trim();
+    .filter((line) => !CHECKED_BEATS_REGEX.test(line.trim()));
+
+  if (preserveWhitespace) {
+    // Only strip trailing blank separator lines that preceded a removed [CHECKED:...] line
+    const hadChecked = raw.split('\n').some((line) => CHECKED_BEATS_REGEX.test(line.trim()));
+    if (hadChecked && filtered.length > 0 && filtered[filtered.length - 1] === '') {
+      filtered.pop();
+    }
+    return filtered.join('\n');
+  }
+
+  return filtered.join('\n').trim();
 }
 
-export function mergeVisibleNotesWithChecked(visibleText: string, originalRaw?: string | null): string {
+export function mergeVisibleNotesWithChecked(
+  visibleText: string,
+  originalRaw?: string | null,
+  preserveWhitespace = false
+): string {
   const { checkedBeats } = parseClientNotes(originalRaw);
-  const cleanVisible = stripCheckedMetaFromNotes(visibleText);
+  const cleanVisible = stripCheckedMetaFromNotes(visibleText, preserveWhitespace);
   if (checkedBeats.length === 0) return cleanVisible;
-  return cleanVisible ? `${cleanVisible}\n\n[CHECKED:${checkedBeats.join(',')}]` : `[CHECKED:${checkedBeats.join(',')}]`;
+  return cleanVisible
+    ? `${cleanVisible}\n\n[CHECKED:${checkedBeats.join(',')}]`
+    : `[CHECKED:${checkedBeats.join(',')}]`;
 }
 
 export function countLineComments(raw?: string | null): number {

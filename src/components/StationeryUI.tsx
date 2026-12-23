@@ -155,11 +155,7 @@ export function parseMilestonesFromNote(note: string): {
         const left = clean.slice(0, sepIdx).trim();
         const right = clean.slice(sepIdx + 1).trim();
         const dayMatch = left.match(/^(\d{1,2})\/12/);
-        const dayNum = dayMatch
-          ? Number(dayMatch[1])
-          : left.toLowerCase().includes('embarque')
-            ? 23
-            : undefined;
+        const dayNum = dayMatch ? Number(dayMatch[1]) : undefined;
         milestones.push({
           dateLabel: left,
           dayNum,
@@ -188,8 +184,31 @@ export interface CalendarHighlightRange {
   title: string;
 }
 
+export interface CalendarScriptDeadline {
+  dayNum?: number;
+  dateLabel: string;
+  code: string;
+  symbol: MilestoneItem['symbol'];
+}
+
+export interface CalendarTeamScheduleEntry {
+  dayNum?: number;
+  dateLabel: string;
+  label: string;
+  symbol: MilestoneItem['symbol'];
+}
+
+export interface CalendarTeamGroup {
+  label: string;
+  daysText: string;
+  symbol: MilestoneItem['symbol'];
+}
+
 interface BrandCalendarProps {
   milestones: MilestoneItem[];
+  scriptDeadlines?: CalendarScriptDeadline[];
+  teamSchedule?: CalendarTeamScheduleEntry[];
+  teamGroups?: CalendarTeamGroup[];
   highlightRange?: CalendarHighlightRange;
   sectionTitle?: string;
   legendLabel?: string;
@@ -199,6 +218,9 @@ interface BrandCalendarProps {
 /** Editorial December 2026 calendar + milestone cards marked with Lorena's official brand symbols */
 export const BrandCalendar: React.FC<BrandCalendarProps> = ({
   milestones,
+  scriptDeadlines,
+  teamSchedule,
+  teamGroups,
   highlightRange,
   sectionTitle = 'Próximos marcos combinados',
   legendLabel = 'Marcos combinados',
@@ -212,6 +234,16 @@ export const BrandCalendar: React.FC<BrandCalendarProps> = ({
   const markedByDay = new Map<number, MilestoneItem>();
   milestones.forEach((m) => {
     if (m.dayNum) markedByDay.set(m.dayNum, m);
+  });
+
+  const scriptByDay = new Map<number, CalendarScriptDeadline>();
+  (scriptDeadlines || []).forEach((item) => {
+    if (item.dayNum) scriptByDay.set(item.dayNum, item);
+  });
+
+  const teamByDay = new Map<number, CalendarTeamScheduleEntry>();
+  (teamSchedule || []).forEach((item) => {
+    if (item.dayNum) teamByDay.set(item.dayNum, item);
   });
 
   const cells: (number | null)[] = [
@@ -243,49 +275,118 @@ export const BrandCalendar: React.FC<BrandCalendarProps> = ({
 
         <div className="grid grid-cols-7 gap-1">
           {cells.map((day, idx) => {
-            if (!day) return <div key={idx} className="h-8" />;
+            if (!day) return <div key={idx} className="h-12" />;
             const mark = markedByDay.get(day);
+            const scriptMark = scriptByDay.get(day);
+            const teamMark = teamByDay.get(day);
             const isHighlightedDay =
               highlightRange !== undefined &&
               day >= highlightRange.startDay &&
               day <= highlightRange.endDay;
 
+            const tooltipParts: string[] = [];
+            if (mark) tooltipParts.push(`${mark.dateLabel} · ${mark.title}`);
+            if (scriptMark) tooltipParts.push(`Reels série ${scriptMark.code} (${scriptMark.dateLabel})`);
+            if (teamMark) tooltipParts.push(`${teamMark.label} (${teamMark.dateLabel})`);
+            if (tooltipParts.length === 0 && isHighlightedDay) tooltipParts.push(highlightRange.title);
+
             return (
               <div
                 key={idx}
-                title={
-                  mark
-                    ? `${mark.dateLabel} · ${mark.title}`
-                    : isHighlightedDay
-                      ? highlightRange.title
-                      : undefined
-                }
-                className={`h-9 rounded-lg flex flex-col items-center justify-center relative text-[11px] transition-all ${
+                title={tooltipParts.length > 0 ? tooltipParts.join(' · ') : undefined}
+                className={`h-12 rounded-lg flex flex-col items-center justify-center relative text-[11px] transition-all px-0.5 ${
                   mark
                     ? 'bg-[#263D1A] text-[#FAF6EC] font-semibold shadow-xs ring-1 ring-[#A4B05B]'
-                    : isHighlightedDay
-                      ? 'bg-[#DCE3C2] text-[#263D1A] font-medium'
-                      : 'text-[#4F5A45]'
+                    : scriptMark
+                      ? 'bg-[#FBF7EB] text-[#1E2817] font-semibold border border-[#8EA34B] shadow-xs'
+                      : teamMark && isHighlightedDay
+                        ? 'bg-[#E2E8CA] text-[#263D1A] font-medium border border-[#B5C484]'
+                        : teamMark
+                          ? 'bg-[#F5EFE0] text-[#263D1A] font-medium border border-[#D8CEB6]'
+                          : isHighlightedDay
+                            ? 'bg-[#DCE3C2] text-[#263D1A] font-medium'
+                            : 'text-[#4F5A45]'
                 }`}
               >
-                <span className={mark ? 'leading-none text-[10px]' : ''}>{day}</span>
-                {mark && (
-                  <img
-                    src={SYMBOL_SRC[mark.symbol].src}
-                    alt={SYMBOL_SRC[mark.symbol].alt}
-                    className="w-3.5 h-3.5 object-contain brightness-0 invert opacity-95 mt-0.5"
-                  />
+                {mark ? (
+                  <>
+                    <span className="leading-none text-[10px]">{day}</span>
+                    <img
+                      src={SYMBOL_SRC[mark.symbol].src}
+                      alt={SYMBOL_SRC[mark.symbol].alt}
+                      className="w-3.5 h-3.5 object-contain brightness-0 invert opacity-95 mt-0.5"
+                    />
+                  </>
+                ) : scriptMark ? (
+                  <>
+                    <div className="flex items-center justify-center gap-0.5 leading-none">
+                      <span className="text-[9.5px] font-bold">{day}</span>
+                      {teamMark && (
+                        <img
+                          src={SYMBOL_SRC[teamMark.symbol].src}
+                          alt={SYMBOL_SRC[teamMark.symbol].alt}
+                          className={`w-2.5 h-2.5 object-contain ${
+                            teamMark.symbol === 'estatua' ? 'brightness-75 contrast-125' : ''
+                          }`}
+                        />
+                      )}
+                    </div>
+                    <div className="flex items-center justify-center gap-0.5 leading-none mt-1">
+                      <img
+                        src={SYMBOL_SRC[scriptMark.symbol].src}
+                        alt={SYMBOL_SRC[scriptMark.symbol].alt}
+                        className={`w-2.5 h-2.5 object-contain ${
+                          scriptMark.symbol === 'estatua' ? 'brightness-75 contrast-125' : ''
+                        }`}
+                      />
+                      <span className="font-typewriter text-[8.5px] font-bold text-[#263D1A]">
+                        {scriptMark.code}
+                      </span>
+                    </div>
+                  </>
+                ) : teamMark ? (
+                  <>
+                    <span className="leading-none text-[9.5px] font-semibold">{day}</span>
+                    <img
+                      src={SYMBOL_SRC[teamMark.symbol].src}
+                      alt={SYMBOL_SRC[teamMark.symbol].alt}
+                      className={`w-3.5 h-3.5 object-contain mt-1 ${
+                        teamMark.symbol === 'estatua' ? 'brightness-75 contrast-125' : ''
+                      }`}
+                    />
+                  </>
+                ) : (
+                  <span>{day}</span>
                 )}
               </div>
             );
           })}
         </div>
 
-        <div className="mt-3 pt-2.5 border-t border-[#E1D8C5] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#5C6851] font-typewriter">
+        <div className="mt-3 pt-2.5 border-t border-[#E1D8C5] flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[10px] text-[#5C6851] font-typewriter">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-[#263D1A] inline-block" />
             {legendLabel}
           </span>
+          {scriptDeadlines && scriptDeadlines.length > 0 && (
+            <span className="inline-flex items-center gap-1">
+              <img src={SYMBOL_SRC[scriptDeadlines[0].symbol].src} alt="" className="w-3 h-3 object-contain" />
+              Reels da série
+            </span>
+          )}
+          {teamGroups &&
+            teamGroups.map((group) => (
+              <span key={group.label} className="inline-flex items-center gap-1">
+                <img
+                  src={SYMBOL_SRC[group.symbol].src}
+                  alt=""
+                  className={`w-3 h-3 object-contain ${
+                    group.symbol === 'estatua' ? 'brightness-75 contrast-125' : ''
+                  }`}
+                />
+                {group.label}
+              </span>
+            ))}
           {highlightRange && (
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm bg-[#DCE3C2] inline-block" />
@@ -327,6 +428,76 @@ export const BrandCalendar: React.FC<BrandCalendarProps> = ({
             </div>
           );
         })}
+
+        {scriptDeadlines && scriptDeadlines.length > 0 && (
+          <div className="pt-2 space-y-2">
+            <p className="font-typewriter text-[10.5px] uppercase tracking-widest text-[#4A6D38] font-bold">
+              Reels da série nos dias limite
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {scriptDeadlines.map((item) => {
+                const sym = SYMBOL_SRC[item.symbol];
+                return (
+                  <div
+                    key={`${item.code}-${item.dateLabel}`}
+                    className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#F3ECDC]/75 border border-[#DDD4BE]"
+                  >
+                    <div className="w-7 h-7 rounded-md bg-[#E4E8D2] border border-[#C5CE9F] flex items-center justify-center shrink-0 p-1">
+                      <img
+                        src={sym.src}
+                        alt={sym.alt}
+                        className={`w-full h-full object-contain ${
+                          item.symbol === 'estatua' ? 'brightness-75 contrast-125' : ''
+                        }`}
+                      />
+                    </div>
+                    <div className="min-w-0 leading-tight">
+                      <div className="font-typewriter text-xs font-bold text-[#263D1A]">
+                        {item.code}
+                      </div>
+                      <div className="text-[11px] text-[#55614A] truncate">
+                        {item.dateLabel}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {teamGroups && teamGroups.length > 0 && (
+          <div className="pt-1.5 grid sm:grid-cols-2 gap-2">
+            {teamGroups.map((group) => {
+              const sym = SYMBOL_SRC[group.symbol];
+              return (
+                <div
+                  key={group.label}
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-[#F3ECDC]/75 border border-[#DDD4BE]"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-[#E4E8D2] border border-[#C5CE9F] flex items-center justify-center shrink-0 p-1">
+                    <img
+                      src={sym.src}
+                      alt={sym.alt}
+                      className={`w-full h-full object-contain ${
+                        group.symbol === 'estatua' ? 'brightness-75 contrast-125' : ''
+                      }`}
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-typewriter text-[11px] font-bold text-[#263D1A]">
+                      {group.label}
+                    </div>
+                    <div className="text-[11px] text-[#55614A] leading-snug">
+                      {group.daysText}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
         {footerNote && (
           <p className="text-[11.5px] text-[#55614A] pt-1 leading-relaxed">
             {footerNote}

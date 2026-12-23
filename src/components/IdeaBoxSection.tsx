@@ -227,23 +227,6 @@ export const IdeaBoxSection: React.FC<IdeaBoxSectionProps> = ({
     });
 
     if (!error) {
-      // Minimalist alert in Notificações so Lorena sees new ideas right away
-      await supabase.from('notifications').insert({
-        client_id: client.id,
-        script_id: null,
-        script_code: 'IDEIA',
-        script_title: computedTitle,
-        source: 'olhar_do_criador',
-        event_type: 'comentario',
-        author_name: currentAuthorName || client.name,
-        quote_text: linkUrl.trim() || mediaName || '',
-        message: `Nova entrada na Caixa de Ideias: ${computedTitle}`,
-        docs_url: linkUrl.trim(),
-        docs_tab_id: '',
-        synced_to_docs: false,
-        is_read: false,
-      });
-
       setTitle('');
       setLinkUrl('');
       setNotes('');
