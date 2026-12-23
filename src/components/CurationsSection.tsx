@@ -15,6 +15,7 @@ import {
   ChevronDown,
   ChevronUp,
   Compass,
+  RefreshCw,
 } from 'lucide-react';
 import type { Client, CurationItem, CurationStatus } from '../types';
 import { supabase } from '../lib/supabase';
@@ -1283,56 +1284,43 @@ export const CurationsSection: React.FC<CurationsSectionProps> = ({
           onSwitchToList={() => setViewMode('list')}
         />
       ) : laneEntries.length === 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
-          {[1, 2].map((slot) => (
-            <LaceCard
-              key={slot}
-              compact
-              className="p-4 sm:p-5 flex flex-col justify-between gap-4"
+        <LaceCard compact className="p-6 sm:p-8 text-center space-y-3.5 max-w-xl mx-auto">
+          <div className="w-11 h-11 rounded-2xl bg-[#E6EAD2] text-[#263D1A] flex items-center justify-center mx-auto">
+            <Compass className="w-5 h-5" />
+          </div>
+          <div className="space-y-1.5">
+            <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#ECE7D8] text-[#5C6752] text-[10.5px] font-semibold">
+              Em preparação
+            </span>
+            <h3 className="font-editorial text-2xl text-[#1E2817] leading-snug">
+              Nenhuma pauta publicada por aqui ainda
+            </h3>
+            <p className="text-xs sm:text-[13px] text-[#55614A] leading-relaxed max-w-md mx-auto">
+              Assim que a equipe subir as novas histórias e referências da sua curadoria, elas vão
+              aparecer automaticamente aqui para você avaliar e deixar suas notas.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={onRefresh}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#ECEFD9] hover:bg-[#DFE6C3] text-[#263D1A] text-xs font-semibold transition-colors cursor-pointer"
             >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="px-2 py-0.5 rounded bg-[#E6EAD2] text-[#263D1A] font-typewriter text-[10.5px] font-bold">
-                    História {String(slot).padStart(2, '0')}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#ECE7D8] text-[#5C6752]">
-                    Em breve
-                  </span>
-                </div>
-
-                <div className="h-8 rounded-lg border border-dashed border-[#D8CEB9] bg-[#F7F3E9]/70 flex items-center px-3">
-                  <span className="text-xs text-[#8C9683]">Título da história</span>
-                </div>
-
-                <div className="min-h-[88px] rounded-xl border border-dashed border-[#D8CEB9] bg-[#F7F3E9]/55 p-3">
-                  <span className="text-xs text-[#8C9683]">Pesquisa e história</span>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-[#263D1A] text-[#FAF6EC]">
-                  <p className="font-typewriter text-[10px] uppercase tracking-wider text-[#C5F04A] mb-1.5 inline-flex items-center gap-1">
-                    <Sparkles className="w-3 h-3" />
-                    Ângulo & tese
-                  </p>
-                  <div className="min-h-[44px] rounded-lg border border-dashed border-white/20 bg-white/5 px-3 py-2 flex items-center">
-                    <span className="text-xs text-[#C7D4B6]/70">Espaço reservado</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-dashed border-[#D8CEB9]">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] font-semibold text-[#55614A] inline-flex items-center gap-1">
-                    <MessageSquare className="w-3 h-3 text-[#799349]" />
-                    {isAna ? 'Notas · Ana Eliza e Camila' : `Nota de ${client.name}`}
-                  </span>
-                </div>
-                <div className="px-2.5 py-2 rounded-lg bg-[#F7F3E9]/80 border border-dashed border-[#D4CBB6] text-xs text-[#9AA391]">
-                  Espaço reservado para comentários
-                </div>
-              </div>
-            </LaceCard>
-          ))}
-        </div>
+              <RefreshCw className="w-3.5 h-3.5" />
+              Recarregar curadoria
+            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={openNew}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#263D1A] hover:bg-[#1D3014] text-[#FAF6EC] text-xs font-semibold cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 text-[#C5F04A]" />
+                {isDiandra ? 'Novo caso' : 'Nova curadoria'}
+              </button>
+            )}
+          </div>
+        </LaceCard>
       ) : (
         <>
           {uniqueLineTags.length > 1 && (

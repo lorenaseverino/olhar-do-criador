@@ -178,11 +178,24 @@ export const App: React.FC = () => {
     if (session?.user?.id) {
       void loadClientsAndRole(session.user.id);
     } else {
+      activeLoadSeqRef.current += 1;
+      setLoadingClientData(false);
       setIsAdmin(false);
       setAdminDisplayName('Lorena Severino');
       setCollaborators([]);
       setClients([]);
       setSelectedClient(null);
+      setQuestions([]);
+      setAnswersMap({});
+      setCurations([]);
+      setScripts([]);
+      setReferences([]);
+      setFeedbacks([]);
+      setChecklistItems([]);
+      setContentMetrics([]);
+      setCommercialGoals([]);
+      setCalendarPosts([]);
+      setIdeaBoxItems([]);
     }
   }, [session?.user?.id, loadClientsAndRole]);
 
@@ -354,7 +367,7 @@ export const App: React.FC = () => {
   );
 
   useEffect(() => {
-    if (selectedClient?.id) {
+    if (selectedClient?.id && session?.user?.id) {
       void loadClientData(
         selectedClient.id,
         isCollaborator,
@@ -363,7 +376,14 @@ export const App: React.FC = () => {
         !isAdmin
       );
     }
-  }, [selectedClient?.id, selectedClient?.slug, isCollaborator, isAdmin, loadClientData]);
+  }, [
+    selectedClient?.id,
+    selectedClient?.slug,
+    session?.user?.id,
+    isCollaborator,
+    isAdmin,
+    loadClientData,
+  ]);
 
   const selectedClientId = selectedClient?.id ?? null;
 
@@ -717,10 +737,10 @@ export const App: React.FC = () => {
   if (!session) {
     return (
       <AuthScreen
-        onAuthenticated={() => {
+        onAuthenticated={(wasFirstAccess) => {
           void supabase.auth.getSession().then(({ data }) => {
             setSession(data.session);
-            if (data.session?.user?.id) {
+            if (wasFirstAccess && data.session?.user?.id) {
               void loadClientsAndRole(data.session.user.id);
             }
           });

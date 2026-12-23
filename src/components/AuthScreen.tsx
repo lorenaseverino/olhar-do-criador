@@ -8,7 +8,7 @@ import zampriCyborgProfile from '../assets/zampri/zampri-cyborg-profile.jpg';
 import zampriCyborgStanding from '../assets/zampri/zampri-cyborg.png';
 
 interface AuthScreenProps {
-  onAuthenticated: () => void;
+  onAuthenticated: (wasFirstAccess?: boolean) => void;
 }
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
@@ -73,7 +73,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         }
 
         const trimmedCode = inviteCode.trim();
-        window.sessionStorage.setItem('olhar_pending_invite_code', trimmedCode);
 
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email: normalizedEmail,
@@ -87,16 +86,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
               password,
             });
             if (signInErr) {
-              window.sessionStorage.removeItem('olhar_pending_invite_code');
               throw new Error(
                 'Este e-mail já tem conta. Tente entrar na aba "Já tenho acesso" com sua senha.'
               );
             }
           } else {
-            window.sessionStorage.removeItem('olhar_pending_invite_code');
             throw new Error(signUpError.message);
           }
         } else if (!signUpData.session) {
+          window.sessionStorage.setItem('olhar_pending_invite_code', trimmedCode);
           setInfo(
             'Conta criada! Confira seu e-mail para confirmar e depois faça login com o seu código.'
           );
@@ -115,7 +113,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         }
 
         window.sessionStorage.removeItem('olhar_pending_invite_code');
-        onAuthenticated();
+        onAuthenticated(true);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao acessar a plataforma.');
